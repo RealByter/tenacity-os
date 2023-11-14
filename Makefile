@@ -1,4 +1,5 @@
-OBJECTS = loader.o main.o io.o timer.o scheduler.o scheduler.o timer.o heap.o frame_buffer.o serial_port.o gdt_asm.o gdt.o isr_asm.o idt.o isr.o idt_asm.o keyboard.o user_interface.o string.o ide.o
+SOURCES = $(wildcard *.c *.s)
+OBJECTS = $(patsubst %.c, %.o, $(filter %.c, $(SOURCES))) $(patsubst %.s, %.o, $(filter %.s, $(SOURCES)))
 CC = gcc
 CFLAGS = -m32 -nostdlib -nostdinc -fno-builtin -fno-stack-protector -nostartfiles -nodefaultlibs -Wall -Wextra -c
 LDFLAGS = -T link.ld -melf_i386
