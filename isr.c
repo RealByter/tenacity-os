@@ -26,7 +26,7 @@ void pic_acknowledge(unsigned int interrupt)
   }
 }
 
-void interrupt_handler(cpu_state_t* context)
+void handle_interrupt(cpu_state_t* context)
 {
   pic_acknowledge(context->vector_number); 
   fb_write("here", 4);
