@@ -24,18 +24,6 @@ void init_pic()
   outb(PIC2_DATA, 0x0);
 }
 
-// static void idt_set_gate(uint8 num, uint32 addressISR, uint16 segmentSelector,
-//                          uint8 accessGran)
-// {
-//   idt_entries[num].offset_low = (addressISR & 0xFFFF);
-//   idt_entries[num].segment_selector = segmentSelector;
-//   idt_entries[num].alwaysZero = 0;
-
-//   idt_entries[num].access_gran = accessGran;
-
-//   idt_entries[num].offset_high = addressISR >> 16;
-// }
-
 // void init_idt()
 // {
 //   idt_ptr_t idt_ptr;
@@ -107,52 +95,16 @@ void set_idt_entry(uint8 vector, void* handler, uint8 dpl)
   entry->selector = 0x08;
   entry->flags = 0b1110 | ((dpl & 0b11) << 5) | (1 << 7);
   entry->ist = 0;
-  //   idt_entries[num].offset_low = (addressISR & 0xFFFF);
-//   idt_entries[num].segment_selector = segmentSelector;
-//   idt_entries[num].alwaysZero = 0;
-
-//   idt_entries[num].access_gran = accessGran;
-
-//   idt_entries[num].offset_high = addressISR >> 16;
 }
 
 void init_idt() 
 {
   init_pic();
 
-  set_idt_entry(0, vector_0_handler, 0);
-  set_idt_entry(1, vector_1_handler, 0);
-  set_idt_entry(2, vector_2_handler, 0);
-  set_idt_entry(3, vector_3_handler, 0);
-  set_idt_entry(4, vector_4_handler, 0);
-  set_idt_entry(5, vector_5_handler, 0);
-  set_idt_entry(6, vector_6_handler, 0);
-  set_idt_entry(7, vector_7_handler, 0);
-  set_idt_entry(8, vector_8_handler, 0);
-  set_idt_entry(9, vector_9_handler, 0);
-  set_idt_entry(10, vector_10_handler, 0);
-  set_idt_entry(11, vector_11_handler, 0);
-  set_idt_entry(12, vector_12_handler, 0);
-  set_idt_entry(13, vector_13_handler, 0);
-  set_idt_entry(14, vector_14_handler, 0);
-  set_idt_entry(15, vector_15_handler, 0);
-  set_idt_entry(16, vector_16_handler, 0);
-  set_idt_entry(17, vector_17_handler, 0);
-  set_idt_entry(18, vector_18_handler, 0);
-  set_idt_entry(19, vector_19_handler, 0);
-  set_idt_entry(20, vector_20_handler, 0);
-  set_idt_entry(21, vector_21_handler, 0);
-  set_idt_entry(22, vector_22_handler, 0);
-  set_idt_entry(23, vector_23_handler, 0);
-  set_idt_entry(24, vector_24_handler, 0);
-  set_idt_entry(25, vector_25_handler, 0);
-  set_idt_entry(26, vector_26_handler, 0);
-  set_idt_entry(27, vector_27_handler, 0);
-  set_idt_entry(28, vector_28_handler, 0);
-  set_idt_entry(29, vector_29_handler, 0);
-  set_idt_entry(30, vector_30_handler, 0);
-  set_idt_entry(31, vector_31_handler, 0);
-  set_idt_entry(32, vector_32_handler, 0);
+  for(uint8 i = 0; i < NUM_OF_INTERRUPTS; i++)
+  {
+    set_idt_entry(i, (uint32)vector_0_handler + (i * 16), 0);
+  }
 
   struct idtr_t idt_reg;
   idt_reg.limit = 0xFFF;
