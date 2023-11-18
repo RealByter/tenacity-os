@@ -40,7 +40,7 @@ typedef struct cpu_state
 typedef void (*isr_t)(cpu_state_t*);
 
 void register_interrupt_handler(uint8 n, isr_t handler);
-void pic_acknowledge(unsigned int interrupt);
+void try_pic_acknowledge(unsigned int interrupt);
 void handle_interrupt(cpu_state_t* context);
 
 #endif /* INCLUDE_ISR_H */

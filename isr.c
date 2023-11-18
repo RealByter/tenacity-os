@@ -9,7 +9,7 @@ void register_interrupt_handler(uint8 n, isr_t handler)
   interrupt_handlers[n] = handler;
 }
 
-void pic_acknowledge(unsigned int interrupt)
+void try_pic_acknowledge(unsigned int interrupt)
 {
   if (interrupt < PIC1_START_INTERRUPT || interrupt > PIC2_END_INTERRUPT)
   {
@@ -28,15 +28,10 @@ void pic_acknowledge(unsigned int interrupt)
 
 void handle_interrupt(cpu_state_t* context)
 {
-  pic_acknowledge(context->vector_number); 
-  fb_write("here", 4);
-  char printed_vector[1];
-  printed_vector[0] = context->vector_number + 33;
-  fb_write(printed_vector, 1);
+  try_pic_acknowledge(context->vector_number); 
 
   if (interrupt_handlers[context->vector_number] != 0)
   {
-    fb_write("here1", 5);
     isr_t handler = interrupt_handlers[context->vector_number];
     handler(context);
   }

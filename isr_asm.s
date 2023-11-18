@@ -75,11 +75,9 @@ common_interrupt_handler:                 ; the common parts of the generic
     mov     gs, ax
 
     push esp
-    ; call the C function
     call    handle_interrupt
-    ; pop esp
-    ; restore the registers
     pop esp
+
     pop     ebx                           ; reload the original data segment
     mov     ds, bx                        ; descriptor
     mov     es, bx
