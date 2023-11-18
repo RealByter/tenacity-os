@@ -1,25 +1,166 @@
 #include "user_interface.h"
 
-void user_input(char *buf, unsigned int max_length)
+void printf(const char* str, ...)
 {
-  char current_ascii_char = 0;
-  unsigned int current_length = 0;
-  while (current_ascii_char != '\n' && current_length < max_length - 1)
+  void **arg = (void **) &str + 1;
+  for (char *p = str; *p; p++) 
   {
-    if (inb(0x64) & 0x01) // checks if there's new input
+    if (*p != '%') 
     {
-      // outb(0x64, 0xc0); makes the keyboard instant but with warnings
-      unsigned char scan_code = keyboard_read_scan_code();
-      current_ascii_char = keyboard_scan_code_to_ascii(scan_code);
-      if (current_ascii_char)
-      {
-        fb_write_char(current_ascii_char);
-        if (current_ascii_char != '\n')
-        {
-          buf[current_length] = current_ascii_char;
-          current_length++;
-        }
-      }
+      fb_write_char(*p);
+      continue;
+    }
+
+    switch (*++p) 
+    {
+      case 'd':
+        printInt(*(int *) arg++);
+        break;
+      case 's':
+        printString(*(char **) arg++);
+        break;
+      case 'c':
+        fb_write_char(*(char *) arg++);
+        break;
+      case '%':
+        fb_write_char('%');
+        break;
+      default:
+        fb_write_char(*p);
+        break;
     }
   }
+}
+
+void scanf(const char* str, ...)
+{
+    void **arg = (void **)&str + 1;
+
+  while (*str != '\0') {
+    if (*str != '%') {
+      scanChar();
+      str++;
+      continue;
+    }
+
+    str++;
+    switch (*str) {
+      case 'd': {
+        int *value = (int *)*arg;
+        *value = scanInt();
+        arg = (void **)((int *)arg + 1);
+        break;
+      }
+      case 's': {
+        char *value = (char *)*arg;
+        scanString(value);
+        arg = (void **)((char *)arg + 1);
+        break;
+      }
+      case 'c': {
+        char *value = (char *)*arg;
+        *value = scanChar();
+        arg = (void **)((char *)arg + 1);
+        break;
+      }
+    }
+    str++;
+  }
+}
+
+void printString(const char* str)
+{
+  unsigned int currentPos = 0;
+  while(str[currentPos])
+  {
+    fb_write_char(str[currentPos++]);
+  }
+}
+
+void printInt(int number)
+{
+  char numInStr[MAX_INT_SIZE] = { 0 };
+  unsigned int currentDigit = 0;
+  if(number < 0)
+  {
+    fb_write_char('-');
+    number *= -1;
+  }
+  while(number)
+  {
+    numInStr[currentDigit++] = number % 10 + '0';
+    number /= 10;
+  }
+  for(int i = currentDigit - 1; i >= 0; i--)
+  {
+    fb_write_char(numInStr[i]);
+  }
+}
+
+
+void scanString(char* str)
+{
+  unsigned char current_ascii_char = 0;
+  unsigned int current_length = 0;
+
+  while (current_length < BUFFER_LEN)
+  {
+    current_ascii_char = scanChar();
+    if (current_ascii_char == '\n')
+    {
+      break;
+    }
+    str[current_length++] = current_ascii_char;
+  }
+  str[current_length] = 0;
+  return;
+}
+
+
+int scanInt()
+{
+  unsigned char current_ascii_char = 0;
+  unsigned int current_length = 0;
+  unsigned char isNegative = 0;
+  int result = 0;
+
+  while (current_length <= MAX_INT_SIZE)
+  {
+    current_ascii_char = scanChar();
+    if(!current_length && current_ascii_char == '-')
+    {
+      ++isNegative;
+    }
+    else if (current_ascii_char < '0' || current_ascii_char > '9')
+    {
+      break;
+    }
+    else
+    {
+      result *= 10;
+      result += current_ascii_char - '0';
+      ++current_length;
+    }
+  }
+
+  if(isNegative)
+  {
+    result *= -1;
+  }  
+  return result;
+}
+
+
+unsigned char scanChar()
+{
+  unsigned char scan_code = 0;
+  unsigned char letter = 0;
+  while(letter == 0)
+  {
+    while (!(inb(0x64) & 0x01));
+    scan_code = keyboard_read_scan_code();
+    letter = keyboard_scan_code_to_ascii(scan_code);
+  }
+  fb_write_char(letter);
+  return letter;
 }

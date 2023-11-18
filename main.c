@@ -29,16 +29,34 @@ void print_last()
 
 int main()
 {
+
   init_gdt();
   init_idt();
   serial_configure(SERIAL_COM1_BASE, Baud_115200);
-  serial_write(SERIAL_COM1_BASE, "something", 9);
-  clear_screen();
   ata_init();
+  //init_timer(50);
   init((void*)0x00101000, (void*)0x00102000);
+  clear_screen();
+  int number;
+  char str[BUFFER_LEN]= {0};
+  char letter;
+  scanf("%c",&letter);
+  scanf("%d",&number);
+  scanf("%s",str);
+  printf("hello %c %d %s\n", letter, number, str);
+  //init_timer(50);
+  //asm volatile ("int $33");
+  //ide_write_sectors(0, 1, 10, (&string));
+  // ide_write_sectors(0, 1, 0, (&string));
+  // ide_read_sectors(1, 1, 0, (uint32)read);
+  
+  
+  // uint8 data = 'a';
+  // uint8 reg = 0x00;
+  // uint8 channel = 0x00;
 
-  char buf[BUFFER_LEN];
-  user_input(buf, BUFFER_LEN);
-  fb_write(buf, BUFFER_LEN);
+  // ide_write_register(channel, reg, data);
+  // uint8 res = ide_read_register(channel, reg);
+
   return 0;
 }
