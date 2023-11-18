@@ -29,30 +29,25 @@ void print_last()
 
 int main()
 {
+
   init_gdt();
   init_idt();
   serial_configure(SERIAL_COM1_BASE, Baud_115200);
-  serial_write(SERIAL_COM1_BASE, "something", 9);
-  clear_screen();
   ata_init();
-  init_timer(50);
-  init((void*)0x00101000, (void*)0x00102000);
-  // init_timer(50);
-  // asm volatile ("int $33");
-  char string = 'h';
-  // *string = 'h';
-  // *(string+1) = 'e';
-  // *(string+2) = 'e';
-  // *(string+3) = 'e';
-  // *(string+4) = 'e';
-  // string[1] = 'e';
-  // string[2] = 'l';
-  // string[3] = 'l';
-  // string[4] = 'o';
-  // fb_write(string, 5);
-  ide_write_sectors(0, 1, 10, (&string));
+  //init_timer(50);
+  //init((void*)0x00101000, (void*)0x00102000);
+  clear_screen();
+  int number;
+  char str[BUFFER_LEN]= {0};
+  char letter;
+  scanf("%c",&letter);
+  scanf("%d",&number);
+  scanf("%s",str);
+  printf("hello %c %d %s\n", letter, number, str);
+  //init_timer(50);
+  //asm volatile ("int $33");
+  //ide_write_sectors(0, 1, 10, (&string));
   // ide_write_sectors(0, 1, 0, (&string));
-  // char read[10];
   // ide_read_sectors(1, 1, 0, (uint32)read);
   
   
@@ -63,10 +58,5 @@ int main()
   // ide_write_register(channel, reg, data);
   // uint8 res = ide_read_register(channel, reg);
 
-  // fb_write_char(res);
-
-  char buf[BUFFER_LEN];
-  user_input(buf, BUFFER_LEN);
-  fb_write(buf, BUFFER_LEN);
   return 0;
 }
