@@ -4,7 +4,17 @@
 #pragma once
 #include "frame_buffer.h"
 #include "keyboard.h"
+#include "types.h"
 
-void user_input(char* buf, unsigned int max_length);
+#define BUFFER_LEN 64
+
+void printf(const char* str, ...);
+void printInt(int number);
+void printString(const char* str);
+
+void scanf(const char* str, ...);
+int scanInt();
+void scanString(char* str);
+unsigned char scanChar();
 
 #endif /* INCLUDE_USER_INTERFACE_H */
