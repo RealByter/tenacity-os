@@ -1,5 +1,7 @@
 #include "types.h"
 
+#define SECTOR_SIZE 512
+
 typedef struct {
     uint16 base;  // i/o base port
     uint16 control;  // control port
@@ -129,6 +131,7 @@ int ide_read_sectors(uint8 drive, uint8 num_sectors, uint32 lba, uint32 buffer);
 
 // start from lba = 0
 int ide_write_sectors(uint8 drive, uint8 num_sectors, uint32 lba, uint32 buffer);
+void read_ide(uint32 address, uint32 size, uint32 buffer);
 
 
 void ata_init();

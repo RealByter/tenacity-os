@@ -8,6 +8,7 @@
 
 IDE_CHANNELS g_ide_channels[MAXIMUM_CHANNELS];
 IDE_DEVICE g_ide_devices[MAXIMUM_IDE_DEVICES];
+uint8 sector[SECTOR_SIZE];
 
 static volatile unsigned char g_ide_irq_invoked = 0;
 
@@ -587,20 +588,6 @@ void ata_init()
   ide_init(0x1F0, 0x3F6, 0x170, 0x376, 0x000);
 }
 
-int strcmp(const char* a, char* b)
-{
-  int equal = 0;
-  while(*a++ != 0 && *b++ != 0)
-  {
-    if(*a != *b)
-    {
-      equal = 1;
-      break;
-    }
-  }
-  return equal;
-}
-
 int ata_get_drive_by_model(const char *model)
 {
   int i;
@@ -610,4 +597,32 @@ int ata_get_drive_by_model(const char *model)
       return i;
   }
   return -1;
+}
+
+uint8 calculate_bytes_to_read(uint32 current_address, uint32 remaining_size)
+{
+  const uint32 address_in_sector = current_address % SECTOR_SIZE;
+  uint8 bytes_to_read = remaining_size - address_in_sector;
+
+  if(bytes_to_read > SECTOR_SIZE)
+  {
+    bytes_to_read = SECTOR_SIZE - address_in_sector;
+  }
+
+  return bytes_to_read;
+}
+
+void read_ide(uint32 address, uint32 size, uint32 buffer)
+{
+  const uint8 current_sector = address / SECTOR_SIZE;
+  uint32 bytes_read = 0;
+
+  while(bytes_read < size)
+  {
+    ide_read_sectors(0, 1, current_sector, (uint32)sector);
+    const uint8 bytes_to_read = calculate_bytes_to_read(address + bytes_read, size - bytes_read);
+    memcpy(buffer + bytes_read, sector + ((address + (SECTOR_SIZE - bytes_read)) % SECTOR_SIZE), bytes_to_read);
+    bytes_read += bytes_to_read;
+    current_sector + 1;
+  }
 }
