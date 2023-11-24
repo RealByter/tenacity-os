@@ -2,6 +2,7 @@
 #include "io.h"
 #include "string.h"
 #include "frame_buffer.h"
+#include "user_interface.h"
 
 // https://wiki.osdev.org/PCI_IDE_Controller
 // https://datacadamia.com/io/drive/lba
@@ -599,12 +600,12 @@ int ata_get_drive_by_model(const char *model)
   return -1;
 }
 
-uint8 calculate_bytes_to_read(uint32 current_address, uint32 remaining_size)
+uint16 calculate_bytes_to_read(uint32 current_address, uint32 remaining_size)
 {
   const uint32 address_in_sector = current_address % SECTOR_SIZE;
-  uint8 bytes_to_read = remaining_size - address_in_sector;
+  uint16 bytes_to_read = remaining_size;
 
-  if(bytes_to_read > SECTOR_SIZE)
+  if(address_in_sector + remaining_size > SECTOR_SIZE)
   {
     bytes_to_read = SECTOR_SIZE - address_in_sector;
   }
@@ -612,17 +613,19 @@ uint8 calculate_bytes_to_read(uint32 current_address, uint32 remaining_size)
   return bytes_to_read;
 }
 
-void read_ide(uint32 address, uint32 size, uint32 buffer)
+void ide_read(uint32 current_address, uint32 current_size, uint32 buffer)
 {
-  const uint8 current_sector = address / SECTOR_SIZE;
-  uint32 bytes_read = 0;
+  uint16 current_sector = current_address / SECTOR_SIZE;
 
-  while(bytes_read < size)
-  {
+  while(current_size > 0)
+  { 
     ide_read_sectors(0, 1, current_sector, (uint32)sector);
-    const uint8 bytes_to_read = calculate_bytes_to_read(address + bytes_read, size - bytes_read);
-    memcpy(buffer + bytes_read, sector + ((address + (SECTOR_SIZE - bytes_read)) % SECTOR_SIZE), bytes_to_read);
-    bytes_read += bytes_to_read;
-    current_sector + 1;
+    const uint16 bytes_to_read = calculate_bytes_to_read(current_address, current_size);
+    memcpy(buffer, sector + (current_address % SECTOR_SIZE), bytes_to_read);
+
+    buffer += bytes_to_read; 
+    current_size -= bytes_to_read; 
+    current_address += bytes_to_read; 
+    current_sector += 1; 
   }
 }
