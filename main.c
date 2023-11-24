@@ -50,11 +50,19 @@ int main()
   // ide_write_sectors(0, 1, 0, (&string));
   // ide_read_sectors(1, 1, 0, (uint32)read);
 
-  // char* string = (char*)malloc(1025);
   char string[1033]; // todo later: find a way to increase our heap size to more than 1000 bytes
   ide_read(0, 1032, string);
-  string[1032] = 0;
   printf(string);
+  for(int i = 0; i < 1032; i++)
+  {
+    string[i] = 'e';
+  }
+  ide_write(0, 1032, string);
+
+  // ide_read(0, 1032, string);
+  // string[1032] = 0;
+  // printf(string);
+
   // char string[513];
   // ide_read_sectors(0, 1, 2, (uint32)string);
   // string[512] = 0;
