@@ -86,6 +86,10 @@ void printInt(int number)
     fb_write_char('-');
     number *= -1;
   }
+  if(!number)
+  {
+    fb_write_char('0');
+  }
   while(number)
   {
     numInStr[currentDigit++] = number % 10 + '0';
