@@ -30,7 +30,6 @@ void print_last()
 
 int main()
 {
-
   init_gdt();
   init_idt();
   serial_configure(SERIAL_COM1_BASE, Baud_115200);
@@ -38,10 +37,16 @@ int main()
   //init_timer(50);
   init((void*)0x00101000, (void*)0x00102000);
   clear_screen();
-  
+      
+    printf("hi\n");
   ext2_firstInit();
+    printf("hi\n");
   ext2_init();
-  printf("%d", sb->blockSize);
+    printf("hi\n");
+
+  //group_descriptor* groupDescriptor = parseGroupDescriptor(1);
+  //printf("!");
+  //printf("%d", sb->blockSize);
 
   //init_timer(50);
   //asm volatile ("int $33");

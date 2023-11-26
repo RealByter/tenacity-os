@@ -51,7 +51,7 @@ typedef struct group_descriptor {
   uint16 pad[7];
 } group_descriptor;
 
-superblock* sb;
+extern superblock* sb;
 superblock* readSuperblock();
 group_descriptor* parseGroupDescriptor(uint32 block_group);
 void ext2_init();
