@@ -138,6 +138,7 @@ void ide_write_buffer(uint8 channel, uint8 reg, uint32 *buffer, uint32 quads)
 // wait until drive is ready, keep polling ide device until it is not busy status
 uint8 ide_polling(uint8 channel, uint8 advanced_check)
 {
+  
   // (I) Delay 400 nanosecond for BSY to be set:
   for (int i = 0; i < 4; i++)
     // Reading the Alternate Status port wastes 100ns; loop four times.
@@ -165,7 +166,6 @@ uint8 ide_polling(uint8 channel, uint8 advanced_check)
     if ((state & ATA_SR_DRQ) == 0)
       return 3; // DRQ should be set
   }
-
   return 0; // No Error.
 }
 
@@ -438,7 +438,6 @@ uint8 ide_ata_access(uint8 direction, uint8 drive, uint32 lba, uint8 num_sectors
   ide_write_register(channel, ATA_REG_LBA0, lba_io[0]);
   ide_write_register(channel, ATA_REG_LBA1, lba_io[1]);
   ide_write_register(channel, ATA_REG_LBA2, lba_io[2]);
-
   // (VI) Select the command and send it;
   if (lba_mode == LBA_MODE_CHS && dma == 0 && direction == ATA_READ)
     cmd = ATA_CMD_READ_PIO;
@@ -465,7 +464,6 @@ uint8 ide_ata_access(uint8 direction, uint8 drive, uint32 lba, uint8 num_sectors
   if (lba_mode == LBA_MODE_48 && dma == 1 && direction == ATA_WRITE)
     cmd = ATA_CMD_WRITE_DMA_EXT;
   ide_write_register(channel, ATA_REG_COMMAND, cmd); // Send the Command.
-
   if (dma)
   {
     if (direction == ATA_READ)
@@ -484,7 +482,6 @@ uint8 ide_ata_access(uint8 direction, uint8 drive, uint32 lba, uint8 num_sectors
     {
       if ((err = ide_polling(channel, 1)))
         return err; // Polling, set error and exit if there is.
-
       // save es segment and repeat insw(read stream of shorts) instruction util no of sectors are read into buffer
       asm("pushw %es");
       asm("rep insw"
@@ -510,7 +507,6 @@ uint8 ide_ata_access(uint8 direction, uint8 drive, uint32 lba, uint8 num_sectors
     ide_write_register(channel, ATA_REG_COMMAND, (char[]){ATA_CMD_CACHE_FLUSH, ATA_CMD_CACHE_FLUSH, ATA_CMD_CACHE_FLUSH_EXT}[lba_mode]);
     ide_polling(channel, 0); // Polling.
   }
-
   return 0; // Easy, isn't it?
 }
 
@@ -545,7 +541,10 @@ int ide_read_sectors(uint8 drive, uint8 num_sectors, uint32 lba, uint32 buffer)
   {
     uint8 err;
     if (g_ide_devices[drive].type == IDE_ATA)
+    {
+      //printf("%d %d %d %d %d", ATA_READ, drive, lba, num_sectors, buffer);
       err = ide_ata_access(ATA_READ, drive, lba, num_sectors, buffer);
+    }
     // print if any error in reading
     return ide_print_error(drive, err);
   }
@@ -621,7 +620,6 @@ void ide_io(uint32 current_address, uint32 current_size, uint32 buffer, uint8 is
   {
     ide_read_sectors(0, 1, current_sector, (uint32)sector);
     const uint16 relevant_bytes = calculate_relevant_bytes(current_address, current_size);
-
     if(is_write)
     {
       memcpy(sector + (current_address % SECTOR_SIZE), buffer, relevant_bytes);

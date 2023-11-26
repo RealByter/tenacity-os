@@ -65,7 +65,7 @@ void* malloc(unsigned int size) {
     if (size <= 0)
         return NULL;
     if (gHead == NULL) {
-        gHead = (HEAP_BLOCK *)brk(sizeof(HEAP_BLOCK));
+        gHead = (HEAP_BLOCK*)brk(sizeof(HEAP_BLOCK));
         gHead->metadata.isFree = FALSE;
         gHead->metadata.size = size;
         gHead->next = NULL;

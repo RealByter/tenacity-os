@@ -4,9 +4,9 @@
 superblock* sb;
 
 superblock* read_superblock(){
-  uint32* superblock = malloc(sizeof(*superblock));
-	ide_read_sectors(DRIVE, 1, 2, superblock);      
-	return superblock;
+  superblock* superBlock = malloc(sizeof(superblock));
+  ide_read(0, sizeof(superblock), superBlock);
+	return superBlock;
 }
 
 group_descriptor* parseGroupDescriptor(uint32 block_group) {
@@ -20,7 +20,6 @@ group_descriptor* parseGroupDescriptor(uint32 block_group) {
 void ext2_init(){
 	sb = read_superblock();
 	if(sb->magic != 0xEF53){
-		//panic("Filesystem is Not EXT2!\n"); LOL 
     printf("Error! Filesystem is NOT EXT2!\n");
 	}
 	else {
@@ -30,24 +29,25 @@ void ext2_init(){
 
 void ext2_firstInit()
 {
-  superblock* superblock = malloc(sizeof(*superblock));
-  superblock->inodesCount = 184;
-  superblock->blocksCount = 8192;
-  superblock->rBlocksCount = 72;
-  superblock->freeBlocksCount = 8192;
-  superblock->freeInodesCount = 184;
-  superblock->firstDataBlock = 0;
-  superblock->blockSize = 1024;
-  superblock->fragmentSize = 1024;
-  superblock->blocksPerGroup = 8192;
-  superblock->fragsPerGroup = 0;
-  superblock->inodesPerGroup = 184;
-  superblock->magic = 0xEF53;
-  superblock->state;
-  superblock->blockGroupNum = 1;
-  ide_write_sectors(DRIVE, 1, 2, superblock);
-  free(superblock);
-  group_descriptor* groupDescriptor = malloc(sizeof(*groupDescriptor));
+  superblock* superBlock = malloc(sizeof(superblock));
+  superBlock->inodesCount = 184;
+  superBlock->blocksCount = 8192;
+  superBlock->rBlocksCount = 72;
+  superBlock->freeBlocksCount = 8192;
+  superBlock->freeInodesCount = 184;
+  superBlock->firstDataBlock = 0;
+  superBlock->blockSize = 1024;
+  superBlock->fragmentSize = 1024;
+  superBlock->blocksPerGroup = 8192;
+  superBlock->fragsPerGroup = 0;
+  superBlock->inodesPerGroup = 184;
+  superBlock->magic = 0xEF53;
+  superBlock->state;
+  superBlock->blockGroupNum = 1;
+  ide_write(0,sizeof(superblock), superBlock);
+  free(superBlock);
+
+  group_descriptor* groupDescriptor = malloc(sizeof(group_descriptor));
   groupDescriptor->blockBitmap;
   groupDescriptor->inodeBitmap;
   groupDescriptor->inodeTable;
@@ -55,6 +55,6 @@ void ext2_firstInit()
   groupDescriptor->freeInodesCount = 8192;
   groupDescriptor->usedDirsCount = 0;
   groupDescriptor->pad[7];
-  ide_write_sectors(DRIVE, 1, 3, groupDescriptor);
+  ide_write(1024, sizeof(group_descriptor), groupDescriptor);
   free(groupDescriptor);
 }
