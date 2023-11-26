@@ -600,32 +600,51 @@ int ata_get_drive_by_model(const char *model)
   return -1;
 }
 
-uint16 calculate_bytes_to_read(uint32 current_address, uint32 remaining_size)
+uint16 calculate_relevant_bytes(uint32 current_address, uint32 remaining_size)
 {
   const uint32 address_in_sector = current_address % SECTOR_SIZE;
-  uint16 bytes_to_read = remaining_size;
+  uint16 relevant_bytes = remaining_size;
 
   if(address_in_sector + remaining_size > SECTOR_SIZE)
   {
-    bytes_to_read = SECTOR_SIZE - address_in_sector;
+    relevant_bytes = SECTOR_SIZE - address_in_sector;
   }
 
-  return bytes_to_read;
+  return relevant_bytes;
 }
 
-void ide_read(uint32 current_address, uint32 current_size, uint32 buffer)
+void ide_io(uint32 current_address, uint32 current_size, uint32 buffer, uint8 is_write)
 {
   uint16 current_sector = current_address / SECTOR_SIZE;
 
   while(current_size > 0)
-  { 
+  {
     ide_read_sectors(0, 1, current_sector, (uint32)sector);
-    const uint16 bytes_to_read = calculate_bytes_to_read(current_address, current_size);
-    memcpy(buffer, sector + (current_address % SECTOR_SIZE), bytes_to_read);
+    const uint16 relevant_bytes = calculate_relevant_bytes(current_address, current_size);
 
-    buffer += bytes_to_read; 
-    current_size -= bytes_to_read; 
-    current_address += bytes_to_read; 
-    current_sector += 1; 
+    if(is_write)
+    {
+      memcpy(sector + (current_address % SECTOR_SIZE), buffer, relevant_bytes);
+      ide_write_sectors(0, 1, current_sector, (uint32)sector);
+    }
+    else
+    {
+      memcpy(buffer, sector + (current_address % SECTOR_SIZE), relevant_bytes);
+    }
+
+    buffer += relevant_bytes;
+    current_size -= relevant_bytes;
+    current_address += relevant_bytes;
+    current_sector += 1;
   }
+}
+
+void ide_read(uint32 address, uint32 size, uint32 buffer)
+{
+  ide_io(address, size, buffer, READ);
+}
+
+void ide_write(uint32 address, uint32 size, uint32 buffer)
+{
+  ide_io(address, size, buffer, WRITE);
 }
