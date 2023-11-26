@@ -10,7 +10,7 @@
 
 #define INODE_SIZE 256
 
-typedef struct inode {
+typedef struct __attribute__((packed))__{
   uint16 mode;
   uint16 uid;
   uint32 size;
@@ -31,8 +31,8 @@ typedef struct superblock {
   uint32 freeBlocksCount;
   uint32 freeInodesCount;
   uint32 firstDataBlock;
-  uint32 blockSize;
-  uint32 fragmentSize;
+  uint8 blockSize;
+  uint8 fragmentSize;
   uint32 blocksPerGroup;
   uint32 fragsPerGroup;
   uint32 inodesPerGroup;

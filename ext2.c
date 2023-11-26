@@ -36,8 +36,8 @@ void ext2_firstInit()
   superBlock->freeBlocksCount = 8192;
   superBlock->freeInodesCount = 184;
   superBlock->firstDataBlock = 0;
-  superBlock->blockSize = 1024;
-  superBlock->fragmentSize = 1024;
+  superBlock->blockSize = 0;
+  superBlock->fragmentSize = 0;
   superBlock->blocksPerGroup = 8192;
   superBlock->fragsPerGroup = 0;
   superBlock->inodesPerGroup = 184;
