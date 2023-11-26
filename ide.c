@@ -587,20 +587,6 @@ void ata_init()
   ide_init(0x1F0, 0x3F6, 0x170, 0x376, 0x000);
 }
 
-int strcmp(const char* a, char* b)
-{
-  int equal = 0;
-  while(*a++ != 0 && *b++ != 0)
-  {
-    if(*a != *b)
-    {
-      equal = 1;
-      break;
-    }
-  }
-  return equal;
-}
-
 int ata_get_drive_by_model(const char *model)
 {
   int i;

@@ -8,6 +8,7 @@
 #include "ide.h"
 #include "heap.h"
 #include "timer.h"
+#include "ext2.h"
 
 /* The I/O ports */
 #define FB_COMMAND_PORT 0x3D4
@@ -37,13 +38,11 @@ int main()
   //init_timer(50);
   init((void*)0x00101000, (void*)0x00102000);
   clear_screen();
-  int number;
-  char str[BUFFER_LEN]= {0};
-  char letter;
-  scanf("%c",&letter);
-  scanf("%d",&number);
-  scanf("%s",str);
-  printf("hello %c %d %s\n", letter, number, str);
+  
+  ext2_firstInit();
+  ext2_init();
+  printf("%d", sb->blockSize);
+
   //init_timer(50);
   //asm volatile ("int $33");
   //ide_write_sectors(0, 1, 10, (&string));
