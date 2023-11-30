@@ -18,7 +18,7 @@ group_descriptor_t* parseGroupDescriptor(uint32 block_group) {
 	return groupDescriptor;
 }
 
-uint8 find_free_bit(uint32 address, uint32 bitmap, uint32 size)
+uint32 find_free_bit(uint32 bitmap, uint32 size)
 {
   for(int byte_index = 0; byte_index < size; byte_index++)
   {
@@ -29,6 +29,19 @@ uint8 find_free_bit(uint32 address, uint32 bitmap, uint32 size)
         return byte_index * 8 + bit_index;
       }
     }
+  }
+}
+
+void mark_bit(uint32 address, uint32 bitmap, uint32 size, uint8 state)
+{
+  uint32 byte_pos = address / BYTE_SIZE;
+  uint8 bit_pos = number % BYTE_SIZE;
+  if(state)
+  {
+    bitmap[byte_pos] |= (1 << bit_pos);
+  }
+  else {
+    bitmap[byte_pos] &= ~(1 << bit_pos);
   }
 }
 
