@@ -10,7 +10,7 @@
 
 #define INODE_SIZE 256
 
-typedef struct __attribute__((packed))__{
+typedef struct {
   uint16 mode;
   uint16 uid;
   uint32 size;
@@ -22,9 +22,9 @@ typedef struct __attribute__((packed))__{
   uint16 linksCount;
   uint32 blocksCount;
   uint32 flags;
-} inode;
+}__attribute__((packed))__ inode;
 
-typedef struct superblock {
+typedef struct {
   uint32 inodesCount;
   uint32 blocksCount;
   uint32 rBlocksCount;
@@ -39,9 +39,9 @@ typedef struct superblock {
   uint16 magic;
   uint16 state;
   uint16 blockGroupNum;
-} superblock;
+}__attribute__((packed))__ superblock;
 
-typedef struct group_descriptor {
+typedef struct {
   uint32 blockBitmap;
   uint32 inodeBitmap;
   uint32 inodeTable;
@@ -49,7 +49,7 @@ typedef struct group_descriptor {
   uint16 freeInodesCount;
   uint16 usedDirsCount;
   uint16 pad[7];
-} group_descriptor;
+}__attribute__((packed))__ group_descriptor;
 
 extern superblock* sb;
 superblock* readSuperblock();
