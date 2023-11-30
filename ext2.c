@@ -2,12 +2,21 @@
 
 #define DRIVE 0 // We are using drive 0, the harddisk
 #define BYTE_SIZE 8
+#define BLOCK_SIZE 1024
 superblock_t* sb;
+group_descriptor_t* gd;
 
 superblock_t* read_superblock(){
   superblock* superBlock = malloc(sizeof(superblock_t));
   ide_read(0, sizeof(superblock_t), superBlock);
 	return superBlock;
+}
+
+group_descriptor_t* read_group_descriptor()
+{
+  group_descriptor_t* group_descriptor = malloc(sizeof(group_descriptor_t));
+  ide_read(BLOCK_SIZE, sizeof(group_descriptor_t), group_descriptor);
+  return group_descriptor;
 }
 
 group_descriptor_t* parseGroupDescriptor(uint32 block_group) {
@@ -32,7 +41,7 @@ uint32 find_free_bit(uint32 bitmap, uint32 size)
   }
 }
 
-void mark_bit(uint32 address, uint32 bitmap, uint32 size, uint8 state)
+void mark_bit(uint32 address, uint32 bitmap, uint8 state)
 {
   uint32 byte_pos = address / BYTE_SIZE;
   uint8 bit_pos = number % BYTE_SIZE;
@@ -45,8 +54,25 @@ void mark_bit(uint32 address, uint32 bitmap, uint32 size, uint8 state)
   }
 }
 
+uint32 create_inode(inode_t inode_data)
+{
+  uint32 inode_bitmap = (uint32)malloc(sb->inodesCount / BYTE_SIZE);
+  uint32 bitmap_length = sb->inodesCount / BYTE_SIZE;
+
+  ide_read(group_descriptor->inodeBitmap, bitmap_length, inode_bitmap);
+  uint32 free_bit_addr = find_free_bit(inode_bitmap);
+
+  mark_bit(free_bit_addr, inode_bitmap, 1);
+  ide_write(group_descriptor->inodeBitmap, bitmap_length, inode_bitmap);
+
+  ide_write(gropu_descriptor->inodeTable + free_bit_addr * sizeof(inode_t), sizeof(inode_t), &inode_data);
+
+  return free_bit_addr;
+}
+
 void ext2_init(){
 	sb = read_superblock();
+  gd = read_group_descriptor();
 	if(sb->magic != 0xEF53){
     printf("Error! Filesystem is NOT EXT2!\n");
 	}
@@ -73,16 +99,23 @@ void ext2_firstInit()
   superBlock->state;
   superBlock->blockGroupNum = 1;
   ide_write(0,sizeof(superblock), superBlock);
-  free(superBlock);
 
   group_descriptor_t* groupDescriptor = malloc(sizeof(group_descriptor_t));
-  groupDescriptor->blockBitmap;
-  groupDescriptor->inodeBitmap;
-  groupDescriptor->inodeTable;
-  groupDescriptor->freeBlocksCount = 0;
-  groupDescriptor->freeInodesCount = 8192;
+  groupDescriptor->blockBitmap = 2 * BLOCK_SIZE;
+  groupDescriptor->inodeBitmap = 3 * BLOCK_SIZE;
+  groupDescriptor->inodeTable = 4 * BLOCK_SIZE;
+  groupDescriptor->freeBlocksCount = 8192;
+  groupDescriptor->freeInodesCount = 184;
   groupDescriptor->usedDirsCount = 0;
   groupDescriptor->pad[7];
-  ide_write(1024, sizeof(group_descriptor_t), groupDescriptor);
+  ide_write(BLOCK_SIZE, sizeof(group_descriptor_t), groupDescriptor);
+
+  uint32 initial_block_bitmap = (1 << ((sizeof(inode_t) * superBlock->inodesCount) / BLOCK_SIZE + 4)) - 1; // the first 4 blocks are taken by the superblock, block_group_descriptor and the bitmaps. the taken blocks that are calculated here are the inode table blocks
+  printf("%d", initial_block_bitmap);
+  ide_write(groupDescriptor->blockBitmap, sizeof(uint32), &initial_block_bitmap);
+  
+
   free(groupDescriptor);
+  free(superBlock);
+  
 }

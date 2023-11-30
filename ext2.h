@@ -8,8 +8,6 @@
 #include "ide.h"
 #include "user_interface.h"
 
-#define INODE_SIZE 256
-
 typedef struct inode {
   uint16 mode;
   uint16 user_id;
@@ -59,7 +57,8 @@ extern superblock* sb;
 superblock_t* readSuperblock();
 group_descriptor_t* parseGroupDescriptor(uint32 block_group);
 uint32 find_free_bit(uint32 bitmap, uint32 size); 
-void mark_bit(uint32 address, uint32 bitmap, uint32 size, uint8 state); // state is either 0 or 1 
+void mark_bit(uint32 address, uint32 bitmap, uint8 state); // state is either 0 or 1 
+uint32 create_inode(inode_t inode_data);
 void ext2_init();
 
 void ext2_firstInit();
