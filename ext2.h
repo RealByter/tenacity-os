@@ -58,8 +58,8 @@ typedef struct {
 extern superblock* sb;
 superblock_t* readSuperblock();
 group_descriptor_t* parseGroupDescriptor(uint32 block_group);
-uint8 read_bit(uint32 address, uint32 bitmap, uint32 size);
-uint8 mark_bit(uint32 address, uint32 bitmap, uint32 size, uint8 state); // state is either 0 or 1
+uint8 find_free_bit(uint32 address, uint32 bitmap, uint32 size); 
+uint8 mark_bit(uint32 address, uint32 bitmap, uint32 size, uint8 state); // state is either 0 or 1 
 void ext2_init();
 
 void ext2_firstInit();

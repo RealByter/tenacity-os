@@ -1,6 +1,7 @@
 #include "ext2.h"
 
 #define DRIVE 0 // We are using drive 0, the harddisk
+#define BYTE_SIZE 8
 superblock_t* sb;
 
 superblock_t* read_superblock(){
@@ -15,6 +16,20 @@ group_descriptor_t* parseGroupDescriptor(uint32 block_group) {
 	uint32 blk_group_start_block = (block_group - 1) * sb->blocksPerGroup + 1;
 	ide_read_sectors(DRIVE, 1, blk_group_start_block + 3, *(uint32*)groupDescriptor);
 	return groupDescriptor;
+}
+
+uint8 find_free_bit(uint32 address, uint32 bitmap, uint32 size)
+{
+  for(int byte_index = 0; byte_index < size; byte_index++)
+  {
+    for(int bit_index = 0; bit_index < BYTE_SIZE; bit_index++)
+    {
+      if(!(bitmap[byte_index] & (1 << bit_index)))
+      {
+        return byte_index * 8 + bit_index;
+      }
+    }
+  }
 }
 
 void ext2_init(){
