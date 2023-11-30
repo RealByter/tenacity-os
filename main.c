@@ -31,8 +31,8 @@ int main()
   init((void*)0x001012000, (void*)0x001016000);
   clear_screen();
 
-  //ext2_firstInit();
-  ext2_init();
+  ext2_firstInit();
+  // ext2_init();
 
   //asm volatile ("int $33");
 
