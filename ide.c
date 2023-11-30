@@ -542,7 +542,6 @@ int ide_read_sectors(uint8 drive, uint8 num_sectors, uint32 lba, uint32 buffer)
     uint8 err;
     if (g_ide_devices[drive].type == IDE_ATA)
     {
-      //printf("%d %d %d %d %d", ATA_READ, drive, lba, num_sectors, buffer);
       err = ide_ata_access(ATA_READ, drive, lba, num_sectors, buffer);
     }
     // print if any error in reading
