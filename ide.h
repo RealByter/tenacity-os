@@ -1,17 +1,22 @@
+#ifndef INCLUDE_IDE_H
+#define INCLUDE_IDE_H
+
+#pragma once
+
 #include "types.h"
 
 #define SECTOR_SIZE 512
 #define WRITE 1
 #define READ 0
 
-typedef struct {
+typedef struct IDE_CHANNELS{
     uint16 base;  // i/o base port
     uint16 control;  // control port
     uint16 bm_ide; // bus-master ide port
     uint16 no_intr; // no interrupt port
 } IDE_CHANNELS;
 
-typedef struct {
+typedef struct IDE_DEVICE{
     uint8 reserved; // 0 or 1 if drive exists or not
     uint8 channel; // primary(0) or secondary(1)
     uint8 drive; // master(0) or slave(1)
@@ -138,3 +143,5 @@ void ide_write(uint32 address, uint32 size, uint32 buffer);
 
 void ata_init();
 int ata_get_drive_by_model(const char *model);
+
+#endif //INCLUDE_IDE_H
