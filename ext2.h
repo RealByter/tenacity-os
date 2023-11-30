@@ -10,21 +10,25 @@
 
 #define INODE_SIZE 256
 
-typedef struct {
+typedef struct inode {
   uint16 mode;
-  uint16 uid;
+  uint16 user_id;
   uint32 size;
   uint32 atime;
   uint32 ctime;
   uint32 mtime;
   uint32 dtime;
   uint16 gid;
-  uint16 linksCount;
+  uint16 hard_links;
   uint32 blocksCount;
   uint32 flags;
-}__attribute__((packed))__ inode;
+  uint32 direct_block_pointers[12];
+  uint32 single_indirect_block_pointer;
+  uint32 double_indirect_block_pointer;
+  uint32 triple_indirect_block_pointer;
+} __attribute__((packed)) inode_t;
 
-typedef struct {
+typedef struct superblock {
   uint32 inodesCount;
   uint32 blocksCount;
   uint32 rBlocksCount;
@@ -39,7 +43,7 @@ typedef struct {
   uint16 magic;
   uint16 state;
   uint16 blockGroupNum;
-}__attribute__((packed))__ superblock;
+} __attribute__((packed))__ superblock_t;
 
 typedef struct {
   uint32 blockBitmap;
@@ -49,11 +53,13 @@ typedef struct {
   uint16 freeInodesCount;
   uint16 usedDirsCount;
   uint16 pad[7];
-}__attribute__((packed))__ group_descriptor;
+}__attribute__((packed))__ group_descriptor_t;
 
 extern superblock* sb;
-superblock* readSuperblock();
-group_descriptor* parseGroupDescriptor(uint32 block_group);
+superblock_t* readSuperblock();
+group_descriptor_t* parseGroupDescriptor(uint32 block_group);
+uint32 find_free_bit(uint32 bitmap, uint32 size); 
+void mark_bit(uint32 address, uint32 bitmap, uint32 size, uint8 state); // state is either 0 or 1 
 void ext2_init();
 
 void ext2_firstInit();
