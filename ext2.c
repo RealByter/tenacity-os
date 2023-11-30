@@ -1,17 +1,17 @@
 #include "ext2.h"
 
 #define DRIVE 0 // We are using drive 0, the harddisk
-superblock* sb;
+superblock_t* sb;
 
-superblock* read_superblock(){
-  superblock* superBlock = malloc(sizeof(superblock));
-  ide_read(0, sizeof(superblock), superBlock);
+superblock_t* read_superblock(){
+  superblock* superBlock = malloc(sizeof(superblock_t));
+  ide_read(0, sizeof(superblock_t), superBlock);
 	return superBlock;
 }
 
-group_descriptor* parseGroupDescriptor(uint32 block_group) {
+group_descriptor_t* parseGroupDescriptor(uint32 block_group) {
 	sb = read_superblock();
-	group_descriptor* groupDescriptor = malloc(sizeof(*groupDescriptor)); 
+	group_descriptor_t* groupDescriptor = malloc(sizeof(*groupDescriptor)); 
 	uint32 blk_group_start_block = (block_group - 1) * sb->blocksPerGroup + 1;
 	ide_read_sectors(DRIVE, 1, blk_group_start_block + 3, *(uint32*)groupDescriptor);
 	return groupDescriptor;
@@ -29,7 +29,7 @@ void ext2_init(){
 
 void ext2_firstInit()
 {
-  superblock* superBlock = malloc(sizeof(superblock));
+  superblock_t* superBlock = malloc(sizeof(superblock_t));
   superBlock->inodesCount = 184;
   superBlock->blocksCount = 8192;
   superBlock->rBlocksCount = 72;
@@ -47,7 +47,7 @@ void ext2_firstInit()
   ide_write(0,sizeof(superblock), superBlock);
   free(superBlock);
 
-  group_descriptor* groupDescriptor = malloc(sizeof(group_descriptor));
+  group_descriptor_t* groupDescriptor = malloc(sizeof(group_descriptor_t));
   groupDescriptor->blockBitmap;
   groupDescriptor->inodeBitmap;
   groupDescriptor->inodeTable;
@@ -55,6 +55,6 @@ void ext2_firstInit()
   groupDescriptor->freeInodesCount = 8192;
   groupDescriptor->usedDirsCount = 0;
   groupDescriptor->pad[7];
-  ide_write(1024, sizeof(group_descriptor), groupDescriptor);
+  ide_write(1024, sizeof(group_descriptor_t), groupDescriptor);
   free(groupDescriptor);
 }
