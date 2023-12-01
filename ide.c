@@ -104,7 +104,7 @@ void ide_read_buffer(uint8 channel, uint8 reg, uint32 *buffer, uint32 quads)
   else if (reg < 0x16)
     insl(g_ide_channels[channel].bm_ide + reg - 0x0E, buffer, quads);
 
-  asm("popw %es;");
+  asm("popw %es");
 
   if (reg > 0x07 && reg < 0x0C)
     ide_write_register(channel, ATA_REG_CONTROL, g_ide_channels[channel].no_intr);
@@ -129,7 +129,7 @@ void ide_write_buffer(uint8 channel, uint8 reg, uint32 *buffer, uint32 quads)
   else if (reg < 0x16)
     outsl(g_ide_channels[channel].bm_ide + reg - 0x0E, buffer, quads);
 
-  asm("popw %es;");
+  asm("popw %es");
 
   if (reg > 0x07 && reg < 0x0C)
     ide_write_register(channel, ATA_REG_CONTROL, g_ide_channels[channel].no_intr);

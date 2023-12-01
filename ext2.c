@@ -50,17 +50,16 @@ uint32 create_inode(inode_t* inode_data)
 {
   uint32 bitmap_length = sb->inodesCount / BYTE_SIZE;
   uint32 inode_bitmap = (uint32)malloc(bitmap_length);
-  printf("%d", gd->inodeBitmap);
+  gd->inodeBitmap = 3 * BLOCK_SIZE;
+
   ide_read(gd->inodeBitmap, bitmap_length, inode_bitmap);
   uint32 free_bit_addr = find_free_bit(inode_bitmap, bitmap_length);
-  printf("here");
 
   mark_bit(free_bit_addr, inode_bitmap, 1);
   ide_write(gd->inodeBitmap, bitmap_length, inode_bitmap);
-  printf("here1");
 
+  gd->inodeTable = 4 * BLOCK_SIZE;
   ide_write(gd->inodeTable + free_bit_addr * sizeof(inode_t), sizeof(inode_t), inode_data);
-  printf("here2");
 
   return free_bit_addr;
 }
@@ -121,7 +120,9 @@ void ext2_firstInit()
   root_folder_inode->hard_links = 1;
   root_folder_inode->flags = 0;
 
-  gd = groupDescriptor; // for the create_inode function - probably needs a better solution
+  // for the create_inode function - probably needs a better solution
+  gd = groupDescriptor; 
+  sb = superBlock;
   create_inode(root_folder_inode);
 
   free(root_folder_inode);
