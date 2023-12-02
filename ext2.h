@@ -8,6 +8,8 @@
 #include "ide.h"
 #include "user_interface.h"
 
+#define AMOUNT_OF_DATA_BLOCKS 3
+
 typedef struct inode {
   uint16 mode;
   uint16 user_id;
@@ -20,9 +22,9 @@ typedef struct inode {
   uint16 hard_links;
   uint32 flags;
   uint32 direct_block_pointers[12];
-  uint32 single_indirect_block_pointer;
-  uint32 double_indirect_block_pointer;
-  uint32 triple_indirect_block_pointer;
+  uint32* single_indirect_block_pointer;
+  uint32** double_indirect_block_pointer;
+  uint32*** triple_indirect_block_pointer;
 } __attribute__((packed)) inode_t;
 
 typedef struct superblock {
