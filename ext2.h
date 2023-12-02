@@ -8,6 +8,8 @@
 #include "ide.h"
 #include "user_interface.h"
 
+#define AMOUNT_OF_DATA_BLOCKS 3
+
 typedef struct inode {
   uint16 mode;
   uint16 user_id;

@@ -129,3 +129,35 @@ void ext2_firstInit()
   free(groupDescriptor);
   free(superBlock);
 }
+
+uint32 getInodeData(inode_t inode)
+{
+  uint32 size = inode.size;
+  uint32 data = malloc(size + size % BLOCK_SIZE);
+  if (data == NULL) {
+    printf("Error in readig inode!\n");
+    return NULL;
+  }
+  uint32 currentDataPtr = data;
+  for (int i = 0; size > 0 && i < AMOUNT_OF_DATA_BLOCKS; ++i) {
+    if (inode.direct_block_pointers[i] != 0) {
+      ide_read(inode.direct_block_pointers[i] * BLOCK_SIZE, BLOCK_SIZE, currentDataPtr);
+      currentDataPtr += BLOCK_SIZE;
+      size -= BLOCK_SIZE;
+    }
+  }
+  if (inode.single_indirect_block_pointer != 0) {
+    uint32* blockData = malloc(BLOCK_SIZE);
+    ide_read(inode.single_indirect_block_pointer * BLOCK_SIZE, BLOCK_SIZE, blockData);
+    for (int i = 0; size > 0 && i < BLOCK_SIZE / sizeof(uint32); ++i) {
+      if (blockData[i] != NULL) {
+        ide_read(blockData[i] * BLOCK_SIZE, BLOCK_SIZE, currentDataPtr);
+        currentDataPtr += BLOCK_SIZE;
+        size -= BLOCK_SIZE;
+      }
+    }
+    free(blockData);
+  }
+  // if we need to expand the data we will implement double & triple indirect (now we have 256MB for each inode) *too much
+  return data;
+}
