@@ -9,6 +9,7 @@
 #include "user_interface.h"
 
 #define AMOUNT_OF_DATA_BLOCKS 3
+#define MAX_NAME_SIZE 255;
 
 typedef struct inode {
   uint16 mode;
@@ -59,6 +60,7 @@ group_descriptor_t* parseGroupDescriptor(uint32 block_group);
 uint32 find_free_bit(char* bitmap, uint32 size); 
 void mark_bit(uint32 address, char* bitmap, uint8 state); // state is either 0 or 1 
 uint32 create_inode(inode_t* inode_data);
+uint32 create_folder_inode();
 void ext2_init();
 
 void ext2_firstInit();

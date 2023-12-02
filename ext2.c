@@ -3,6 +3,7 @@
 #define DRIVE 0 // We are using drive 0, the harddisk
 #define BYTE_SIZE 8
 #define BLOCK_SIZE 1024
+
 superblock_t* sb;
 group_descriptor_t* gd;
 
@@ -64,6 +65,26 @@ uint32 create_inode(inode_t* inode_data)
   return free_bit_addr;
 }
 
+uint32 create_folder_inode()
+{
+  inode_t* folder_inode = malloc(sizeof(inode_t));
+  folder_inode->mode = 0xdb20; // a folder that everyone can read/write
+  folder_inode->user_id = 0;
+  folder_inode->size = 0;
+  // We need some way of managing "time"
+  folder_inode->atime = 0;
+  folder_inode->ctime = 0;
+  folder_inode->mtime = 0;
+  folder_inode->dtime = 0;
+  folder_inode->gid = 0;
+  folder_inode->hard_links = 1;
+  folder_inode->flags = 0;
+
+  uint32 inode_number = create_inode(folder_inode);
+  free(folder_inode);
+  return inode_number;
+}
+
 void ext2_init(){
 	sb = read_superblock();
   gd = read_group_descriptor();
@@ -107,25 +128,11 @@ void ext2_firstInit()
   uint32 initial_block_bitmap = (1 << ((sizeof(inode_t) * superBlock->inodesCount) / BLOCK_SIZE + 4)) - 1; // the first 4 blocks are taken by the superblock, block_group_descriptor and the bitmaps. the taken blocks that are calculated here are the inode table blocks
   ide_write(groupDescriptor->blockBitmap, sizeof(uint32), &initial_block_bitmap);
 
-  inode_t* root_folder_inode = malloc(sizeof(inode_t));
-  root_folder_inode->mode = 0xdb20; // a folder that everyone can read/write
-  root_folder_inode->user_id = 0;
-  root_folder_inode->size = 0;
-  // We need some way of managing "time"
-  root_folder_inode->atime = 0;
-  root_folder_inode->ctime = 0;
-  root_folder_inode->mtime = 0;
-  root_folder_inode->dtime = 0;
-  root_folder_inode->gid = 0;
-  root_folder_inode->hard_links = 1;
-  root_folder_inode->flags = 0;
-
   // for the create_inode function - probably needs a better solution
   gd = groupDescriptor; 
   sb = superBlock;
-  create_inode(root_folder_inode);
+  create_folder_inode();
 
-  free(root_folder_inode);
   free(groupDescriptor);
   free(superBlock);
 }
