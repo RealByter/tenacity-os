@@ -3,3 +3,4 @@ com1.out
 *.o
 kernel.elf
 os.iso
+disk.img
