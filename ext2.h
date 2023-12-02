@@ -43,7 +43,7 @@ typedef struct superblock {
   uint16 magic;
   uint16 state;
   uint16 blockGroupNum;
-} __attribute__((packed))__ superblock_t;
+} __attribute__((packed)) superblock_t;
 
 typedef struct {
   uint32 blockBitmap;
@@ -53,9 +53,9 @@ typedef struct {
   uint16 freeInodesCount;
   uint16 usedDirsCount;
   uint16 pad[7];
-}__attribute__((packed))__ group_descriptor_t;
+}__attribute__((packed)) group_descriptor_t;
 
-extern superblock* sb;
+extern superblock_t* sb;
 superblock_t* readSuperblock();
 group_descriptor_t* parseGroupDescriptor(uint32 block_group);
 uint32 find_free_bit(uint32 bitmap, uint32 size); 

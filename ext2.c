@@ -5,7 +5,7 @@
 superblock_t* sb;
 
 superblock_t* read_superblock(){
-  superblock* superBlock = malloc(sizeof(superblock_t));
+  superblock_t* superBlock = malloc(sizeof(superblock_t));
   ide_read(0, sizeof(superblock_t), superBlock);
 	return superBlock;
 }
@@ -24,7 +24,7 @@ uint32 find_free_bit(uint32 bitmap, uint32 size)
   {
     for(int bit_index = 0; bit_index < BYTE_SIZE; bit_index++)
     {
-      if(!(bitmap[byte_index] & (1 << bit_index)))
+      if(!((bitmap)[byte_index] & (1 << bit_index)))
       {
         return byte_index * 8 + bit_index;
       }
@@ -72,7 +72,7 @@ void ext2_firstInit()
   superBlock->magic = 0xEF53;
   superBlock->state;
   superBlock->blockGroupNum = 1;
-  ide_write(0,sizeof(superblock), superBlock);
+  ide_write(0,sizeof(superblock_t), superBlock);
   free(superBlock);
 
   group_descriptor_t* groupDescriptor = malloc(sizeof(group_descriptor_t));
