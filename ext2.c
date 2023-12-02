@@ -25,7 +25,7 @@ uint32 find_free_bit(char* bitmap, uint32 size)
   {
     for(uint32 bit_index = 0; bit_index < BYTE_SIZE; bit_index++)
     {
-      if(!bitmap[byte_index] & (1 << bit_index))
+      if(!((bitmap)[byte_index] & (1 << bit_index)))
       {
         return byte_index * 8 + bit_index;
       }
