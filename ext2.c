@@ -173,6 +173,7 @@ uint32 getInodeData(inode_t inode)
           if (inode.triple_indirect_block_pointer[i][j][k] != 0) {
             ide_read(inode.triple_indirect_block_pointer[i][j][k] * BLOCK_SIZE, BLOCK_SIZE, currentDataPtr);
             currentDataPtr += BLOCK_SIZE;
+            size -= BLOCK_SIZE;
           }
         }
       }
