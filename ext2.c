@@ -133,51 +133,31 @@ void ext2_firstInit()
 uint32 getInodeData(inode_t inode)
 {
   uint32 size = inode.size;
-  uint32 data = malloc(size);
+  uint32 data = malloc(size + size % BLOCK_SIZE);
   if (data == NULL) {
     printf("Error in readig inode!\n");
     return NULL;
   }
   uint32 currentDataPtr = data;
-  for (int i = 0; i < AMOUNT_OF_DATA_BLOCKS; ++i) {
+  for (int i = 0; size > 0 && i < AMOUNT_OF_DATA_BLOCKS; ++i) {
     if (inode.direct_block_pointers[i] != 0) {
-      ide_read(inode.direct_block_pointers[i] * BLOCK_SIZE, size < BLOCK_SIZE ? size : BLOCK_SIZE , currentDataPtr);
+      ide_read(inode.direct_block_pointers[i] * BLOCK_SIZE, BLOCK_SIZE, currentDataPtr);
       currentDataPtr += BLOCK_SIZE;
       size -= BLOCK_SIZE;
     }
   }
   if (inode.single_indirect_block_pointer != 0) {
-    for (int i = 0; i < AMOUNT_OF_DATA_BLOCKS; ++i) {
-      if (inode.single_indirect_block_pointer[i] != 0) {
-        ide_read(inode.single_indirect_block_pointer[i] * BLOCK_SIZE, size < BLOCK_SIZE ? size : BLOCK_SIZE , currentDataPtr);
+    uint32* blockData = malloc(BLOCK_SIZE);
+    ide_read(inode.single_indirect_block_pointer * BLOCK_SIZE, BLOCK_SIZE, blockData);
+    for (int i = 0; size > 0 && i < BLOCK_SIZE / sizeof(uint32); ++i) {
+      if (blockData[i] != NULL) {
+        ide_read(blockData[i] * BLOCK_SIZE, BLOCK_SIZE, currentDataPtr);
         currentDataPtr += BLOCK_SIZE;
         size -= BLOCK_SIZE;
       }
     }
+    free(blockData);
   }
-  if (inode.double_indirect_block_pointer != 0) {
-    for (int i = 0; i < AMOUNT_OF_DATA_BLOCKS; ++i) {
-      for (int j = 0; j < AMOUNT_OF_DATA_BLOCKS; ++j) {
-        if (inode.double_indirect_block_pointer[i][j] != 0) {
-          ide_read(inode.double_indirect_block_pointer[i][j] * BLOCK_SIZE, size < BLOCK_SIZE ? size : BLOCK_SIZE , currentDataPtr);
-          currentDataPtr += BLOCK_SIZE;
-          size -= BLOCK_SIZE;
-        }
-      }
-    }
-  }
-  if (inode.triple_indirect_block_pointer != 0) {
-    for (int i = 0; i < AMOUNT_OF_DATA_BLOCKS; ++i) {
-      for (int j = 0; j < AMOUNT_OF_DATA_BLOCKS; ++j) {
-        for (int k = 0; k < AMOUNT_OF_DATA_BLOCKS; ++k) {
-          if (inode.triple_indirect_block_pointer[i][j][k] != 0) {
-            ide_read(inode.triple_indirect_block_pointer[i][j][k] * BLOCK_SIZE, BLOCK_SIZE, currentDataPtr);
-            currentDataPtr += BLOCK_SIZE;
-            size -= BLOCK_SIZE;
-          }
-        }
-      }
-    }
-  }
+  // if we need to expand the data we will implement double & triple indirect (now we have 256MB for each inode) *too much
   return data;
 }
