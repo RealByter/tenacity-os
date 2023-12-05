@@ -3,6 +3,8 @@
 #define DRIVE 0 // We are using drive 0, the harddisk
 #define BYTE_SIZE 8
 #define BLOCK_SIZE 1024
+#define ERROR_CODE 1
+
 
 superblock_t* sb;
 group_descriptor_t* gd;
@@ -20,7 +22,7 @@ group_descriptor_t* read_group_descriptor()
   return group_descriptor;
 }
 
-uint32 find_free_bit(char* bitmap, uint32 size)
+uint32 find_free_bit(unsigned char* bitmap, uint32 size)
 {
   for(uint32 byte_index = 0; byte_index < size; byte_index++)
   {
@@ -34,7 +36,7 @@ uint32 find_free_bit(char* bitmap, uint32 size)
   }
 }
 
-void mark_bit(uint32 address, char* bitmap, uint8 state)
+void mark_bit(uint32 address, unsigned char* bitmap, uint8 state)
 {
   uint32 byte_pos = address / BYTE_SIZE;
   uint8 bit_pos = address % BYTE_SIZE;
@@ -47,11 +49,15 @@ void mark_bit(uint32 address, char* bitmap, uint8 state)
   }
 }
 
+uint8 get_bit(uint32 address, unsigned char* bitmap)
+{
+  return (bitmap[address / 8] >> (address % 8)) & 1;
+}
+
 uint32 create_inode(inode_t* inode_data)
 {
   uint32 bitmap_length = sb->inodesCount / BYTE_SIZE;
   uint32 inode_bitmap = (uint32)malloc(bitmap_length);
-  gd->inodeBitmap = 3 * BLOCK_SIZE;
 
   ide_read(gd->inodeBitmap, bitmap_length, inode_bitmap);
   uint32 free_bit_addr = find_free_bit(inode_bitmap, bitmap_length);
@@ -142,7 +148,7 @@ uint32 getInodeData(inode_t inode)
   uint32 size = inode.size;
   uint32 data = malloc(size + size % BLOCK_SIZE);
   if (data == NULL) {
-    printf("Error in readig inode!\n");
+    printf("Error in reading inode!\n");
     return NULL;
   }
   uint32 currentDataPtr = data;
@@ -167,4 +173,34 @@ uint32 getInodeData(inode_t inode)
   }
   // if we need to expand the data we will implement double & triple indirect (now we have 256MB for each inode) *too much
   return data;
+}
+
+inode_t get_inode(uint32 inode_number)
+{
+  uint32 bitmap_length = sb->inodesCount / BYTE_SIZE;
+  uint32 inode_bitmap = (uint32)malloc(bitmap_length);
+
+  ide_read(gd->inodeBitmap, bitmap_length, inode_bitmap);
+  uint8 inode_bit = get_bit(inode_number, inode_bitmap);
+  free(inode_bitmap)
+
+  if(!inode_bit)
+  {
+    return NULL;
+  }
+
+  inode_t inode;
+  ide_read(gd->inodeTable + inode_bit * sizeof(inode_t), sizeof(inode_t), &inode);
+  return inode;
+}
+
+uint8 write_inode_data(uint32 inode_number, uint32 size, uint32 data)
+{
+  inode_t inode = get_inode(inode_number);
+
+  if(!inode)
+  {
+    printf("Inode number %d doesn't exist!\n", inode_number);
+    return ERROR_CODE;
+  }
 }
