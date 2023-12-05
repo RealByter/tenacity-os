@@ -178,22 +178,22 @@ uint32 getInodeData(inode_t inode)
   return data;
 }
 
-inode_t get_inode(uint32 inode_number)
+inode_t* get_inode(uint32 inode_number)
 {
   uint32 bitmap_length = sb->inodesCount / BYTE_SIZE;
   uint32 inode_bitmap = (uint32)malloc(bitmap_length);
 
   ide_read(gd->inodeBitmap, bitmap_length, inode_bitmap);
   uint8 inode_bit = get_bit(inode_number, inode_bitmap);
-  free(inode_bitmap)
+  free(inode_bitmap);
 
   if(!inode_bit)
   {
     return NULL;
   }
 
-  inode_t inode;
-  ide_read(gd->inodeTable + inode_bit * sizeof(inode_t), sizeof(inode_t), &inode);
+  inode_t* inode = malloc(sizeof(inode_t));
+  ide_read(gd->inodeTable + inode_bit * sizeof(inode_t), sizeof(inode_t), inode);
   return inode;
 }
 
@@ -215,25 +215,25 @@ void deallocate_block(uint32 address)
 
 uint8 write_inode_data(uint32 inode_number, uint32 size, uint32 data)
 {
-  inode_t inode = get_inode(inode_number);
+  inode_t* inode = get_inode(inode_number);
 
-  if(!inode)
+  if(inode != NULL)
   {
     printf("Inode number %d doesn't exist!\n", inode_number);
     return ERROR_CODE;
   }
 
-  inode.size = size;
+  inode->size = size;
   uint32 current_data_ptr = data;
   uint16 i = 0;
   for(; size > 0 && i < AMOUNT_OF_DATA_BLOCKS; i++)
   {
-    if(inode.direct_block_pointers[i] == 0)
+    if(inode->direct_block_pointers[i] == 0)
     {
-      inode.direct_block_pointers[i] = allocate_block();
+      inode->direct_block_pointers[i] = allocate_block();
     }
 
-    ide_write(inode.direct_block_pointers[i] * BLOCK_SIZE, size > BLOCK ? BLOCK_SIZE : size, current_data_ptr)
+    ide_write(inode->direct_block_pointers[i] * BLOCK_SIZE, size > BLOCK_SIZE ? BLOCK_SIZE : size, current_data_ptr);
     current_data_ptr += BLOCK_SIZE;
     size -= BLOCK_SIZE;
   }
@@ -241,19 +241,19 @@ uint8 write_inode_data(uint32 inode_number, uint32 size, uint32 data)
   // Deallocating any unused data blocks
   for(; i < AMOUNT_OF_DATA_BLOCKS && size <= 0; i++)
   {
-    deallocate_block(inode.direct_block_pointers[i]);
-    inode.direct_block_pointers[i] = 0;
+    deallocate_block(inode->direct_block_pointers[i]);
+    inode->direct_block_pointers[i] = 0;
   }
 
   if(size > 0)
   {
-    if(inode.single_indirect_block_pointer == 0)
+    if(inode->single_indirect_block_pointer == 0)
     {
-      inode.single_indirect_block_pointer = allocate_block();
+      inode->single_indirect_block_pointer = allocate_block();
     }
     
     uint32* block_data = malloc(BLOCK_SIZE);
-    ide_read(inode.single_indirect_block_pointer * BLOCK_SIZE, BLOCK_SIZE, block_data);
+    ide_read(inode->single_indirect_block_pointer * BLOCK_SIZE, BLOCK_SIZE, block_data);
     uint32 limit = BLOCK_SIZE / sizeof(uint32);
 
     for(; size > 0 && i < limit; i++)
@@ -263,7 +263,7 @@ uint8 write_inode_data(uint32 inode_number, uint32 size, uint32 data)
         block_data[i] = allocate_block();
       }
 
-      ide_write(block_data[i] * BLOCK_SIZE, BLOCK_SIZE, current_data_pr);
+      ide_write(block_data[i] * BLOCK_SIZE, BLOCK_SIZE, current_data_ptr);
       current_data_ptr += BLOCK_SIZE;
       size -= BLOCK_SIZE;
     }
@@ -280,15 +280,15 @@ uint8 write_inode_data(uint32 inode_number, uint32 size, uint32 data)
       block_data[i] = 0;
     }
 
-    ide_write(inode.single_indirect_block_pointer * BLOCK_SIZE, BLOCK_SIZE, block_data);
+    ide_write(inode->single_indirect_block_pointer * BLOCK_SIZE, BLOCK_SIZE, block_data);
 
     free(block_data);
   } 
-  else if(inode.single_indirect_block_pointer != 0)
+  else if(inode->single_indirect_block_pointer != 0)
   {
-    deallocate_block(inode.single_indirect_block_pointer);
-    inode.single_indirect_block_pointer = 0;
+    deallocate_block(inode->single_indirect_block_pointer);
+    inode->single_indirect_block_pointer = 0;
   }
 
-  ide_write(gd->inodeTable, sizeof(inode_t), &inode);
+  ide_write(gd->inodeTable, sizeof(inode_t), inode);
 }
