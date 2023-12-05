@@ -203,4 +203,21 @@ uint8 write_inode_data(uint32 inode_number, uint32 size, uint32 data)
     printf("Inode number %d doesn't exist!\n", inode_number);
     return ERROR_CODE;
   }
+
+  inode.size = size;
+  uint32 current_data_ptr = data;
+  for(uint16 i = 0; size > 0 && i < AMOUNT_OF_DATA_BLOCKS; i++)
+  {
+    if(inode.direct_block_pointers[i])
+    {
+      // write to that block
+      ide_write(inode.direct_block_pointers[i] * BLOCK_SIZE, size > BLOCK ? BLOCK_SIZE : size, current_data_ptr)
+      size -= BLOCK_SIZE;
+      current_data_ptr -= BLOCK_SIZE;
+    }
+    else 
+    {
+      // allocate new block
+    }
+  }
 }
