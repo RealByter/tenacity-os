@@ -65,7 +65,18 @@ uint32 create_inode(inode_t* inode_data)
   return free_bit_addr;
 }
 
-uint32 create_folder_inode()
+inode_t read_inode(uint32_t inode_number) {
+  inode_t result;
+  ide_read(gd->inodeTable + inode_number * sizeof(inode_t), sizeof(inode_t), &inode);
+  return inode;
+}
+
+void write_inode(uint32_t inode_number, const inode_t* inode) {
+  ide_write(gd->inodeTable + inode_number * sizeof(inode_t), sizeof(inode_t), inode);
+  return inode;
+}
+
+uint32 create_folder_inode(const char* folder_name)
 {
   inode_t* folder_inode = malloc(sizeof(inode_t));
   folder_inode->mode = 0xdb20; // a folder that everyone can read/write
@@ -82,6 +93,38 @@ uint32 create_folder_inode()
 
   uint32 inode_number = create_inode(folder_inode);
   free(folder_inode);
+
+  dirent_t directory_entry;
+  directory_entry.inode = inode_number; // The inode number of the new directory
+  directory_entry.entry_size = sizeof(dirent_t) + strlen(folder_name);
+  directory_entry.name_len = strlen(folder_name);
+  directory_entry.type = EXT2_FT_DIR;  // Assuming a directory entry type
+  strcpy(directory_entry.name, folder_name);
+
+  // Append the new directory entry to the parent directory's data blocks
+  uint32 parent_inode_number = get_parent_inode_number(); // Implement this function to get the parent inode number
+  inode_t parent_inode = read_inode(parent_inode_number);
+
+  append_data_to_inode(parent_inode, (uint8*)&directory_entry, directory_entry.entry_size);
+  parent_inode.size += directory_entry.entry_size;
+  write_inode(parent_inode_number, parent_inode);
+ 
+  if(folder_name != "\\"){
+    dirent_t current_entry;
+    current_entry.inode = inode_number;
+    current_entry.entry_size = sizeof(dirent_t) + 1;
+    current_entry.name_len = 1;
+    current_entry.type = EXT2_FT_DIR;
+    strcpy(current_entry.name, ".");
+  }
+
+  dirent_t parent_entry;
+  parent_entry.inode = parent_inode_number;
+  parent_entry.entry_size = sizeof(dirent_t) + 2;  // 2 for ".." and the null terminator
+  parent_entry.name_len = 2;
+  parent_entry.type = EXT2_FT_DIR;
+  strcpy(parent_entry.name, "..");
+
   return inode_number;
 }
 
@@ -125,13 +168,14 @@ void ext2_firstInit()
   groupDescriptor->pad[7];
   ide_write(BLOCK_SIZE, sizeof(group_descriptor_t), groupDescriptor);
 
-  uint32 initial_block_bitmap = (1 << ((sizeof(inode_t) * superBlock->inodesCount) / BLOCK_SIZE + 4)) - 1; // the first 4 blocks are taken by the superblock, block_group_descriptor and the bitmaps. the taken blocks that are calculated here are the inode table blocks
+ // the first 4 blocks are taken by the superblock, block_group_descriptor and the bitmaps. the taken blocks that are calculated here are the inode table blocks
+  uint32 initial_block_bitmap = (1 << ((sizeof(inode_t) * superBlock->inodesCount) / BLOCK_SIZE + 4)) - 1;
   ide_write(groupDescriptor->blockBitmap, sizeof(uint32), &initial_block_bitmap);
 
   // for the create_inode function - probably needs a better solution
   gd = groupDescriptor; 
   sb = superBlock;
-  create_folder_inode();
+  create_folder_inode("\\");
 
   free(groupDescriptor);
   free(superBlock);
@@ -165,6 +209,5 @@ uint32 getInodeData(inode_t inode)
     }
     free(blockData);
   }
-  // if we need to expand the data we will implement double & triple indirect (now we have 256MB for each inode) *too much
   return data;
 }
