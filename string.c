@@ -202,3 +202,62 @@ void itoa(char *buf, int base, int d) {
         p2--;
     }
 }
+
+#define NULL (void*)0
+
+char* strchr(const char* str, int character) {
+    while (*str != '\0') {
+        if (*str == character) {
+            return (char*)str;
+        }
+        ++str;
+    }
+
+    // Return NULL if the character is not found
+    return NULL;
+}
+
+char* strtok(char* str, const char* delim) {
+    static char* saved_ptr = NULL;
+
+    // If called with NULL, continue from the last saved position
+    if (str == NULL) {
+        str = saved_ptr;
+    }
+
+    // If the input string is NULL or empty, return NULL
+    if (str == NULL || *str == '\0') {
+        saved_ptr = NULL;
+        return NULL;
+    }
+
+    // Skip leading delimiters
+    while (*str != '\0' && strchr(delim, *str) != NULL) {
+        ++str;
+    }
+
+    // If we reached the end of the string, return NULL
+    if (*str == '\0') {
+        saved_ptr = NULL;
+        return NULL;
+    }
+
+    // Find the end of the token
+    char* token_end = str;
+    while (*token_end != '\0' && strchr(delim, *token_end) == NULL) {
+        ++token_end;
+    }
+
+    // If the token is not empty, save the position for the next call
+    if (str != token_end) {
+        saved_ptr = token_end;
+        if (*token_end != '\0') {
+            *token_end = '\0';  // Null-terminate the token
+            ++saved_ptr;        // Move saved_ptr to the next character
+        }
+        return str;
+    }
+
+    saved_ptr = NULL;
+    return NULL;
+}

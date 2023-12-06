@@ -12,6 +12,11 @@
 #define MAX_NAME_SIZE 255;
 
 #define EXT2_FT_DIR 2
+#define EXT2_ROOT_INODE 0
+
+#define INODE_NOT_FOUND -1
+#define NOT_FULL_PATH -2
+#define DIRECTORY_NOT_CREATED -1
 
 typedef struct inode {
   uint16 mode;
@@ -68,13 +73,20 @@ typedef struct dirent
 
 superblock_t* readSuperblock();
 group_descriptor_t* parseGroupDescriptor(uint32 block_group);
-uint32 find_free_bit(char* bitmap, uint32 size); 
+
+uint32 find_free_bit(char* bitmap, uint32 size);
+uint8 get_bit(uint32 address, unsigned char* bitmap);
 void mark_bit(uint32 address, char* bitmap, uint8 state); // state is either 0 or 1 
+
 uint32 create_inode(inode_t* inode_data);
-uint32 create_folder_inode(const char* folder_name)
-void add_data_to_inode(uint32_t inode_number, const void* data, uint32_t size);
-void write_inode(uint32_t inode_number, const inode_t* inode);
-inode_t read_inode(uint32_t inode_number);
+inode_t read_inode(uint32 inode_number);
+void write_inode(uint32 inode_number, const inode_t* inode);
+void add_data_to_inode(uint32 inode_number, const void* data, uint32 size);
+uint32 get_inode_number_by_path(const char* path);
+uint32 getInodeData(inode_t inode);
+
+uint32 create_directory(const char* parent_path, const char* folder_name);
+uint32 search_directory_entry(const inode_t* directory_inode, const char* name);
 
 void ext2_init();
 void ext2_firstInit();

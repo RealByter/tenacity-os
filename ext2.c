@@ -34,6 +34,11 @@ uint32 find_free_bit(char* bitmap, uint32 size)
   }
 }
 
+uint8 get_bit(uint32 address, unsigned char* bitmap)
+{
+  return (bitmap[address / 8] >> (address % 8)) & 1;
+}
+
 void mark_bit(uint32 address, char* bitmap, uint8 state)
 {
   uint32 byte_pos = address / BYTE_SIZE;
@@ -45,6 +50,63 @@ void mark_bit(uint32 address, char* bitmap, uint8 state)
   else {
     bitmap[byte_pos] &= ~(1 << bit_pos);
   }
+}
+
+void add_data_to_inode(uint32 inode_number, const void* data, uint32 size)
+{
+
+}
+
+uint32 get_inode_number_by_path(const char* path) {
+  if (path == NULL || path[0] != '/') {
+    // Invalid path or not an absolute path
+    return NOT_FULL_PATH;
+  }
+
+  // Start from the root directory
+  uint32 current_inode_number = EXT2_ROOT_INODE;
+
+  // Tokenize the path
+  char* token = strtok((char*)path, "/");
+  while (token != NULL) {
+    // Read the current directory's inode
+    inode_t current_inode = read_inode(current_inode_number);
+
+    // Search for the directory entry with the current token
+    uint32 target_inode_number = search_directory_entry(&current_inode, token);
+    if (target_inode_number == INODE_NOT_FOUND) {
+      // Directory entry not found, handle accordingly
+      return INODE_NOT_FOUND;
+    }
+
+    // Move to the next level
+    current_inode_number = target_inode_number;
+
+    // Get the next token
+    token = strtok(NULL, "/");
+  }
+
+  return current_inode_number;
+}
+
+// Function to search for a directory entry by name within a directory's inode
+uint32 search_directory_entry(const inode_t* directory_inode, const char* name) {
+  char* data = getInodeData(*directory_inode);
+  char* currentData = data;
+  uint32 size = 0;
+  while(size < directory_inode->size)
+  {
+    dirent_t* entry = currentData;
+    if (strcmp(entry->name, name) == 0) {
+      // Found the directory entry, return the inode number
+      free(data);
+      return entry->inode;
+    }
+    size += entry->dirent_size;
+    currentData += entry->dirent_size;
+  }
+    // Directory entry not found, handle accordingly
+    return INODE_NOT_FOUND;
 }
 
 uint32 create_inode(inode_t* inode_data)
@@ -65,19 +127,45 @@ uint32 create_inode(inode_t* inode_data)
   return free_bit_addr;
 }
 
-inode_t read_inode(uint32_t inode_number) {
-  inode_t result;
-  ide_read(gd->inodeTable + inode_number * sizeof(inode_t), sizeof(inode_t), &inode);
+inode_t read_inode(uint32 inode_number) {
+  uint32 bitmap_length = sb->inodesCount / BYTE_SIZE;
+  uint32 inode_bitmap = (uint32)malloc(bitmap_length);
+
+  ide_read(gd->inodeBitmap, bitmap_length, inode_bitmap);
+  uint8 inode_bit = get_bit(inode_number, inode_bitmap);
+  free(inode_bitmap);
+
+  inode_t inode;
+  if(inode_bit)
+  {
+    ide_read(gd->inodeTable + inode_bit * sizeof(inode_t), sizeof(inode_t), &inode);
+  }
   return inode;
+
 }
 
-void write_inode(uint32_t inode_number, const inode_t* inode) {
+void write_inode(uint32 inode_number, const inode_t* inode) {
+  uint32 bitmap_length = sb->inodesCount / BYTE_SIZE;
+  uint32 inode_bitmap = (uint32)malloc(bitmap_length);
+
+  ide_read(gd->inodeBitmap, bitmap_length, inode_bitmap);
+  uint8 inode_bit = get_bit(inode_number, inode_bitmap);
+  free(inode_bitmap);
+
+  if(!inode_bit) return;
   ide_write(gd->inodeTable + inode_number * sizeof(inode_t), sizeof(inode_t), inode);
-  return inode;
 }
 
-uint32 create_folder_inode(const char* folder_name)
+uint32 create_directory(const char* parent_path, const char* folder_name)
 {
+  uint32 parent_inode_number = 0;
+  if(folder_name != "/"){
+    uint32 parent_inode_number = get_inode_number_by_path(parent_path);
+    if(parent_inode_number == INODE_NOT_FOUND || parent_inode_number == NOT_FULL_PATH) { //later we can can add not full path
+     return DIRECTORY_NOT_CREATED;
+    }
+  }
+
   inode_t* folder_inode = malloc(sizeof(inode_t));
   folder_inode->mode = 0xdb20; // a folder that everyone can read/write
   folder_inode->user_id = 0;
@@ -94,41 +182,48 @@ uint32 create_folder_inode(const char* folder_name)
   uint32 inode_number = create_inode(folder_inode);
   free(folder_inode);
 
-  dirent_t directory_entry;
-  directory_entry.inode = inode_number; // The inode number of the new directory
-  directory_entry.entry_size = sizeof(dirent_t) + strlen(folder_name);
-  directory_entry.name_len = strlen(folder_name);
-  directory_entry.type = EXT2_FT_DIR;  // Assuming a directory entry type
-  strcpy(directory_entry.name, folder_name);
+  dirent_t current_entry;
+  current_entry.inode = inode_number;
+  current_entry.dirent_size = sizeof(dirent_t) + 1;
+  current_entry.name_len = 1;
+  current_entry.type = EXT2_FT_DIR;
+  strcpy(current_entry.name, ".");
 
-  // Append the new directory entry to the parent directory's data blocks
-  uint32 parent_inode_number = get_parent_inode_number(); // Implement this function to get the parent inode number
-  inode_t parent_inode = read_inode(parent_inode_number);
+  add_data_to_inode(inode_number, (uint8*)&current_entry, current_entry.dirent_size);
+  folder_inode->size += current_entry.dirent_size;
+  write_inode(inode_number, folder_inode);
 
-  append_data_to_inode(parent_inode, (uint8*)&directory_entry, directory_entry.entry_size);
-  parent_inode.size += directory_entry.entry_size;
-  write_inode(parent_inode_number, parent_inode);
- 
-  if(folder_name != "\\"){
-    dirent_t current_entry;
-    current_entry.inode = inode_number;
-    current_entry.entry_size = sizeof(dirent_t) + 1;
-    current_entry.name_len = 1;
-    current_entry.type = EXT2_FT_DIR;
-    strcpy(current_entry.name, ".");
+  if(folder_name != "/"){
+    dirent_t directory_entry;
+    directory_entry.inode = inode_number; // The inode number of the new directory
+    directory_entry.dirent_size = sizeof(dirent_t) + strlen(folder_name);
+    directory_entry.name_len = strlen(folder_name);
+    directory_entry.type = EXT2_FT_DIR;
+    strcpy(directory_entry.name, folder_name);
+
+    // Append the new directory entry to the parent directory's data blocks
+    inode_t parent_inode = read_inode(parent_inode_number);
+
+    add_data_to_inode(parent_inode_number, (uint8*)&directory_entry, directory_entry.dirent_size);
+    parent_inode.size += directory_entry.dirent_size;
+    write_inode(parent_inode_number, &parent_inode);
+
+    dirent_t parent_entry;
+    parent_entry.inode = parent_inode_number;
+    parent_entry.dirent_size = sizeof(dirent_t) + 2;  // 2 for ".." and the null terminator
+    parent_entry.name_len = 2;
+    parent_entry.type = EXT2_FT_DIR;
+    strcpy(parent_entry.name, "..");
+
+    add_data_to_inode(inode_number, (uint8*)&parent_entry, parent_entry.dirent_size);
+    folder_inode->size += parent_entry.dirent_size;
+    write_inode(inode_number, folder_inode);
   }
-
-  dirent_t parent_entry;
-  parent_entry.inode = parent_inode_number;
-  parent_entry.entry_size = sizeof(dirent_t) + 2;  // 2 for ".." and the null terminator
-  parent_entry.name_len = 2;
-  parent_entry.type = EXT2_FT_DIR;
-  strcpy(parent_entry.name, "..");
-
+printf("%s %d\n",folder_name,inode_number);
   return inode_number;
 }
 
-void ext2_init(){
+void ext2_init() {
 	sb = read_superblock();
   gd = read_group_descriptor();
 	if(sb->magic != 0xEF53){
@@ -137,6 +232,7 @@ void ext2_init(){
 	else {
 		printf("Filesystem is EXT2!\n");
 	}
+
 }
 
 void ext2_firstInit()
@@ -168,14 +264,20 @@ void ext2_firstInit()
   groupDescriptor->pad[7];
   ide_write(BLOCK_SIZE, sizeof(group_descriptor_t), groupDescriptor);
 
- // the first 4 blocks are taken by the superblock, block_group_descriptor and the bitmaps. the taken blocks that are calculated here are the inode table blocks
+  // the first 4 blocks are taken by the superblock, block_group_descriptor and the bitmaps. the taken blocks that are calculated here are the inode table blocks
   uint32 initial_block_bitmap = (1 << ((sizeof(inode_t) * superBlock->inodesCount) / BLOCK_SIZE + 4)) - 1;
   ide_write(groupDescriptor->blockBitmap, sizeof(uint32), &initial_block_bitmap);
+
+  uint32 initial_inode_bitmap = 0;
+  uint32 initial_inode_table = 0;
+  ide_write(groupDescriptor->inodeBitmap, sizeof(uint32), &initial_inode_bitmap);
+  ide_write(groupDescriptor->inodeTable, sizeof(uint32), &initial_inode_table);
 
   // for the create_inode function - probably needs a better solution
   gd = groupDescriptor; 
   sb = superBlock;
-  create_folder_inode("\\");
+
+  create_directory("","/");
 
   free(groupDescriptor);
   free(superBlock);
