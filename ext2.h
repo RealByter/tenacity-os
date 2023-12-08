@@ -60,6 +60,8 @@ group_descriptor_t* parseGroupDescriptor(uint32 block_group);
 uint32 create_inode(inode_t* inode_data);
 uint32 create_folder_inode();
 void ext2_init();
+uint8 write_inode_data(uint32 inode_number, uint32 size, uint32 data);
+uint8 append_inode_data(uint32 inode_number, uint32 new_data_size, uint32 data);
 
 void ext2_firstInit();
 
