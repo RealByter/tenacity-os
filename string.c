@@ -61,14 +61,18 @@ uint32 strsplit(char* str, char delim)
 {
 	uint32 n = 0;
 	uint32 i = 0;
+  uint8 shouldSplit = 1; // makes it so when we split the command from the user, if he types in parameters with "" then we will consider everything in it as a single parameter
 	while(str[i])
 	{
-		if(str[i] == delim)
+		if(shouldSplit && str[i] == delim)
 		{
-			printf(".");
 			str[i] = 0;
 			n++;
 		}
+    else if(str[i] == '\'')
+    {
+      shouldSplit = !shouldSplit;
+    }
 		i++;
 	}
 	n++;
