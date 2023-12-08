@@ -31,6 +31,8 @@ int main()
   init((void*)0x001012000, (void*)0x001016000);
   clear_screen();
 
+  serial_write(SERIAL_COM1_BASE, "hello", 5);
+  serial_write(SERIAL_COM1_BASE, "world", 5);
   // ext2_firstInit();
   ext2_init();
 
