@@ -213,6 +213,35 @@ void deallocate_block(uint32 address)
   ide_write(gd->blockBitmap + address, 1, &zero);
 }
 
+uint32 write_to_pointers(uint32 data, uint32 size, uint32* pointers, uint32 pointers_count)
+{
+  uint32 i = 0;
+  for(; size > 0 && i < pointers_count; i++)
+  {
+    if(pointers[i] == 0)
+    {
+      pointers[i] = allocate_block();
+    }
+    
+    ide_write(pointers[i] * BLOCK_SIZE, size > BLOCK_SIZE ? BLOCK_SIZE : size, data);
+    data += BLOCK_SIZE;
+    size -= BLOCK_SIZE;
+  }
+
+  for(; i < size; i++)
+  {
+    if(pointers[i] == 0)
+    {
+      break;
+    }
+
+    deallocate_block(pointers[i]);
+    pointers[i] = 0;
+  }
+
+  return size;
+}
+
 uint8 write_inode_data(uint32 inode_number, uint32 size, uint32 data)
 {
   inode_t* inode = get_inode(inode_number);
@@ -224,26 +253,8 @@ uint8 write_inode_data(uint32 inode_number, uint32 size, uint32 data)
   }
 
   inode->size = size;
-  uint32 current_data_ptr = data;
-  uint16 i = 0;
-  for(; size > 0 && i < AMOUNT_OF_DATA_BLOCKS; i++)
-  {
-    if(inode->direct_block_pointers[i] == 0)
-    {
-      inode->direct_block_pointers[i] = allocate_block();
-    }
-
-    ide_write(inode->direct_block_pointers[i] * BLOCK_SIZE, size > BLOCK_SIZE ? BLOCK_SIZE : size, current_data_ptr);
-    current_data_ptr += BLOCK_SIZE;
-    size -= BLOCK_SIZE;
-  }
-
-  // Deallocating any unused data blocks
-  for(; i < AMOUNT_OF_DATA_BLOCKS && size <= 0; i++)
-  {
-    deallocate_block(inode->direct_block_pointers[i]);
-    inode->direct_block_pointers[i] = 0;
-  }
+  size = write_to_pointers(data, size, inode->direct_block_pointers, AMOUNT_OF_DATA_BLOCKS);
+  data += inode->size - size;
 
   if(size > 0)
   {
@@ -253,33 +264,9 @@ uint8 write_inode_data(uint32 inode_number, uint32 size, uint32 data)
     }
     
     uint32* block_data = malloc(BLOCK_SIZE);
+
     ide_read(inode->single_indirect_block_pointer * BLOCK_SIZE, BLOCK_SIZE, block_data);
-    uint32 limit = BLOCK_SIZE / sizeof(uint32);
-
-    for(; size > 0 && i < limit; i++)
-    {
-      if(block_data[i] == 0)
-      {
-        block_data[i] = allocate_block();
-      }
-
-      ide_write(block_data[i] * BLOCK_SIZE, BLOCK_SIZE, current_data_ptr);
-      current_data_ptr += BLOCK_SIZE;
-      size -= BLOCK_SIZE;
-    }
-
-    // Deallocate any unused blocks
-    for(; i < limit && size <= 0; i++)
-    {
-      if(block_data[i] == 0)
-      {
-        break; // Stopping from further deallocating already deallocated blocks
-      }
-
-      deallocate_block(block_data[i]);
-      block_data[i] = 0;
-    }
-
+    write_to_pointers(data, size, block_data, BLOCK_SIZE / sizeof(uint32));
     ide_write(inode->single_indirect_block_pointer * BLOCK_SIZE, BLOCK_SIZE, block_data);
 
     free(block_data);
@@ -290,5 +277,73 @@ uint8 write_inode_data(uint32 inode_number, uint32 size, uint32 data)
     inode->single_indirect_block_pointer = 0;
   }
 
-  ide_write(gd->inodeTable, sizeof(inode_t), inode);
+  ide_write(gd->inodeTable + sizeof(inode_t) * inode_number, sizeof(inode_t), inode);
+  return 0;
+}
+
+uint32 complete_block(uint32 block_num, uint32 ptr_index, uint32 data_in_last_block, uint32 data_size, uint32 data)
+{
+  uint32 remaining_space = BLOCK_SIZE - data_in_last_block;
+  uint32 size_to_write = data_size > remaining_space ? remaining_space : data_size;
+  ide_write(block_num * BLOCK_SIZE + data_in_last_block, size_to_write, data);
+  return size_to_write;
+}
+
+uint8 append_inode_data(uint32 inode_number, uint32 new_data_size, uint32 data)
+{
+  inode_t* inode = get_inode(inode_number);
+
+  if(inode != NULL)
+  {
+    printf("Inode number %d doesn't exist!\n", inode_number);
+    return ERROR_CODE;
+  }
+
+  const original_new_data_size = new_data_size;
+  uint32 current_ptr_num = inode->size / BLOCK_SIZE;
+  uint32 data_in_last_block = inode->size % BLOCK_SIZE;
+  inode->size = inode->size + new_data_size;
+
+  if(current_ptr_num < AMOUNT_OF_DATA_BLOCKS)
+  {
+    if(data_in_last_block)
+    {
+      uint32 size_written = complete_block(inode->direct_block_pointers[current_ptr_num], current_ptr_num, data_in_last_block, new_data_size, data);
+      data += size_written;
+      new_data_size -= size_written;
+      current_ptr_num++;
+    }
+    
+    // If it's still the case after writing to the incomplete block and there's more data to write, then we can continue writing to the direct block pointers
+    if(current_ptr_num < AMOUNT_OF_DATA_BLOCKS && new_data_size > 0) 
+    {
+      new_data_size = write_to_pointers(data, new_data_size, inode->direct_block_pointers + current_ptr_num, AMOUNT_OF_DATA_BLOCKS - current_ptr_num);
+      data += original_new_data_size - new_data_size;
+    }
+  }
+  else
+  {
+    if(inode->single_indirect_block_pointer == 0)
+    {
+      inode->single_indirect_block_pointer = allocate_block();
+    }
+    
+    current_ptr_num -= AMOUNT_OF_DATA_BLOCKS;
+    uint32* block_data = malloc(BLOCK_SIZE);
+    ide_read(inode->single_indirect_block_pointer * BLOCK_SIZE, BLOCK_SIZE, block_data);
+
+    if(data_in_last_block)
+    {
+      uint32 size_written = complete_block(block_data[current_ptr_num], current_ptr_num, data_in_last_block, new_data_size, data);
+      data += size_written;
+      new_data_size -= size_written;
+      current_ptr_num++;
+    }
+
+    // If there's still more data to write
+    if(new_data_size > 0)
+    {
+      write_to_pointers(data, new_data_size, block_data, BLOCK_SIZE / sizeof(uint32) - current_ptr_num);
+    }
+  }
 }
