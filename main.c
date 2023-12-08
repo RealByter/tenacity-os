@@ -32,40 +32,70 @@ void print_menu()
   printf("Enter your command: ");
 }
 
+char* remove_quotes(char* str)
+{
+  if(str[0] == '\'')
+  {
+    str++;
+  }
+
+  uint32 i = 0;
+  while(str[i])
+  {
+    if(str[i] == '\'')
+    {
+      str[i] = 0;
+    }
+    i++;
+  }
+
+  return str;
+}
+
+char* get_next_part(char* str)
+{
+  char* next_part = str + strlen(str) + 1;
+  next_part = remove_quotes(next_part);
+  return next_part;
+}
+
 void process_command(char* command)
 {
   strsplit(command, ' ');
-  char* arg1 = command + strlen(command) + 1;
-  if(arg1[0] == '\'')
+  char* arg1 = get_next_part(command);
+
+  if(!strlen(arg1))
   {
-    arg1++;
-    uint32 i = 0;
-    while(arg1[i])
-    {
-      if(arg1[i] == '\'')
-      {
-        arg1[i] = 0;
-        if(i == 0)
-        {
-          // invalid name
-        }
-      }
-      i++;
-    }
+    printf("First argument cannot be empty\n");
+    return;
   }
 
   if(!strcmp(command, "touch"))
   {
-    printf("touched");
-    printf(arg1);
-    if(!strlen(arg1))
+    // create file
+  }
+  else if(!strcmp(command, "mkdir"))
+  {
+    // create folder
+  } 
+  else if(!strcmp(command, "write"))
+  {
+    char* arg2 = get_next_part(arg1);
+    if(!strlen(arg2))
     {
-      printf(" no args");
+      printf("Second argument cannot be empty\n");
+      return;
     }
+
+    // write to file
+  }
+  else if(!strcmp(command, "rm"))
+  {
+    // delete file/folder
   }
   else
   {
-    printf("is not a child predetor");
+    printf("Invalid command, please try again\n");
   }
 }
 
@@ -81,11 +111,15 @@ int main()
 
   // ext2_firstInit();
   ext2_init();
-  print_menu();
-  char input[BUFFER_LEN];
-  scanf("%s", input);
-  process_command(input);
 
+  char input[BUFFER_LEN];
+  while(1)
+  {
+    print_menu();
+    scanf("%s", input);
+    process_command(input);
+  }
+  
   //asm volatile ("int $33");
 
   return 0;
