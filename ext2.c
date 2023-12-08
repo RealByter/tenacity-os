@@ -343,7 +343,7 @@ uint8 append_inode_data(uint32 inode_number, uint32 new_data_size, uint32 data)
     // If there's still more data to write
     if(new_data_size > 0)
     {
-      write_to_pointers(data, new_data_size, block_data, BLOCK_SIZE / sizeof(uint32) - current_ptr_num);
+      write_to_pointers(data, new_data_size, block_data + current_ptr_num, BLOCK_SIZE / sizeof(uint32) - current_ptr_num);
     }
   }
 }
