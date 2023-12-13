@@ -22,7 +22,7 @@ typedef struct inode {
   uint16 gid;
   uint16 hard_links;
   uint32 flags;
-  uint32 direct_block_pointers[12];
+  uint32 direct_block_pointers[AMOUNT_OF_DATA_BLOCKS];
   uint32 single_indirect_block_pointer;
   uint32 double_indirect_block_pointer;
   uint32 triple_indirect_block_pointer;
@@ -57,11 +57,11 @@ typedef struct {
 
 superblock_t* readSuperblock();
 group_descriptor_t* parseGroupDescriptor(uint32 block_group);
-uint32 find_free_bit(char* bitmap, uint32 size); 
-void mark_bit(uint32 address, char* bitmap, uint8 state); // state is either 0 or 1 
 uint32 create_inode(inode_t* inode_data);
 uint32 create_folder_inode();
 void ext2_init();
+uint8 write_inode_data(uint32 inode_number, uint32 size, uint32 data);
+uint8 append_inode_data(uint32 inode_number, uint32 new_data_size, uint32 data);
 
 void ext2_firstInit();
 

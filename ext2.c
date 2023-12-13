@@ -3,9 +3,13 @@
 #define DRIVE 0 // We are using drive 0, the harddisk
 #define BYTE_SIZE 8
 #define BLOCK_SIZE 1024
+#define ERROR_CODE 1
+#define BLOCKS_COUNT 8192
+
 
 superblock_t* sb;
 group_descriptor_t* gd;
+unsigned char block_bitmap[BLOCKS_COUNT / BYTE_SIZE];
 
 superblock_t* read_superblock(){
   superblock_t* superBlock = malloc(sizeof(superblock_t));
@@ -20,7 +24,7 @@ group_descriptor_t* read_group_descriptor()
   return group_descriptor;
 }
 
-uint32 find_free_bit(char* bitmap, uint32 size)
+uint32 find_free_bit(unsigned char* bitmap, uint32 size)
 {
   for(uint32 byte_index = 0; byte_index < size; byte_index++)
   {
@@ -34,7 +38,7 @@ uint32 find_free_bit(char* bitmap, uint32 size)
   }
 }
 
-void mark_bit(uint32 address, char* bitmap, uint8 state)
+void mark_bit(uint32 address, unsigned char* bitmap, uint8 state)
 {
   uint32 byte_pos = address / BYTE_SIZE;
   uint8 bit_pos = address % BYTE_SIZE;
@@ -47,11 +51,40 @@ void mark_bit(uint32 address, char* bitmap, uint8 state)
   }
 }
 
+uint8 get_bit(uint32 address, unsigned char* bitmap)
+{
+  return (bitmap[address / 8] >> (address % 8)) & 1;
+}
+
+void print_bitmap(unsigned char* bitmap, uint32 size)
+{
+  printf("\n");
+  uint32 ones = 0;
+  uint32 zeros = 0;
+  for(uint32 i = 0; i < size; i++)
+  {
+    for(uint32 j = 0; j < BYTE_SIZE; j++)
+    {
+      uint8 value = (bitmap[i] >> j) & 1;
+      if(value)
+      {
+        ones++;
+      }
+      else
+      {
+        zeros++;
+      }
+      printf("%d", (bitmap[i] >> j) & 1);
+    }
+  }
+
+  printf("ones: %d, zeros: %d\n\n", ones, zeros);
+}
+
 uint32 create_inode(inode_t* inode_data)
 {
   uint32 bitmap_length = sb->inodesCount / BYTE_SIZE;
   uint32 inode_bitmap = (uint32)malloc(bitmap_length);
-  gd->inodeBitmap = 3 * BLOCK_SIZE;
 
   ide_read(gd->inodeBitmap, bitmap_length, inode_bitmap);
   uint32 free_bit_addr = find_free_bit(inode_bitmap, bitmap_length);
@@ -88,6 +121,8 @@ uint32 create_folder_inode()
 void ext2_init(){
 	sb = read_superblock();
   gd = read_group_descriptor();
+  ide_read(gd->blockBitmap, BLOCKS_COUNT / BYTE_SIZE, block_bitmap);
+  print_bitmap(block_bitmap, 50);
 	if(sb->magic != 0xEF53){
     printf("Error! Filesystem is NOT EXT2!\n");
 	}
@@ -100,7 +135,7 @@ void ext2_firstInit()
 {
   superblock_t* superBlock = malloc(sizeof(superblock_t));
   superBlock->inodesCount = 184;
-  superBlock->blocksCount = 8192;
+  superBlock->blocksCount = BLOCKS_COUNT;
   superBlock->rBlocksCount = 72;
   superBlock->freeBlocksCount = 8192;
   superBlock->freeInodesCount = 184;
@@ -117,15 +152,15 @@ void ext2_firstInit()
 
   group_descriptor_t* groupDescriptor = malloc(sizeof(group_descriptor_t));
   groupDescriptor->blockBitmap = 2 * BLOCK_SIZE;
-  groupDescriptor->inodeBitmap = 3 * BLOCK_SIZE;
-  groupDescriptor->inodeTable = 4 * BLOCK_SIZE;
+  groupDescriptor->inodeBitmap = groupDescriptor->blockBitmap + superBlock->blocksCount / BYTE_SIZE + BLOCK_SIZE;
+  groupDescriptor->inodeTable = groupDescriptor->inodeBitmap + BLOCK_SIZE;
   groupDescriptor->freeBlocksCount = 8192;
   groupDescriptor->freeInodesCount = 184;
   groupDescriptor->usedDirsCount = 0;
   groupDescriptor->pad[7];
   ide_write(BLOCK_SIZE, sizeof(group_descriptor_t), groupDescriptor);
 
-  uint32 initial_block_bitmap = (1 << ((sizeof(inode_t) * superBlock->inodesCount) / BLOCK_SIZE + 4)) - 1; // the first 4 blocks are taken by the superblock, block_group_descriptor and the bitmaps. the taken blocks that are calculated here are the inode table blocks
+  uint32 initial_block_bitmap = (1 << (groupDescriptor->inodeTable + sizeof(inode_t) * superBlock->inodesCount) / BLOCK_SIZE + 1) - 1; // the first 4 blocks are taken by the superblock, block_group_descriptor and the bitmaps. the taken blocks that are calculated here are the inode table blocks and the length of the blocks bitmap
   ide_write(groupDescriptor->blockBitmap, sizeof(uint32), &initial_block_bitmap);
 
   // for the create_inode function - probably needs a better solution
@@ -142,7 +177,7 @@ uint32 getInodeData(inode_t inode)
   uint32 size = inode.size;
   uint32 data = malloc(size + size % BLOCK_SIZE);
   if (data == NULL) {
-    printf("Error in readig inode!\n");
+    printf("Error in reading inode!\n");
     return NULL;
   }
   uint32 currentDataPtr = data;
@@ -167,4 +202,177 @@ uint32 getInodeData(inode_t inode)
   }
   // if we need to expand the data we will implement double & triple indirect (now we have 256MB for each inode) *too much
   return data;
+}
+
+inode_t* get_inode(uint32 inode_number)
+{
+  uint32 bitmap_length = sb->inodesCount / BYTE_SIZE;
+  uint32 inode_bitmap = (uint32)malloc(bitmap_length);
+
+  ide_read(gd->inodeBitmap, bitmap_length, inode_bitmap);
+  uint8 inode_bit = get_bit(inode_number, inode_bitmap);
+  free(inode_bitmap);
+
+  if(!inode_bit)
+  {
+    return NULL;
+  }
+
+  inode_t* inode = malloc(sizeof(inode_t));
+  ide_read(gd->inodeTable + inode_number * sizeof(inode_t), sizeof(inode_t), inode);
+  return inode;
+}
+
+uint32 allocate_block()
+{
+  uint32 free_block = find_free_bit(block_bitmap, BLOCKS_COUNT);
+  mark_bit(free_block, block_bitmap, 1);
+  ide_write(gd->blockBitmap, BLOCKS_COUNT / BYTE_SIZE, block_bitmap); 
+  return free_block;
+}
+
+void deallocate_block(uint32 address)
+{
+  mark_bit(address, block_bitmap, 0);
+  uint8 zero = 0;
+  ide_write(gd->blockBitmap + address, 1, &zero);
+}
+
+uint32 write_to_pointers(uint32 data, uint32 size, uint32* pointers, uint32 pointers_count)
+{
+  uint32 i = 0;
+  
+  for(; size > 0 && i < pointers_count; i++)
+  {
+    if(pointers[i] == 0)
+    {
+      pointers[i] = allocate_block();
+    }
+    
+    uint16 size_to_write = size > BLOCK_SIZE  ? BLOCK_SIZE : size;
+    printf(data);
+    ide_write(pointers[i] * BLOCK_SIZE, size_to_write, data);
+    data += BLOCK_SIZE;
+    size -= size_to_write;
+  }
+
+  for(; i < size; i++)
+  {
+    if(pointers[i] == 0)
+    {
+      break;
+    }
+
+    deallocate_block(pointers[i]);
+    pointers[i] = 0;
+  }
+
+  return size;
+}
+
+uint8 write_inode_data(uint32 inode_number, uint32 size, uint32 data)
+{
+  inode_t* inode = get_inode(inode_number);
+
+  if(inode == NULL)
+  {
+    printf("Inode number %d doesn't exist!\n", inode_number);
+    return ERROR_CODE;
+  }
+
+  inode->size = size;
+  size = write_to_pointers(data, size, inode->direct_block_pointers, AMOUNT_OF_DATA_BLOCKS);
+  data += inode->size - size;
+
+  if(size > 0)
+  {
+    if(inode->single_indirect_block_pointer == 0)
+    {
+      inode->single_indirect_block_pointer = allocate_block();
+    }
+    
+    uint32* block_data = malloc(BLOCK_SIZE);
+
+    ide_read(inode->single_indirect_block_pointer * BLOCK_SIZE, BLOCK_SIZE, block_data);
+    write_to_pointers(data, size, block_data, BLOCK_SIZE / sizeof(uint32));
+    ide_write(inode->single_indirect_block_pointer * BLOCK_SIZE, BLOCK_SIZE, block_data);
+
+    free(block_data);
+  } 
+  else if(inode->single_indirect_block_pointer != 0)
+  {
+    deallocate_block(inode->single_indirect_block_pointer);
+    inode->single_indirect_block_pointer = 0;
+  }
+  
+  ide_write(gd->inodeTable + sizeof(inode_t) * inode_number, sizeof(inode_t), inode);
+  free(inode);
+  return 0;
+}
+
+uint32 complete_block(uint32 block_num, uint32 ptr_index, uint32 data_in_last_block, uint32 data_size, uint32 data)
+{
+  uint32 remaining_space = BLOCK_SIZE - data_in_last_block;
+  uint32 size_to_write = data_size > remaining_space ? remaining_space : data_size;
+  ide_write(block_num * BLOCK_SIZE + data_in_last_block, size_to_write, data);
+  return size_to_write;
+}
+
+uint8 append_inode_data(uint32 inode_number, uint32 new_data_size, uint32 data)
+{
+  inode_t* inode = get_inode(inode_number);
+
+  if(inode == NULL)
+  {
+    printf("Inode number %d doesn't exist!\n", inode_number);
+    return ERROR_CODE;
+  }
+
+  const original_new_data_size = new_data_size;
+  uint32 current_ptr_num = inode->size / BLOCK_SIZE;
+  uint32 data_in_last_block = inode->size % BLOCK_SIZE;
+  inode->size = inode->size + new_data_size;
+
+  if(current_ptr_num < AMOUNT_OF_DATA_BLOCKS)
+  {
+    if(data_in_last_block)
+    {
+      uint32 size_written = complete_block(inode->direct_block_pointers[current_ptr_num], current_ptr_num, data_in_last_block, new_data_size, data);
+      data += size_written;
+      new_data_size -= size_written;
+      current_ptr_num++;
+    }
+    
+    // If it's still the case after writing to the incomplete block and there's more data to write, then we can continue writing to the direct block pointers
+    if(current_ptr_num < AMOUNT_OF_DATA_BLOCKS && new_data_size > 0) 
+    {
+      new_data_size = write_to_pointers(data, new_data_size, inode->direct_block_pointers + current_ptr_num, AMOUNT_OF_DATA_BLOCKS - current_ptr_num);
+      data += original_new_data_size - new_data_size;
+    }
+  }
+  else
+  {
+    if(inode->single_indirect_block_pointer == 0)
+    {
+      inode->single_indirect_block_pointer = allocate_block();
+    }
+    
+    current_ptr_num -= AMOUNT_OF_DATA_BLOCKS;
+    uint32* block_data = malloc(BLOCK_SIZE);
+    ide_read(inode->single_indirect_block_pointer * BLOCK_SIZE, BLOCK_SIZE, block_data);
+
+    if(data_in_last_block)
+    {
+      uint32 size_written = complete_block(block_data[current_ptr_num], current_ptr_num, data_in_last_block, new_data_size, data);
+      data += size_written;
+      new_data_size -= size_written;
+      current_ptr_num++;
+    }
+
+    // If there's still more data to write
+    if(new_data_size > 0)
+    {
+      write_to_pointers(data, new_data_size, block_data + current_ptr_num, BLOCK_SIZE / sizeof(uint32) - current_ptr_num);
+    }
+  }
 }
