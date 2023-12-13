@@ -81,7 +81,7 @@ void mark_bit(uint32 address, char* bitmap, uint8 state); // state is either 0 o
 uint32 create_inode(inode_t* inode_data);
 inode_t read_inode(uint32 inode_number);
 void write_inode(uint32 inode_number, const inode_t* inode);
-void add_data_to_inode(uint32 inode_number, const void* data, uint32 size);
+uint8 append_inode_data(uint32 inode_number, uint32 new_data_size, uint32 data);
 uint32 get_inode_number_by_path(const char* path);
 uint32 getInodeData(inode_t inode);
 

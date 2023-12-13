@@ -52,10 +52,65 @@ void mark_bit(uint32 address, char* bitmap, uint8 state)
   }
 }
 
-void add_data_to_inode(uint32 inode_number, const void* data, uint32 size)
+uint8 append_inode_data(uint32 inode_number, uint32 new_data_size, uint32 data)
 {
+  inode_t* inode = read_inode(inode_number);
 
+  if(inode == NULL)
+  {
+    printf("Inode number %d doesn't exist!\n", inode_number);
+    return INODE_NOT_FOUND;
+  }
+
+  const original_new_data_size = new_data_size;
+  uint32 current_ptr_num = inode->size / BLOCK_SIZE;
+  uint32 data_in_last_block = inode->size % BLOCK_SIZE;
+  inode->size = inode->size + new_data_size;
+
+  if(current_ptr_num < AMOUNT_OF_DATA_BLOCKS)
+  {
+    if(data_in_last_block)
+    {
+      uint32 size_written = complete_block(inode->direct_block_pointers[current_ptr_num], current_ptr_num, data_in_last_block, new_data_size, data);
+      data += size_written;
+      new_data_size -= size_written;
+      current_ptr_num++;
+    }
+    
+    // If it's still the case after writing to the incomplete block and there's more data to write, then we can continue writing to the direct block pointers
+    if(current_ptr_num < AMOUNT_OF_DATA_BLOCKS && new_data_size > 0) 
+    {
+      new_data_size = write_to_pointers(data, new_data_size, inode->direct_block_pointers + current_ptr_num, AMOUNT_OF_DATA_BLOCKS - current_ptr_num);
+      data += original_new_data_size - new_data_size;
+    }
+  }
+  else
+  {
+    if(inode->single_indirect_block_pointer == 0)
+    {
+      inode->single_indirect_block_pointer = allocate_block();
+    }
+    
+    current_ptr_num -= AMOUNT_OF_DATA_BLOCKS;
+    uint32* block_data = malloc(BLOCK_SIZE);
+    ide_read(inode->single_indirect_block_pointer * BLOCK_SIZE, BLOCK_SIZE, block_data);
+
+    if(data_in_last_block)
+    {
+      uint32 size_written = complete_block(block_data[current_ptr_num], current_ptr_num, data_in_last_block, new_data_size, data);
+      data += size_written;
+      new_data_size -= size_written;
+      current_ptr_num++;
+    }
+
+    // If there's still more data to write
+    if(new_data_size > 0)
+    {
+      write_to_pointers(data, new_data_size, block_data + current_ptr_num, BLOCK_SIZE / sizeof(uint32) - current_ptr_num);
+    }
+  }
 }
+
 
 uint32 get_inode_number_by_path(const char* path) {
   if (path == NULL || path[0] != '/') {
@@ -189,7 +244,7 @@ uint32 create_directory(const char* parent_path, const char* folder_name)
   current_entry.type = EXT2_FT_DIR;
   strcpy(current_entry.name, ".");
 
-  add_data_to_inode(inode_number, (uint8*)&current_entry, current_entry.dirent_size);
+  append_inode_data(inode_number, current_entry.dirent_size, (uint8*)&current_entry);
   folder_inode->size += current_entry.dirent_size;
   write_inode(inode_number, folder_inode);
 
@@ -204,7 +259,7 @@ uint32 create_directory(const char* parent_path, const char* folder_name)
     // Append the new directory entry to the parent directory's data blocks
     inode_t parent_inode = read_inode(parent_inode_number);
 
-    add_data_to_inode(parent_inode_number, (uint8*)&directory_entry, directory_entry.dirent_size);
+    append_inode_data(parent_inode_number, directory_entry.dirent_size, (uint8*)&directory_entry);
     parent_inode.size += directory_entry.dirent_size;
     write_inode(parent_inode_number, &parent_inode);
 
@@ -215,7 +270,7 @@ uint32 create_directory(const char* parent_path, const char* folder_name)
     parent_entry.type = EXT2_FT_DIR;
     strcpy(parent_entry.name, "..");
 
-    add_data_to_inode(inode_number, (uint8*)&parent_entry, parent_entry.dirent_size);
+    append_inode_data(inode_number, parent_entry.dirent_size, (uint8*)&parent_entry);
     folder_inode->size += parent_entry.dirent_size;
     write_inode(inode_number, folder_inode);
   }
