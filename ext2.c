@@ -386,7 +386,12 @@ uint8 append_inode_data(uint32 inode_number, uint32 new_data_size, uint32 data)
     {
       write_to_pointers(data, new_data_size, block_data + current_ptr_num, BLOCK_SIZE / sizeof(uint32) - current_ptr_num);
     }
+
+    ide_write(inode->single_indirect_block_pointer * BLOCK_SIZE, BLOCK_SIZE, block_data);
   }
+
+  ide_write(gd->inodeTable + inode_number * sizeof(inode_t), sizeof(inode_t), inode);
+  free(inode)
 }
 
 uint32 get_inode_number_by_path(const char* path) {
@@ -461,8 +466,6 @@ uint32 create_directory(const char* parent_path, const char* folder_name)
 
   append_inode_data(folder_number, current_entry.dirent_size, (uint8*)&current_entry);
   inode_t* folder = get_inode(folder_number);
-  folder->size += current_entry.dirent_size;
-  write_inode(folder_number, folder);
 
   if(folder_name != "/"){
     dirent_t directory_entry;
@@ -476,8 +479,6 @@ uint32 create_directory(const char* parent_path, const char* folder_name)
     inode_t* parent_inode = get_inode(parent_inode_number);
 
     append_inode_data(parent_inode_number, directory_entry.dirent_size, (uint8*)&directory_entry);
-    parent_inode->size += directory_entry.dirent_size;
-    write_inode(parent_inode_number, parent_inode);
 
     dirent_t parent_entry;
     parent_entry.inode = parent_inode_number;
@@ -487,8 +488,6 @@ uint32 create_directory(const char* parent_path, const char* folder_name)
     parent_entry.name = "..";
 
     append_inode_data(folder_number, parent_entry.dirent_size, (uint8*)&parent_entry);
-    folder->size += parent_entry.dirent_size;
-    write_inode(folder_number, folder);
   }
   printf("created: %s %d\n",folder_name,folder_number);
   return folder_number;
