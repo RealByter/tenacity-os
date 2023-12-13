@@ -82,8 +82,8 @@ void print_bitmap(unsigned char* bitmap, uint32 size)
 
 uint32 create_inode(inode_t* inode_data)
 {
-  uint32 bitmap_length = sb->inodesCount / BYTE_SIZE;
-  uint32 inode_bitmap = (uint32)malloc(bitmap_length);
+  uint32 bitmap_length = sb->inodesCount / BYTE_SIZE / 8;
+  uint32 inode_bitmap = malloc(bitmap_length);
   
   ide_read(gd->inodeBitmap, bitmap_length, inode_bitmap);
   uint32 free_bit_addr = find_free_bit(inode_bitmap, bitmap_length);
@@ -123,7 +123,7 @@ void ext2_init(){
 	sb = read_superblock();
   gd = read_group_descriptor();
   ide_read(gd->blockBitmap, BLOCKS_COUNT / BYTE_SIZE, block_bitmap);
-  print_bitmap(block_bitmap, 50);
+  print_bitmap(block_bitmap, 4);
 	if(sb->magic != 0xEF53){
     printf("Error! Filesystem is NOT EXT2!\n");
 	}
@@ -135,7 +135,7 @@ void ext2_init(){
 void ext2_firstInit()
 {
   superblock_t* superBlock = malloc(sizeof(superblock_t));
-  superBlock->inodesCount = 184;
+  superBlock->inodesCount = 8*32;
   superBlock->blocksCount = BLOCKS_COUNT;
   superBlock->rBlocksCount = 72;
   superBlock->freeBlocksCount = 8192;
@@ -206,8 +206,8 @@ uint32 getInodeData(inode_t inode)
 
 inode_t* get_inode(uint32 inode_number)
 {
-  uint32 bitmap_length = sb->inodesCount / BYTE_SIZE;
-  uint32 inode_bitmap = (uint32)malloc(bitmap_length);
+  uint32 bitmap_length = sb->inodesCount / BYTE_SIZE / 8;
+  uint32 inode_bitmap = malloc(bitmap_length);
 
   ide_read(gd->inodeBitmap, bitmap_length, inode_bitmap);
   uint8 inode_bit = get_bit(inode_number, inode_bitmap);
@@ -451,16 +451,13 @@ uint32 create_directory(const char* parent_path, const char* folder_name)
     }
   }
 
-  uint32 folder_number = create_folder_inode();
-
+  uint32 folder_number = create_folder_inode(); 
   dirent_t current_entry;
   current_entry.inode = folder_number;
   current_entry.dirent_size = sizeof(dirent_t) + 1;
   current_entry.name_len = 1;
   current_entry.type = EXT2_FT_DIR;
-  printf("created: %s %d\n",folder_name,folder_number);
-  strcpy(current_entry.name, ".");
-  printf("created: %s %d\n",folder_name,folder_number);
+  current_entry.name = ".";
 
   append_inode_data(folder_number, current_entry.dirent_size, (uint8*)&current_entry);
   inode_t* folder = get_inode(folder_number);
@@ -487,7 +484,7 @@ uint32 create_directory(const char* parent_path, const char* folder_name)
     parent_entry.dirent_size = sizeof(dirent_t) + 2;  // 2 for ".." and the null terminator
     parent_entry.name_len = 2;
     parent_entry.type = EXT2_FT_DIR;
-    strcpy(parent_entry.name, "..");
+    parent_entry.name = "..";
 
     append_inode_data(folder_number, parent_entry.dirent_size, (uint8*)&parent_entry);
     folder->size += parent_entry.dirent_size;
