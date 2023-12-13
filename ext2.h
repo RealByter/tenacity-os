@@ -74,19 +74,26 @@ typedef struct dirent
 superblock_t* readSuperblock();
 group_descriptor_t* parseGroupDescriptor(uint32 block_group);
 
-uint32 find_free_bit(char* bitmap, uint32 size);
+uint32 find_free_bit(unsigned char* bitmap, uint32 size);
 uint8 get_bit(uint32 address, unsigned char* bitmap);
-void mark_bit(uint32 address, char* bitmap, uint8 state); // state is either 0 or 1 
+void mark_bit(uint32 address, unsigned char* bitmap, uint8 state);
 
 uint32 create_inode(inode_t* inode_data);
-inode_t read_inode(uint32 inode_number);
+uint32 create_folder_inode();
+inode_t* get_inode(uint32 inode_number);
 void write_inode(uint32 inode_number, const inode_t* inode);
+uint8 write_inode_data(uint32 inode_number, uint32 size, uint32 data);
 uint8 append_inode_data(uint32 inode_number, uint32 new_data_size, uint32 data);
 uint32 get_inode_number_by_path(const char* path);
 uint32 getInodeData(inode_t inode);
 
 uint32 create_directory(const char* parent_path, const char* folder_name);
 uint32 search_directory_entry(const inode_t* directory_inode, const char* name);
+
+uint32 allocate_block();
+void deallocate_block(uint32 address);
+uint32 write_to_pointers(uint32 data, uint32 size, uint32* pointers, uint32 pointers_count);
+uint32 complete_block(uint32 block_num, uint32 ptr_index, uint32 data_in_last_block, uint32 data_size, uint32 data);
 
 void ext2_init();
 void ext2_firstInit();
