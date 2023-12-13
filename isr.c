@@ -54,6 +54,7 @@ void handle_interrupt(cpu_state_t* context)
       case 17: printf("Alignment Check"); break;
       case 18: printf("Machine Check"); break;
       case 19: printf("SIMD Floating-Point Exception"); break;
+      default: printf("Should've been a reserved and unused interrupt");
     }
 
     while(1);
