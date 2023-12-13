@@ -5,10 +5,12 @@
 #define BLOCK_SIZE 1024
 #define ERROR_CODE 1
 #define BLOCKS_COUNT 8192
+#define INODES_COUNT 256
 
 superblock_t* sb;
 group_descriptor_t* gd;
 unsigned char block_bitmap[BLOCKS_COUNT / BYTE_SIZE];
+unsigned char inode_bitmap[INODES_COUNT / BYTE_SIZE];
 
 superblock_t* read_superblock(){
   superblock_t* superBlock = malloc(sizeof(superblock_t));
@@ -82,19 +84,11 @@ void print_bitmap(unsigned char* bitmap, uint32 size)
 
 uint32 create_inode(inode_t* inode_data)
 {
-  uint32 bitmap_length = sb->inodesCount / BYTE_SIZE / 8;
-  uint32 inode_bitmap = malloc(bitmap_length);
-  
-  ide_read(gd->inodeBitmap, bitmap_length, inode_bitmap);
-  uint32 free_bit_addr = find_free_bit(inode_bitmap, bitmap_length);
-
+  uint32 free_bit_addr = find_free_bit(inode_bitmap, INODES_COUNT / BYTE_SIZE);
   mark_bit(free_bit_addr, inode_bitmap, 1);
-  ide_write(gd->inodeBitmap, bitmap_length, inode_bitmap);
-
-  gd->inodeTable = 4 * BLOCK_SIZE;
+  ide_write(gd->inodeBitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap);
   ide_write(gd->inodeTable + free_bit_addr * sizeof(inode_t), sizeof(inode_t), inode_data);
 
-  free(inode_bitmap);
   return free_bit_addr;
 }
 
@@ -123,6 +117,7 @@ void ext2_init(){
 	sb = read_superblock();
   gd = read_group_descriptor();
   ide_read(gd->blockBitmap, BLOCKS_COUNT / BYTE_SIZE, block_bitmap);
+  ide_read(gd->inodeBitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap);
   print_bitmap(block_bitmap, 4);
 	if(sb->magic != 0xEF53){
     printf("Error! Filesystem is NOT EXT2!\n");
@@ -135,17 +130,17 @@ void ext2_init(){
 void ext2_firstInit()
 {
   superblock_t* superBlock = malloc(sizeof(superblock_t));
-  superBlock->inodesCount = 8*32;
+  superBlock->inodesCount = INODES_COUNT;
   superBlock->blocksCount = BLOCKS_COUNT;
   superBlock->rBlocksCount = 72;
-  superBlock->freeBlocksCount = 8192;
-  superBlock->freeInodesCount = 184;
+  superBlock->freeBlocksCount = BLOCKS_COUNT;
+  superBlock->freeInodesCount = INODES_COUNT;
   superBlock->firstDataBlock = 0;
   superBlock->blockSize = 0;
   superBlock->fragmentSize = 0;
-  superBlock->blocksPerGroup = 8192;
+  superBlock->blocksPerGroup = BLOCKS_COUNT;
   superBlock->fragsPerGroup = 0;
-  superBlock->inodesPerGroup = 184;
+  superBlock->inodesPerGroup = INODES_COUNT;
   superBlock->magic = 0xEF53;
   superBlock->state = 0;
   superBlock->blockGroupNum = 1;
@@ -155,8 +150,8 @@ void ext2_firstInit()
   groupDescriptor->blockBitmap = 2 * BLOCK_SIZE;
   groupDescriptor->inodeBitmap = groupDescriptor->blockBitmap + superBlock->blocksCount / BYTE_SIZE + BLOCK_SIZE;
   groupDescriptor->inodeTable = groupDescriptor->inodeBitmap + BLOCK_SIZE;
-  groupDescriptor->freeBlocksCount = 8192;
-  groupDescriptor->freeInodesCount = 184;
+  groupDescriptor->freeBlocksCount = BLOCKS_COUNT;
+  groupDescriptor->freeInodesCount = INODES_COUNT;
   groupDescriptor->usedDirsCount = 0;
   groupDescriptor->pad[7];
   ide_write(BLOCK_SIZE, sizeof(group_descriptor_t), groupDescriptor);
@@ -206,12 +201,7 @@ uint32 getInodeData(inode_t inode)
 
 inode_t* get_inode(uint32 inode_number)
 {
-  uint32 bitmap_length = sb->inodesCount / BYTE_SIZE / 8;
-  uint32 inode_bitmap = malloc(bitmap_length);
-
-  ide_read(gd->inodeBitmap, bitmap_length, inode_bitmap);
   uint8 inode_bit = get_bit(inode_number, inode_bitmap);
-  free(inode_bitmap);
 
   if(!inode_bit)
   {
@@ -311,12 +301,7 @@ uint8 write_inode_data(uint32 inode_number, uint32 size, uint32 data)
 }
 
 void write_inode(uint32 inode_number, const inode_t* inode) {
-  uint32 bitmap_length = sb->inodesCount / BYTE_SIZE;
-  uint32 inode_bitmap = (uint32)malloc(bitmap_length);
-
-  ide_read(gd->inodeBitmap, bitmap_length, inode_bitmap);
   uint8 inode_bit = get_bit(inode_number, inode_bitmap);
-  free(inode_bitmap);
 
   if(!inode_bit) return;
   ide_write(gd->inodeTable + inode_number * sizeof(inode_t), sizeof(inode_t), inode);
@@ -391,7 +376,7 @@ uint8 append_inode_data(uint32 inode_number, uint32 new_data_size, uint32 data)
   }
 
   ide_write(gd->inodeTable + inode_number * sizeof(inode_t), sizeof(inode_t), inode);
-  free(inode)
+  free(inode);
 }
 
 uint32 get_inode_number_by_path(const char* path) {
