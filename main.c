@@ -28,20 +28,20 @@ int main()
   serial_configure(SERIAL_COM1_BASE, Baud_115200);
   ata_init();
   init_timer(50);
-  init((void*)0x001012000, (void*)0x001016000);
+  init((void*)0x001020000, (void*)0x001024000);
   clear_screen();
 
   ext2_firstInit();
-  ext2_init();
+  //ext2_init();
 
   // Create directories
-  uint32 folder1 = create_directory("/", "folder1");
+  //uint32 folder1 = create_directory("/", "folder1");
   //uint32 folder2 = create_directory("/folder1", "folder2");
   //uint32 folder3 = create_directory("/folder1/folder2", "folder3");
 
   // Print created directories
-  printf("Created directories:\n");
-  printf("Folder1: %d\n", folder1);
+  //printf("Created directories:\n");
+  //printf("Folder1: %d\n", folder1);
   // printf("Folder2: %d\n", folder2);
   // printf("Folder3: %d\n", folder3);
 

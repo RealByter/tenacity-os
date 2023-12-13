@@ -84,7 +84,7 @@ uint32 create_inode(inode_t* inode_data)
 {
   uint32 bitmap_length = sb->inodesCount / BYTE_SIZE;
   uint32 inode_bitmap = (uint32)malloc(bitmap_length);
-
+  
   ide_read(gd->inodeBitmap, bitmap_length, inode_bitmap);
   uint32 free_bit_addr = find_free_bit(inode_bitmap, bitmap_length);
 
@@ -94,6 +94,7 @@ uint32 create_inode(inode_t* inode_data)
   gd->inodeTable = 4 * BLOCK_SIZE;
   ide_write(gd->inodeTable + free_bit_addr * sizeof(inode_t), sizeof(inode_t), inode_data);
 
+  free(inode_bitmap);
   return free_bit_addr;
 }
 
@@ -113,6 +114,7 @@ uint32 create_folder_inode()
   folder_inode->flags = 0;
 
   uint32 inode_number = create_inode(folder_inode);
+
   free(folder_inode);
   return inode_number;
 }
@@ -120,8 +122,8 @@ uint32 create_folder_inode()
 void ext2_init(){
 	sb = read_superblock();
   gd = read_group_descriptor();
-  //ide_read(gd->blockBitmap, BLOCKS_COUNT / BYTE_SIZE, block_bitmap);
-  //print_bitmap(block_bitmap, 50);
+  ide_read(gd->blockBitmap, BLOCKS_COUNT / BYTE_SIZE, block_bitmap);
+  print_bitmap(block_bitmap, 50);
 	if(sb->magic != 0xEF53){
     printf("Error! Filesystem is NOT EXT2!\n");
 	}
@@ -162,14 +164,12 @@ void ext2_firstInit()
   uint32 initial_block_bitmap = (1 << (groupDescriptor->inodeTable + sizeof(inode_t) * superBlock->inodesCount) / BLOCK_SIZE + 1) - 1; // the first 4 blocks are taken by the superblock, block_group_descriptor and the bitmaps. the taken blocks that are calculated here are the inode table blocks and the length of the blocks bitmap
   ide_write(groupDescriptor->blockBitmap, sizeof(uint32), &initial_block_bitmap);
 
-  // for the create_inode function - probably needs a better solution
-  gd = groupDescriptor; 
-  sb = superBlock;
-
-  create_directory("","/");
-
   free(groupDescriptor);
   free(superBlock);
+
+  ext2_init();
+  create_directory("","/");
+
 }
 
 uint32 getInodeData(inode_t inode)
@@ -250,7 +250,7 @@ uint32 write_to_pointers(uint32 data, uint32 size, uint32* pointers, uint32 poin
     }
     
     uint16 size_to_write = size > BLOCK_SIZE  ? BLOCK_SIZE : size;
-    printf(data);
+    //printf(data);
     ide_write(pointers[i] * BLOCK_SIZE, size_to_write, data);
     data += BLOCK_SIZE;
     size -= size_to_write;
@@ -450,7 +450,7 @@ uint32 create_directory(const char* parent_path, const char* folder_name)
      return DIRECTORY_NOT_CREATED;
     }
   }
-  
+
   uint32 folder_number = create_folder_inode();
 
   dirent_t current_entry;
@@ -458,7 +458,9 @@ uint32 create_directory(const char* parent_path, const char* folder_name)
   current_entry.dirent_size = sizeof(dirent_t) + 1;
   current_entry.name_len = 1;
   current_entry.type = EXT2_FT_DIR;
+  printf("created: %s %d\n",folder_name,folder_number);
   strcpy(current_entry.name, ".");
+  printf("created: %s %d\n",folder_name,folder_number);
 
   append_inode_data(folder_number, current_entry.dirent_size, (uint8*)&current_entry);
   inode_t* folder = get_inode(folder_number);
@@ -491,6 +493,6 @@ uint32 create_directory(const char* parent_path, const char* folder_name)
     folder->size += parent_entry.dirent_size;
     write_inode(folder_number, folder);
   }
-  printf("%s %d\n",folder_name,folder_number);
+  printf("created: %s %d\n",folder_name,folder_number);
   return folder_number;
 }
