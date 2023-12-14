@@ -8,7 +8,7 @@
 #include "ide.h"
 #include "user_interface.h"
 
-#define AMOUNT_OF_DATA_BLOCKS 3
+#define AMOUNT_OF_DATA_BLOCKS 12
 #define MAX_NAME_SIZE 255;
 
 #define EXT2_FT_DIR 2

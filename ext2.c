@@ -9,8 +9,8 @@
 
 superblock_t* sb;
 group_descriptor_t* gd;
-unsigned char block_bitmap[BLOCKS_COUNT / BYTE_SIZE];
-unsigned char inode_bitmap[INODES_COUNT / BYTE_SIZE];
+unsigned char block_bitmap[BLOCKS_COUNT / BYTE_SIZE] = { 0 };
+unsigned char inode_bitmap[INODES_COUNT / BYTE_SIZE] = { 0 };
 
 superblock_t* read_superblock(){
   superblock_t* superBlock = malloc(sizeof(superblock_t));
@@ -88,7 +88,6 @@ uint32 create_inode(inode_t* inode_data)
   mark_bit(free_bit_addr, inode_bitmap, 1);
   ide_write(gd->inodeBitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap);
   ide_write(gd->inodeTable + free_bit_addr * sizeof(inode_t), sizeof(inode_t), inode_data);
-
   return free_bit_addr;
 }
 
@@ -155,9 +154,14 @@ void ext2_firstInit()
   groupDescriptor->usedDirsCount = 0;
   groupDescriptor->pad[7];
   ide_write(BLOCK_SIZE, sizeof(group_descriptor_t), groupDescriptor);
+  ide_write(groupDescriptor->inodeBitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap);
 
   uint32 initial_block_bitmap = (1 << (groupDescriptor->inodeTable + sizeof(inode_t) * superBlock->inodesCount) / BLOCK_SIZE + 1) - 1; // the first 4 blocks are taken by the superblock, block_group_descriptor and the bitmaps. the taken blocks that are calculated here are the inode table blocks and the length of the blocks bitmap
   ide_write(groupDescriptor->blockBitmap, sizeof(uint32), &initial_block_bitmap);
+
+  unsigned char inode_bitmap_init[INODES_COUNT / BYTE_SIZE] = { 0 };
+  ide_write(groupDescriptor->inodeBitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap_init);
+
 
   free(groupDescriptor);
   free(superBlock);
@@ -377,6 +381,7 @@ uint8 append_inode_data(uint32 inode_number, uint32 new_data_size, uint32 data)
 
   ide_write(gd->inodeTable + inode_number * sizeof(inode_t), sizeof(inode_t), inode);
   free(inode);
+  return 0;
 }
 
 uint32 get_inode_number_by_path(const char* path) {
@@ -400,12 +405,11 @@ uint32 get_inode_number_by_path(const char* path) {
       // Directory entry not found, handle accordingly
       return INODE_NOT_FOUND;
     }
-
     // Move to the next level
     current_inode_number = target_inode_number;
-
     // Get the next token
     token = strtok(NULL, "/");
+    free(current_inode);
   }
 
   return current_inode_number;
@@ -435,7 +439,7 @@ uint32 create_directory(const char* parent_path, const char* folder_name)
 {
   uint32 parent_inode_number = 0;
   if(folder_name != "/"){
-    uint32 parent_inode_number = get_inode_number_by_path(parent_path);
+    parent_inode_number = get_inode_number_by_path(parent_path);
     if(parent_inode_number == INODE_NOT_FOUND || parent_inode_number == NOT_FULL_PATH) { //later we can can add not full path
      return DIRECTORY_NOT_CREATED;
     }
@@ -448,9 +452,7 @@ uint32 create_directory(const char* parent_path, const char* folder_name)
   current_entry.name_len = 1;
   current_entry.type = EXT2_FT_DIR;
   current_entry.name = ".";
-
-  append_inode_data(folder_number, current_entry.dirent_size, (uint8*)&current_entry);
-  inode_t* folder = get_inode(folder_number);
+  append_inode_data(folder_number, current_entry.dirent_size, &current_entry);
 
   if(folder_name != "/"){
     dirent_t directory_entry;
@@ -459,11 +461,7 @@ uint32 create_directory(const char* parent_path, const char* folder_name)
     directory_entry.name_len = strlen(folder_name);
     directory_entry.type = EXT2_FT_DIR;
     strcpy(directory_entry.name, folder_name);
-
-    // Append the new directory entry to the parent directory's data blocks
-    inode_t* parent_inode = get_inode(parent_inode_number);
-
-    append_inode_data(parent_inode_number, directory_entry.dirent_size, (uint8*)&directory_entry);
+    append_inode_data(parent_inode_number, directory_entry.dirent_size, &directory_entry);
 
     dirent_t parent_entry;
     parent_entry.inode = parent_inode_number;
@@ -471,8 +469,7 @@ uint32 create_directory(const char* parent_path, const char* folder_name)
     parent_entry.name_len = 2;
     parent_entry.type = EXT2_FT_DIR;
     parent_entry.name = "..";
-
-    append_inode_data(folder_number, parent_entry.dirent_size, (uint8*)&parent_entry);
+    append_inode_data(folder_number, parent_entry.dirent_size, &parent_entry);
   }
   printf("created: %s %d\n",folder_name,folder_number);
   return folder_number;
