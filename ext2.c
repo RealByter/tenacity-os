@@ -87,6 +87,11 @@ uint32 create_inode(inode_t* inode_data)
   uint32 free_bit_addr = find_free_bit(inode_bitmap, INODES_COUNT / BYTE_SIZE);
   mark_bit(free_bit_addr, inode_bitmap, 1);
   ide_write(gd->inodeBitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap);
+  for(int i = 0; i < AMOUNT_OF_DATA_BLOCKS; i++) {
+    inode_data->direct_block_pointers[i] = NULL;
+  }
+  inode_data->single_indirect_block_pointer = NULL;
+  inode_data->double_indirect_block_pointer = NULL;
   ide_write(gd->inodeTable + free_bit_addr * sizeof(inode_t), sizeof(inode_t), inode_data);
   return free_bit_addr;
 }
@@ -353,7 +358,7 @@ uint8 append_inode_data(uint32 inode_number, uint32 new_data_size, uint32 data)
   }
   else
   {
-    if(inode->single_indirect_block_pointer == 0)
+    if(inode->single_indirect_block_pointer == NULL)
     {
       inode->single_indirect_block_pointer = allocate_block();
     }
@@ -423,6 +428,7 @@ uint32 search_directory_entry(const inode_t* directory_inode, const char* name) 
   while(size < directory_inode->size)
   {
     dirent_t* entry = currentData;
+    printf("name: %s\n",entry->name);
     if (strcmp(entry->name, name) == 0) {
       // Found the directory entry, return the inode number
       free(data);
@@ -461,6 +467,7 @@ uint32 create_directory(const char* parent_path, const char* folder_name)
     directory_entry.name_len = strlen(folder_name);
     directory_entry.type = EXT2_FT_DIR;
     strcpy(directory_entry.name, folder_name);
+    //works - write_inode_data(parent_inode_number, directory_entry.dirent_size, &directory_entry);
     append_inode_data(parent_inode_number, directory_entry.dirent_size, &directory_entry);
 
     dirent_t parent_entry;
