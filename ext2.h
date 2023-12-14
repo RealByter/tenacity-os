@@ -93,7 +93,7 @@ uint32 search_directory_entry(const inode_t* directory_inode, const char* name);
 uint32 allocate_block();
 void deallocate_block(uint32 address);
 uint32 write_to_pointers(uint32 data, uint32 size, uint32* pointers, uint32 pointers_count);
-uint32 complete_block(uint32 block_num, uint32 ptr_index, uint32 data_in_last_block, uint32 data_size, uint32 data);
+uint32 complete_block(uint32 block_num, uint32 data_in_last_block, uint32 data_size, uint32 data);
 
 void ext2_init();
 void ext2_firstInit();

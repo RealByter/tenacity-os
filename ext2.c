@@ -311,10 +311,12 @@ void write_inode(uint32 inode_number, const inode_t* inode) {
   ide_write(gd->inodeTable + inode_number * sizeof(inode_t), sizeof(inode_t), inode);
 }
 
-uint32 complete_block(uint32 block_num, uint32 ptr_index, uint32 data_in_last_block, uint32 data_size, uint32 data)
+uint32 complete_block(uint32 block_num, uint32 data_in_last_block, uint32 data_size, uint32 data)
 {
   uint32 remaining_space = BLOCK_SIZE - data_in_last_block;
+  printf("remaining_space: %d\n", remaining_space);
   uint32 size_to_write = data_size > remaining_space ? remaining_space : data_size;
+  printf("size_to_write: %d\n", size_to_write);
   ide_write(block_num * BLOCK_SIZE + data_in_last_block, size_to_write, data);
   return size_to_write;
 }
@@ -330,19 +332,27 @@ uint8 append_inode_data(uint32 inode_number, uint32 new_data_size, uint32 data)
   }
 
   const original_new_data_size = new_data_size;
+  printf("original_new_data_size: %d\n", original_new_data_size);
   uint32 current_ptr_num = inode->size / BLOCK_SIZE;
+  printf("current_ptr_num: %d\n", current_ptr_num);
   uint32 data_in_last_block = inode->size % BLOCK_SIZE;
+  printf("data_in_last_block: %d\n", data_in_last_block);
   inode->size = inode->size + new_data_size;
+  printf("inode->size: %d\n", inode->size);
 
   if(current_ptr_num < AMOUNT_OF_DATA_BLOCKS)
   {
     if(data_in_last_block)
     {
-      uint32 size_written = complete_block(inode->direct_block_pointers[current_ptr_num], current_ptr_num, data_in_last_block, new_data_size, data);
+      uint32 size_written = complete_block(inode->direct_block_pointers[current_ptr_num], data_in_last_block, new_data_size, data);
       data += size_written;
       new_data_size -= size_written;
+      printf("new_data_size insins: %d\n", new_data_size);
       current_ptr_num++;
+      printf("current_ptr_num insins: %d\n", current_ptr_num);
     }
+
+    data_in_last_block = 0; // in case it wasn't and there's still more data after the direct pointers
     
     // If it's still the case after writing to the incomplete block and there's more data to write, then we can continue writing to the direct block pointers
     if(current_ptr_num < AMOUNT_OF_DATA_BLOCKS && new_data_size > 0) 
@@ -353,24 +363,28 @@ uint8 append_inode_data(uint32 inode_number, uint32 new_data_size, uint32 data)
   }
   else
   {
+    current_ptr_num -= AMOUNT_OF_DATA_BLOCKS;
+  }
+
+  if(new_data_size > 0)
+  {
     if(inode->single_indirect_block_pointer == 0)
     {
       inode->single_indirect_block_pointer = allocate_block();
     }
     
-    current_ptr_num -= AMOUNT_OF_DATA_BLOCKS;
     uint32* block_data = malloc(BLOCK_SIZE);
     ide_read(inode->single_indirect_block_pointer * BLOCK_SIZE, BLOCK_SIZE, block_data);
 
     if(data_in_last_block)
     {
-      uint32 size_written = complete_block(block_data[current_ptr_num], current_ptr_num, data_in_last_block, new_data_size, data);
+      uint32 size_written = complete_block(block_data[current_ptr_num], data_in_last_block, new_data_size, data);
       data += size_written;
       new_data_size -= size_written;
       current_ptr_num++;
     }
 
-    // If there's still more data to write
+    // If there's still more data to write after completing the block
     if(new_data_size > 0)
     {
       write_to_pointers(data, new_data_size, block_data + current_ptr_num, BLOCK_SIZE / sizeof(uint32) - current_ptr_num);
@@ -444,7 +458,7 @@ uint32 create_directory(const char* parent_path, const char* folder_name)
      return DIRECTORY_NOT_CREATED;
     }
   }
-
+  printf("here");
   uint32 folder_number = create_folder_inode(); 
   dirent_t current_entry;
   current_entry.inode = folder_number;
@@ -453,6 +467,7 @@ uint32 create_directory(const char* parent_path, const char* folder_name)
   current_entry.type = EXT2_FT_DIR;
   current_entry.name = ".";
   append_inode_data(folder_number, current_entry.dirent_size, &current_entry);
+  printf("here1");
 
   if(folder_name != "/"){
     dirent_t directory_entry;
@@ -471,6 +486,7 @@ uint32 create_directory(const char* parent_path, const char* folder_name)
     parent_entry.name = "..";
     append_inode_data(folder_number, parent_entry.dirent_size, &parent_entry);
   }
+
   printf("created: %s %d\n",folder_name,folder_number);
   return folder_number;
 }
