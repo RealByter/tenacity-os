@@ -36,16 +36,17 @@ int main()
 
   // Create directories
   uint32 folder1 = create_directory("/", "folder1");
-  printf("inode number: %d\n",get_inode_number_by_path("/folder1"));
   uint32 folder4 = create_directory("/", "folder4");
+  uint32 folder5 = create_directory("/", "folder5");
+  uint32 folder6 = create_directory("/", "folder6");
   uint32 folder2 = create_directory("/folder1", "folder2");
-  uint32 folder3 = create_directory("/folder1/folder2", "folder3");
+  //uint32 folder3 = create_directory("/folder1/folder2", "folder3");
 
   // Print created directories
   printf("Created directories:\n");
-  printf("Folder1: %d\n", folder1);
+  //printf("Folder1: %d\n", folder1);
   printf("Folder2: %d\n", folder2);
-  printf("Folder3: %d\n", folder3);
+  //printf("Folder3: %d\n", folder3);
 
   // Get inode number by path
   const char* path = "/folder1/folder2/folder3";
