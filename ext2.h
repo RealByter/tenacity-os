@@ -19,6 +19,7 @@
 #define INODE_NOT_FOUND -1
 #define NOT_FULL_PATH -2
 #define DIRECTORY_NOT_CREATED -1
+#define OPERATION_SUCCESSFULL 0
 
 typedef struct inode {
   uint16 mode;
@@ -81,6 +82,7 @@ uint8 get_bit(uint32 address, unsigned char* bitmap);
 void mark_bit(uint32 address, unsigned char* bitmap, uint8 state);
 
 uint32 create_inode(inode_t* inode_data);
+void delete_inode(uint32 inode_number, inode_t* inode);
 uint32 create_folder_inode();
 uint32 create_file_inode();
 inode_t* get_inode(uint32 inode_number);
@@ -95,6 +97,7 @@ uint32 search_directory_entry(const inode_t* directory_inode, const char* name);
 void printDirectories(uint32 inode_number);
 
 uint32 create_file(const char* parent_path, const char* file_name);
+uint8 delete_file(const char* parent_path, const char* file_name);
 
 uint32 allocate_block();
 void deallocate_block(uint32 address);

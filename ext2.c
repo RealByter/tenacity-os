@@ -93,6 +93,10 @@ uint32 create_inode(inode_t* inode_data)
   inode_data->single_indirect_block_pointer = NULL;
   inode_data->double_indirect_block_pointer = NULL;
   ide_write(gd->inodeTable + free_bit_addr * sizeof(inode_t), sizeof(inode_t), inode_data);
+  sb->freeInodesCount--;
+  gd->freeInodesCount--;
+  ide_write(0,sizeof(superblock_t), sb);
+  ide_write(BLOCK_SIZE, sizeof(group_descriptor_t), gd);
   return free_bit_addr;
 }
 
@@ -248,6 +252,10 @@ uint32 allocate_block()
   uint32 free_block = find_free_bit(block_bitmap, BLOCKS_COUNT);
   mark_bit(free_block, block_bitmap, 1);
   ide_write(gd->blockBitmap, BLOCKS_COUNT / BYTE_SIZE, block_bitmap); 
+  sb->freeBlocksCount--;
+  gd->freeBlocksCount--;
+  ide_write(0, sizeof(superblock_t), sb);
+  ide_write(BLOCK_SIZE, sizeof(group_descriptor_t), gd);
   return free_block;
 }
 
@@ -256,6 +264,10 @@ void deallocate_block(uint32 address)
   mark_bit(address, block_bitmap, 0);
   uint8 zero = 0;
   ide_write(gd->blockBitmap + address, 1, &zero);
+  sb->freeBlocksCount++;
+  gd->freeBlocksCount++;
+  ide_write(0, sizeof(superblock_t), sb);
+  ide_write(BLOCK_SIZE, sizeof(group_descriptor_t), gd);
 }
 
 uint32 write_to_pointers(uint32 data, uint32 size, uint32* pointers, uint32 pointers_count)
@@ -554,4 +566,88 @@ uint32 create_file(const char* parent_path, const char* file_name)
   append_inode_data(parent_inode_number, directory_entry.dirent_size, &directory_entry);
 
   return file_number;
+}
+
+void delete_inode(uint32 inode_number, inode_t* inode)
+{
+  uint8 inode_bit = get_bit(inode_number, inode_bitmap);
+  if(!inode_bit) return;
+
+  for(uint32 i = 0; i < AMOUNT_OF_DATA_BLOCKS; i++)
+  {
+    if(inode->direct_block_pointers[i])
+    {
+      deallocate_block(inode->direct_block_pointers[i]);
+    }
+  }
+
+  if(inode->single_indirect_block_pointer)
+  {
+    uint32* block_data = malloc(BLOCK_SIZE);
+    ide_read(inode->single_indirect_block_pointer * BLOCK_SIZE, BLOCK_SIZE, block_data);
+
+    for(uint32 i = 0; i < BLOCK_SIZE / sizeof(uint32); i++)
+    {
+      if(block_data[i] != 0)
+      {
+        deallocate_block(block_data[i]);
+      }
+    }
+
+    free(block_data);
+    deallocate_block(inode->single_indirect_block_pointer);
+  }
+
+  mark_bit(inode_number, inode_bitmap, 0);
+  ide_write(gd->inodeBitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap);
+  sb->freeInodesCount++;
+  gd->freeInodesCount++;
+  ide_write(0, sizeof(superblock_t), sb);
+  ide_write(BLOCK_SIZE, sizeof(group_descriptor_t), gd);
+}
+
+uint8 delete_file(const char* parent_path, const char* file_name)
+{
+  uint32 parent_inode_number = get_inode_number_by_path(parent_path);
+  if(parent_inode_number == INODE_NOT_FOUND || parent_inode_number == NOT_FULL_PATH)
+  {
+    return DIRECTORY_NOT_CREATED;
+  }
+
+  inode_t* parent_inode = get_inode(parent_inode_number);
+  char* parent_data = getInodeData(*parent_inode);
+
+  dirent_t* current_entry = (dirent_t*)parent_data;
+  uint32 size = 0;
+  while(size < parent_inode->size)
+  {
+    if(!strcmp(current_entry->name, file_name))
+    {
+      // delete the directory entry
+      uint32 entry_size = current_entry->dirent_size;
+      memmove(current_entry, current_entry + entry_size, parent_inode->size - size - entry_size);
+      parent_inode->size -= entry_size;
+
+      uint32 file_inode_number = current_entry->inode;
+      inode_t* file_inode = get_inode(file_inode_number);
+      delete_inode(file_inode_number, file_inode);
+
+      // change the modification time here
+      write_inode(parent_inode_number, parent_inode);
+
+      free(parent_inode);
+      free(parent_data);
+      free(file_inode);
+
+      return OPERATION_SUCCESSFULL;
+    }
+
+    size += current_entry->dirent_size;
+    current_entry = (dirent_t*)(current_entry + current_entry->dirent_size);
+  }
+
+  free(parent_inode);
+  free(parent_data);
+
+  return INODE_NOT_FOUND;
 }
