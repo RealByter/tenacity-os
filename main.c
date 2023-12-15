@@ -22,8 +22,6 @@
 
 #define BUFFER_LEN 128
 
-
-
 void print_menu()
 {
   printf("Welcome to our file system!\n");
@@ -38,17 +36,17 @@ void print_menu()
   printf("Enter your command: ");
 }
 
-char* remove_quotes(char* str)
+char *remove_quotes(char *str)
 {
-  if(str[0] == '\'')
+  if (str[0] == '\'')
   {
     str++;
   }
 
   uint32 i = 0;
-  while(str[i])
+  while (str[i])
   {
-    if(str[i] == '\'')
+    if (str[i] == '\'')
     {
       str[i] = 0;
     }
@@ -58,29 +56,29 @@ char* remove_quotes(char* str)
   return str;
 }
 
-char* get_next_part(char* str)
+char *get_next_part(char *str)
 {
-  char* next_part = str + strlen(str) + 1;
+  char *next_part = str + strlen(str) + 1;
   next_part = remove_quotes(next_part);
   return next_part;
 }
 
-void process_command(char* command)
+void process_command(char *command)
 {
   strsplit(command, ' ');
-  char* arg1 = get_next_part(command);
+  char *arg1 = get_next_part(command);
 
-  if(!strlen(arg1))
+  if (!strlen(arg1))
   {
     printf("First argument cannot be empty\n");
     return;
   }
 
-  if(!strcmp(command, "touch"))
+  if (!strcmp(command, "touch"))
   {
-    char* file_name = strrchr(arg1, '/');
+    char *file_name = strrchr(arg1, '/');
     sint32 error_code = 0;
-    if(file_name == NULL) // meaning the path was only the file name so the actual part of the name is arg1
+    if (file_name == NULL) // meaning the path was only the file name so the actual part of the name is arg1
     {
       error_code = create_file("", arg1); // "" indicates the active dir
     }
@@ -89,7 +87,7 @@ void process_command(char* command)
       // to discard the '/'
       file_name[0] = 0;
       file_name++;
-      if(!strlen(arg1)) // meaning it was originally '/file_name' - from the root
+      if (!strlen(arg1)) // meaning it was originally '/file_name' - from the root
       {
         error_code = create_file("/", file_name);
       }
@@ -99,16 +97,16 @@ void process_command(char* command)
       }
     }
 
-    if(error_code == DIRECTORY_NOT_CREATED)
+    if (error_code == DIRECTORY_NOT_CREATED)
     {
       printf("Path to file doesn't exist\n");
     }
   }
-  else if(!strcmp(command, "mkdir"))
+  else if (!strcmp(command, "mkdir"))
   {
-    char* folder_name = strrchr(arg1, '/');
+    char *folder_name = strrchr(arg1, '/');
     sint32 error_code = 0;
-    if(folder_name == NULL) // meaning the path was only the folder name so the actual part of the name is arg1
+    if (folder_name == NULL) // meaning the path was only the folder name so the actual part of the name is arg1
     {
       error_code = create_directory("", arg1); // "" indicates the active dir
     }
@@ -117,7 +115,7 @@ void process_command(char* command)
       // to discard the '/'
       folder_name[0] = 0;
       folder_name++;
-      if(!strlen(arg1)) // meaning it was originally '/file_name' - relative to the root
+      if (!strlen(arg1)) // meaning it was originally '/file_name' - relative to the root
       {
         error_code = create_directory("/", folder_name);
       }
@@ -127,25 +125,51 @@ void process_command(char* command)
       }
     }
 
-    if(error_code == DIRECTORY_NOT_CREATED)
+    if (error_code == DIRECTORY_NOT_CREATED)
     {
       printf("Path to folder doesn't exist\n");
     }
-  } 
-  else if(!strcmp(command, "write"))
+  }
+  else if (!strcmp(command, "write"))
   {
-    char* arg2 = get_next_part(arg1);
-    if(!strlen(arg2))
+    char *arg2 = get_next_part(arg1);
+    if (!strlen(arg2))
     {
       printf("Second argument cannot be empty\n");
       return;
     }
 
-    // write to file
+    sint32 error_code = write_to_file(arg1, arg2, strlen(arg2));
+    if (error_code == INCORRECT_TYPE)
+    {
+      printf("You can't write to a folder\n");
+    }
+    else if (error_code == INODE_NOT_FOUND)
+    {
+      printf("File doesn't exist\n");
+    }
   }
-  else if(!strcmp(command, "rm"))
+  else if (!strcmp(command, "print"))
   {
-    // delete file/folder
+    uint32 data = get_file_content(arg1);
+
+    if (data == NULL)
+    {
+      printf("File doesn't exist or you tried to print a folder\n");
+    }
+    else
+    {
+      printf("%s\n", data);
+    }
+  }
+  else if (!strcmp(command, "rm"))
+  {
+  }
+  else if (!strcmp(command, "cd"))
+  {
+  }
+  else if (!strcmp(command, "ls"))
+  {
   }
   else
   {
@@ -160,7 +184,7 @@ int main()
   serial_configure(SERIAL_COM1_BASE, Baud_115200);
   ata_init();
   init_timer(50);
-  init((void*)0x001012000, (void*)0x001020000);
+  init((void *)0x001012000, (void *)0x001020000);
   clear_screen();
 
   // ext2_firstInit();
@@ -174,15 +198,14 @@ int main()
   // printf("%s\n", file);
 
   char input[BUFFER_LEN];
-  while(1)
+  while (1)
   {
     // print_menu();
     scanf("%s", input);
     process_command(input);
     printDirectories(0);
-    printDirectories(4);
   }
-  
+
   // Create directories
   // uint32 folder1 = create_directory("/", "home");
   // uint32 folder4 = create_directory("/", "folder4");
@@ -190,8 +213,6 @@ int main()
   // uint32 folder6 = create_directory("/", "folder6");
   // uint32 folder2 = create_directory("/folder1", "folder2");
   // uint32 folder3 = create_directory("/folder1/folder2", "folder3");
-
-
 
   // Print created directories
   // printf("Created directories:\n");
@@ -214,8 +235,7 @@ int main()
   //   printf("Inode number for %s: %d\n", path, target_inode_number);
   // }
 
-
-  //asm volatile ("int $33");
+  // asm volatile ("int $33");
 
   return 0;
 }

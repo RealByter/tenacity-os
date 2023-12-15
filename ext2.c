@@ -449,7 +449,7 @@ sint32 get_inode_number_by_path(const char *path)
 
   // Start from the root directory
   uint32 current_inode_number = active_dir_inode_number;
-  if(path[0] == '/')
+  if (path[0] == '/')
   {
     current_inode_number = EXT2_ROOT_INODE;
   }
@@ -648,7 +648,6 @@ uint8 delete_from_folder(const char *parent_path, const char *name)
   char *parent_data = getInodeData(*parent_inode);
   char *current_data = parent_data;
   dirent_t current_entry = *((dirent_t *)parent_data);
-  // print_bitmap(inode_bitmap, INODES_COUNT / BYTE_SIZE);
 
   uint32 size = 0;
   while (size < parent_inode->size)
@@ -682,14 +681,8 @@ uint8 delete_from_folder(const char *parent_path, const char *name)
     size += current_entry.dirent_size;
     current_data += current_entry.dirent_size;
     current_entry = *((dirent_t *)current_data);
-    // once++;
-    // if(once == 3)
-    // {
-    // printf("%d, %d, %s", current_entry->dirent_size, current_entry->inode, current_entry->name);
-    // while(1);
-    // }
   }
-  // print_bitmap(inode_bitmap, INODES_COUNT / BYTE_SIZE);
+
   free(parent_inode);
   free(parent_data);
 
@@ -729,10 +722,10 @@ void delete_directory_recursive(uint32 parent_inode_number)
 
 sint32 change_directory(const char *dir_path)
 {
-  if(strcmp(dir_path, "/"))
+  if (strcmp(dir_path, "/"))
   {
-    sint32 result  = get_inode_number_by_path(dir_path);
-    if(result < 0)
+    sint32 result = get_inode_number_by_path(dir_path);
+    if (result < 0)
     {
       return result;
     }
@@ -742,4 +735,41 @@ sint32 change_directory(const char *dir_path)
   {
     active_dir_inode_number = EXT2_ROOT_INODE;
   }
+}
+
+sint32 write_to_file(const char *file_path, uint32 data, uint32 size)
+{
+  sint32 inode_number = get_inode_number_by_path(file_path);
+  if (inode_number < 0)
+  {
+    return inode_number;
+  }
+
+  inode_t *inode = get_inode(inode_number);
+  if (inode->mode == EXT2_FT_DIR)
+  {
+    return INCORRECT_TYPE;
+  }
+
+  write_inode_data(inode_number, size, data);
+
+  return OPERATION_SUCCESSFULL;
+}
+
+uint32 get_file_content(const char *file_path)
+{
+  sint32 inode_number = get_inode_number_by_path(file_path);
+  if (inode_number < 0)
+  {
+    return NULL;
+  }
+
+  inode_t *inode = get_inode(inode_number);
+  if (inode->mode == EXT2_FT_DIR)
+  {
+    return NULL;
+  }
+
+  uint32 inode_data = getInodeData(*inode);
+  return inode_data;
 }

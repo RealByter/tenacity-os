@@ -19,6 +19,7 @@
 #define INODE_NOT_FOUND -1
 #define NOT_FULL_PATH -2
 #define DIRECTORY_NOT_CREATED -1
+#define INCORRECT_TYPE -3
 #define OPERATION_SUCCESSFULL 0
 
 #define FOLDER_MODE 0xdb20
@@ -104,8 +105,10 @@ uint32 search_directory_entry(const inode_t *directory_inode, const char *name);
 sint32 change_directory(const char *dir_path);
 void delete_directory_recursive(uint32 parent_inode_number);
 void printDirectories(uint32 inode_number);
-sint32 create_file(const char *parent_path, const char *file_name);
 
+sint32 create_file(const char *parent_path, const char *file_name);
+sint32 write_to_file(const char* file_path, uint32 data, uint32 size);
+uint32 get_file_content(const char* file_path);
 
 uint32 allocate_block();
 void deallocate_block(uint32 address);
