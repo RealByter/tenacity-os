@@ -103,7 +103,7 @@ uint32 create_inode(inode_t* inode_data)
 uint32 create_folder_inode()
 {
   inode_t* folder_inode = malloc(sizeof(inode_t));
-  folder_inode->mode = 0xdb20; // a folder that everyone can read/write
+  folder_inode->mode = FOLDER_MODE; // a folder that everyone can read/write
   folder_inode->user_id = 0;
   folder_inode->size = 0;
   // We need some way of managing "time"
@@ -124,7 +124,7 @@ uint32 create_folder_inode()
 uint32 create_file_inode()
 {
   inode_t* file_inode = malloc(sizeof(inode_t));
-  file_inode->mode = 0xdb40; // a file that everyone can read/write
+  file_inode->mode = FILE_MODE; // a file that everyone can read/write
   file_inode->user_id = 0;
   file_inode->size = 0;
   // We need some way of managing "time"
@@ -560,7 +560,7 @@ uint32 create_file(const char* parent_path, const char* file_name)
   directory_entry.inode = file_number;
   directory_entry.dirent_size = sizeof(dirent_t) + strlen(file_name);
   directory_entry.name_len = strlen(file_name);
-  directory_entry.type = EXT2_FILE_DIR;
+  directory_entry.type = EXT2_FT_FILE;
   strcpy(directory_entry.name, file_name);
   directory_entry.name[directory_entry.name_len] = 0;
   append_inode_data(parent_inode_number, directory_entry.dirent_size, &directory_entry);
@@ -568,10 +568,12 @@ uint32 create_file(const char* parent_path, const char* file_name)
   return file_number;
 }
 
-void delete_inode(uint32 inode_number, inode_t* inode)
+void free_inode(uint32 inode_number)
 {
   uint8 inode_bit = get_bit(inode_number, inode_bitmap);
   if(!inode_bit) return;
+
+  inode_t* inode = get_inode(inode_number);
 
   for(uint32 i = 0; i < AMOUNT_OF_DATA_BLOCKS; i++)
   {
@@ -604,9 +606,11 @@ void delete_inode(uint32 inode_number, inode_t* inode)
   gd->freeInodesCount++;
   ide_write(0, sizeof(superblock_t), sb);
   ide_write(BLOCK_SIZE, sizeof(group_descriptor_t), gd);
+
+  free(inode);
 }
 
-uint8 delete_file(const char* parent_path, const char* file_name)
+uint8 delete_from_folder(const char* parent_path, const char* name)
 {
   uint32 parent_inode_number = get_inode_number_by_path(parent_path);
   if(parent_inode_number == INODE_NOT_FOUND || parent_inode_number == NOT_FULL_PATH)
@@ -621,23 +625,27 @@ uint8 delete_file(const char* parent_path, const char* file_name)
   uint32 size = 0;
   while(size < parent_inode->size)
   {
-    if(!strcmp(current_entry->name, file_name))
+    if(!strcmp(current_entry->name, name))
     {
       // delete the directory entry
       uint32 entry_size = current_entry->dirent_size;
       memmove(current_entry, current_entry + entry_size, parent_inode->size - size - entry_size);
       parent_inode->size -= entry_size;
 
-      uint32 file_inode_number = current_entry->inode;
-      inode_t* file_inode = get_inode(file_inode_number);
-      delete_inode(file_inode_number, file_inode);
+      uint32 inode_number = current_entry->inode;
+
+      if(current_entry->type == EXT2_FT_DIR)
+      {
+        delete_directory_recursive(inode_number);
+      }
+
+      free_inode(inode_number);
 
       // change the modification time here
       write_inode(parent_inode_number, parent_inode);
 
       free(parent_inode);
       free(parent_data);
-      free(file_inode);
 
       return OPERATION_SUCCESSFULL;
     }
@@ -650,4 +658,35 @@ uint8 delete_file(const char* parent_path, const char* file_name)
   free(parent_data);
 
   return INODE_NOT_FOUND;
+}
+
+void delete_directory_recursive(uint32 parent_inode_number)
+{
+  inode_t* parent_inode = get_inode(parent_inode_number);
+  char* data = getInodeData(*parent_inode);
+  char* current_data = data;
+  uint32 size = 0;
+
+  while(size < parent_inode->size)
+  {
+    dirent_t* entry = current_data;
+
+    if(strcmp(entry->name, ".") && strcmp(entry->name, ".."))
+    {
+      uint32 entry_inode_number = entry->inode;
+
+      if(entry->type == EXT2_FT_DIR)
+      {
+        delete_directory_recursive(entry_inode_number);
+      }
+
+      free_inode(entry_inode_number);
+    }
+
+    size += entry->dirent_size;
+    current_data += entry->dirent_size;
+  }
+
+  free(parent_inode);
+  free(data);
 }

@@ -13,13 +13,16 @@
 #define MAX_NAME_SIZE 255;
 
 #define EXT2_FT_DIR 2
-#define EXT2_FILE_DIR 1
+#define EXT2_FT_FILE 1
 #define EXT2_ROOT_INODE 0
 
 #define INODE_NOT_FOUND -1
 #define NOT_FULL_PATH -2
 #define DIRECTORY_NOT_CREATED -1
 #define OPERATION_SUCCESSFULL 0
+
+#define FOLDER_MODE 0xdb20
+#define FILE_MODE 0xdb40
 
 typedef struct inode {
   uint16 mode;
@@ -82,7 +85,8 @@ uint8 get_bit(uint32 address, unsigned char* bitmap);
 void mark_bit(uint32 address, unsigned char* bitmap, uint8 state);
 
 uint32 create_inode(inode_t* inode_data);
-void delete_inode(uint32 inode_number, inode_t* inode);
+void free_inode(uint32 inode_number);
+uint8 delete_from_folder(const char* parent_path, const char* name);
 uint32 create_folder_inode();
 uint32 create_file_inode();
 inode_t* get_inode(uint32 inode_number);
@@ -94,10 +98,10 @@ uint32 getInodeData(inode_t inode);
 
 uint32 create_directory(const char* parent_path, const char* folder_name);
 uint32 search_directory_entry(const inode_t* directory_inode, const char* name);
+void delete_directory_recursive(uint32 parent_inode_number);
 void printDirectories(uint32 inode_number);
 
 uint32 create_file(const char* parent_path, const char* file_name);
-uint8 delete_file(const char* parent_path, const char* file_name);
 
 uint32 allocate_block();
 void deallocate_block(uint32 address);
