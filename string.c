@@ -275,6 +275,20 @@ char *strchr(const char *str, int character)
   return NULL;
 }
 
+char *strrchr(const char* str, int character)
+{
+  sint32 len = strlen(str);
+  while(--len >= 0)
+  {
+    if(str[len] == character)
+    {
+      return (char*)(str + len);
+    }
+  }
+
+  return NULL;
+}
+
 char *strtok(char *str, const char *delim)
 {
   static char *saved_ptr = NULL;

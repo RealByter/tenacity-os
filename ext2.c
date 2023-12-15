@@ -11,6 +11,7 @@ superblock_t *sb;
 group_descriptor_t *gd;
 unsigned char block_bitmap[BLOCKS_COUNT / BYTE_SIZE] = {0};
 unsigned char inode_bitmap[INODES_COUNT / BYTE_SIZE] = {0};
+uint32 active_dir_inode_number = EXT2_ROOT_INODE;
 
 superblock_t *read_superblock()
 {
@@ -439,16 +440,19 @@ uint8 append_inode_data(uint32 inode_number, uint32 new_data_size, uint32 data)
   return 0;
 }
 
-uint32 get_inode_number_by_path(const char *path)
+sint32 get_inode_number_by_path(const char *path)
 {
-  if (path == NULL || path[0] != '/')
+  if (path == NULL)
   {
-    // Invalid path or not an absolute path
-    return NOT_FULL_PATH;
+    return active_dir_inode_number;
   }
 
   // Start from the root directory
-  uint32 current_inode_number = EXT2_ROOT_INODE;
+  uint32 current_inode_number = active_dir_inode_number;
+  if(path[0] == '/')
+  {
+    current_inode_number = EXT2_ROOT_INODE;
+  }
 
   // Tokenize the path
   char *token = strtok((char *)path, "/");
@@ -496,9 +500,9 @@ uint32 search_directory_entry(const inode_t *directory_inode, const char *name)
   return INODE_NOT_FOUND;
 }
 
-uint32 create_directory(const char *parent_path, const char *folder_name)
+sint32 create_directory(const char *parent_path, const char *folder_name)
 {
-  uint32 parent_inode_number = 0;
+  sint32 parent_inode_number = 0;
   if (strcmp(folder_name, "/"))
   {
     parent_inode_number = get_inode_number_by_path(parent_path);
@@ -559,9 +563,9 @@ void printDirectories(uint32 inode_number)
   }
 }
 
-uint32 create_file(const char *parent_path, const char *file_name)
+sint32 create_file(const char *parent_path, const char *file_name)
 {
-  uint32 parent_inode_number = 0;
+  sint32 parent_inode_number = 0;
   parent_inode_number = get_inode_number_by_path(parent_path);
   if (parent_inode_number == INODE_NOT_FOUND || parent_inode_number == NOT_FULL_PATH)
   {
@@ -721,4 +725,21 @@ void delete_directory_recursive(uint32 parent_inode_number)
 
   free(parent_inode);
   free(data);
+}
+
+sint32 change_directory(const char *dir_path)
+{
+  if(strcmp(dir_path, "/"))
+  {
+    sint32 result  = get_inode_number_by_path(dir_path);
+    if(result < 0)
+    {
+      return result;
+    }
+    active_dir_inode_number = result;
+  }
+  else
+  {
+    active_dir_inode_number = EXT2_ROOT_INODE;
+  }
 }

@@ -7,6 +7,7 @@
 #include "isr.h"
 #include "timer.h"
 #include "ext2.h"
+#include "string.h"
 
 /* The I/O ports */
 #define FB_COMMAND_PORT 0x3D4
@@ -21,6 +22,8 @@
 
 #define BUFFER_LEN 128
 
+
+
 void print_menu()
 {
   printf("Welcome to our file system!\n");
@@ -28,7 +31,10 @@ void print_menu()
   printf("touch <file_path> - creates a file\n");
   printf("mkdir <folder_path> - creates a folder\n");
   printf("write <file_path> <data> - writes to a file\n");
+  printf("print <file_path> - print the file\n");
   printf("rm <path> - deletes a file or a folder\n");
+  printf("cd <folder_path> - change directory\n");
+  printf("ls - print current directory");
   printf("Enter your command: ");
 }
 
@@ -72,7 +78,31 @@ void process_command(char* command)
 
   if(!strcmp(command, "touch"))
   {
-    // create file
+    char* file_name = strrchr(arg1, '/');
+    sint32 error_code = 0;
+    if(file_name == NULL) // meaning the path was only the file name so the actual part of the name is arg1
+    {
+      error_code = create_file("", arg1); // "" indicates the active dir
+    }
+    else
+    {
+      // to discard the '/'
+      file_name[0] = 0;
+      file_name++;
+      if(!strlen(arg1)) // meaning it was originally '/file_name' - from the root
+      {
+        error_code = create_file("/", file_name);
+      }
+      else
+      {
+        error_code = create_file(arg1, file_name);
+      }
+    }
+
+    if(error_code == DIRECTORY_NOT_CREATED)
+    {
+      printf("Path to file doesn't exist\n");
+    }
   }
   else if(!strcmp(command, "mkdir"))
   {
@@ -112,16 +142,24 @@ int main()
   // ext2_firstInit();
   ext2_init();
 
-  // char input[BUFFER_LEN];
-  // while(1)
-  // {
-  //   print_menu();
-  //   scanf("%s", input);
-  //   process_command(input);
-  // }
+  // char* str = "../folder1/folder2/file";
+  // char* file = strrchr(str, '/');
+  // file[0] = 0;
+  // file++;
+  // printf("%s\n", str);
+  // printf("%s\n", file);
+
+  char input[BUFFER_LEN];
+  while(1)
+  {
+    // print_menu();
+    scanf("%s", input);
+    process_command(input);
+    printDirectories(0);
+  }
   
   // Create directories
-  uint32 folder1 = create_directory("/", "home");
+  // uint32 folder1 = create_directory("/", "home");
   // uint32 folder4 = create_directory("/", "folder4");
   // uint32 folder5 = create_directory("/", "folder5");
   // uint32 folder6 = create_directory("/", "folder6");
@@ -135,7 +173,7 @@ int main()
   // printf("Folder1: %d\n", folder1);
   // printf("Folder2: %d\n", folder2);
   // printf("Folder3: %d\n", folder3);
-  printDirectories(0);
+  // printDirectories(0);
   // delete_from_folder("/", "folder1");
   // printDirectories(0);
   // Get inode number by path
