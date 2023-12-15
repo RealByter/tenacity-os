@@ -19,6 +19,7 @@ uint8 isalpha(char c);
 char upper(char c);
 char lower(char c);
 void itoa(char *buf, int base, int d);
-
+char* strchr(const char* str, int character);
+char* strtok(char* str, const char* delim);
 
 #endif
