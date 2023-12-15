@@ -351,9 +351,7 @@ void write_inode(uint32 inode_number, const inode_t* inode) {
 uint32 complete_block(uint32 block_num, uint32 data_in_last_block, uint32 data_size, uint32 data)
 {
   uint32 remaining_space = BLOCK_SIZE - data_in_last_block;
-  printf("remaining_space: %d\n", remaining_space);
   uint32 size_to_write = data_size > remaining_space ? remaining_space : data_size;
-  printf("size_to_write: %d\n", size_to_write);
   ide_write(block_num * BLOCK_SIZE + data_in_last_block, size_to_write, data);
   return size_to_write;
 }
@@ -369,13 +367,9 @@ uint8 append_inode_data(uint32 inode_number, uint32 new_data_size, uint32 data)
   }
 
   const original_new_data_size = new_data_size;
-  printf("original_new_data_size: %d\n", original_new_data_size);
   uint32 current_ptr_num = inode->size / BLOCK_SIZE;
-  printf("current_ptr_num: %d\n", current_ptr_num);
   uint32 data_in_last_block = inode->size % BLOCK_SIZE;
-  printf("data_in_last_block: %d\n", data_in_last_block);
   inode->size = inode->size + new_data_size;
-  printf("inode->size: %d\n", inode->size);
 
   if(current_ptr_num < AMOUNT_OF_DATA_BLOCKS)
   {
@@ -384,9 +378,7 @@ uint8 append_inode_data(uint32 inode_number, uint32 new_data_size, uint32 data)
       uint32 size_written = complete_block(inode->direct_block_pointers[current_ptr_num], data_in_last_block, new_data_size, data);
       data += size_written;
       new_data_size -= size_written;
-      printf("new_data_size insins: %d\n", new_data_size);
       current_ptr_num++;
-      printf("current_ptr_num insins: %d\n", current_ptr_num);
     }
 
     data_in_last_block = 0; // in case it wasn't and there's still more data after the direct pointers
@@ -474,7 +466,6 @@ uint32 search_directory_entry(const inode_t* directory_inode, const char* name) 
   while(size < directory_inode->size)
   {
     dirent_t* entry = currentData;
-    printf("name: %s\n",entry->name);
     if (strcmp(entry->name, name) == 0) {
       // Found the directory entry, return the inode number
       free(data);
@@ -620,21 +611,24 @@ uint8 delete_from_folder(const char* parent_path, const char* name)
 
   inode_t* parent_inode = get_inode(parent_inode_number);
   char* parent_data = getInodeData(*parent_inode);
+  char* current_data = parent_data;
+  dirent_t current_entry = *((dirent_t*)parent_data);
+  print_bitmap(inode_bitmap, INODES_COUNT / BYTE_SIZE);
 
-  dirent_t* current_entry = (dirent_t*)parent_data;
   uint32 size = 0;
   while(size < parent_inode->size)
   {
-    if(!strcmp(current_entry->name, name))
+    if(!strcmp(current_entry.name, name))
     {
       // delete the directory entry
-      uint32 entry_size = current_entry->dirent_size;
-      memmove(current_entry, current_entry + entry_size, parent_inode->size - size - entry_size);
+      uint32 entry_size = current_entry.dirent_size;
+      printf("%d, %d, %s\n", current_entry.dirent_size, current_entry.inode, current_entry.name);
+      memmove(current_data, current_data + entry_size, parent_inode->size - size - entry_size);
       parent_inode->size -= entry_size;
+      uint32 inode_number = current_entry.inode;
+      printf("%d, %d, %s\n", current_entry.dirent_size, current_entry.inode, current_entry.name);
 
-      uint32 inode_number = current_entry->inode;
-
-      if(current_entry->type == EXT2_FT_DIR)
+      if(current_entry.type == EXT2_FT_DIR)
       {
         delete_directory_recursive(inode_number);
       }
@@ -642,7 +636,7 @@ uint8 delete_from_folder(const char* parent_path, const char* name)
       free_inode(inode_number);
 
       // change the modification time here
-      write_inode(parent_inode_number, parent_inode);
+      write_inode_data(parent_inode_number, parent_inode->size, parent_data);
 
       free(parent_inode);
       free(parent_data);
@@ -650,10 +644,17 @@ uint8 delete_from_folder(const char* parent_path, const char* name)
       return OPERATION_SUCCESSFULL;
     }
 
-    size += current_entry->dirent_size;
-    current_entry = (dirent_t*)(current_entry + current_entry->dirent_size);
+    size += current_entry.dirent_size;
+    current_data += current_entry.dirent_size;
+    current_entry = *((dirent_t*)current_data);
+    // once++;
+    // if(once == 3)
+    // {
+    // printf("%d, %d, %s", current_entry->dirent_size, current_entry->inode, current_entry->name);
+    // while(1);
+    // }
   }
-
+  print_bitmap(inode_bitmap, INODES_COUNT / BYTE_SIZE);
   free(parent_inode);
   free(parent_data);
 
@@ -666,7 +667,7 @@ void delete_directory_recursive(uint32 parent_inode_number)
   char* data = getInodeData(*parent_inode);
   char* current_data = data;
   uint32 size = 0;
-
+  printf("%d\n", parent_inode->size);
   while(size < parent_inode->size)
   {
     dirent_t* entry = current_data;

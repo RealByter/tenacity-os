@@ -112,40 +112,44 @@ int main()
   // ext2_firstInit();
   ext2_init();
 
-  char input[BUFFER_LEN];
-  while(1)
-  {
-    print_menu();
-    scanf("%s", input);
-    process_command(input);
-  }
+  // char input[BUFFER_LEN];
+  // while(1)
+  // {
+  //   print_menu();
+  //   scanf("%s", input);
+  //   process_command(input);
+  // }
   
   // Create directories
-  //uint32 folder1 = create_directory("/", "folder1");
-  //uint32 folder4 = create_directory("/", "folder4");
-  //uint32 folder5 = create_directory("/", "folder5");
-  //uint32 folder6 = create_directory("/", "folder6");
-  //uint32 folder2 = create_directory("/folder1", "folder2");
-  //uint32 folder3 = create_directory("/folder1/folder2", "folder3");
+  // uint32 folder1 = create_directory("/", "folder1");
+  // uint32 folder4 = create_directory("/", "folder4");
+  // uint32 folder5 = create_directory("/", "folder5");
+  // uint32 folder6 = create_directory("/", "folder6");
+  // uint32 folder2 = create_directory("/folder1", "folder2");
+  // uint32 folder3 = create_directory("/folder1/folder2", "folder3");
+
+
 
   // Print created directories
-  //printf("Created directories:\n");
-  //printf("Folder1: %d\n", folder1);
-  //printf("Folder2: %d\n", folder2);
-  //printf("Folder3: %d\n", folder3);
-
+  // printf("Created directories:\n");
+  // printf("Folder1: %d\n", folder1);
+  // printf("Folder2: %d\n", folder2);
+  // printf("Folder3: %d\n", folder3);
+  printDirectories(0);
+  delete_from_folder("/", "folder4");
+  printDirectories(0);
   // Get inode number by path
-  const char* path = "/folder1/folder2/folder3";
-  uint32 target_inode_number = get_inode_number_by_path(path);
+  // const char* path = "/folder1/folder2/folder3";
+  // uint32 target_inode_number = get_inode_number_by_path(path);
 
-  // Print the result
-  if (target_inode_number == INODE_NOT_FOUND) {
-    printf("Path not found: %s\n", path);
-  } else if (target_inode_number == NOT_FULL_PATH) {
-    printf("Invalid path: %s\n", path);
-  } else {
-    printf("Inode number for %s: %d\n", path, target_inode_number);
-  }
+  // // Print the result
+  // if (target_inode_number == INODE_NOT_FOUND) {
+  //   printf("Path not found: %s\n", path);
+  // } else if (target_inode_number == NOT_FULL_PATH) {
+  //   printf("Invalid path: %s\n", path);
+  // } else {
+  //   printf("Inode number for %s: %d\n", path, target_inode_number);
+  // }
 
 
   //asm volatile ("int $33");
