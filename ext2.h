@@ -13,6 +13,7 @@
 #define MAX_NAME_SIZE 255;
 
 #define EXT2_FT_DIR 2
+#define EXT2_FILE_DIR 1
 #define EXT2_ROOT_INODE 0
 
 #define INODE_NOT_FOUND -1
@@ -81,6 +82,7 @@ void mark_bit(uint32 address, unsigned char* bitmap, uint8 state);
 
 uint32 create_inode(inode_t* inode_data);
 uint32 create_folder_inode();
+uint32 create_file_inode();
 inode_t* get_inode(uint32 inode_number);
 void write_inode(uint32 inode_number, const inode_t* inode);
 uint8 write_inode_data(uint32 inode_number, uint32 size, uint32 data);
@@ -91,6 +93,8 @@ uint32 getInodeData(inode_t inode);
 uint32 create_directory(const char* parent_path, const char* folder_name);
 uint32 search_directory_entry(const inode_t* directory_inode, const char* name);
 void printDirectories(uint32 inode_number);
+
+uint32 create_file(const char* parent_path, const char* file_name);
 
 uint32 allocate_block();
 void deallocate_block(uint32 address);

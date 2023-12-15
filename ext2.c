@@ -117,6 +117,27 @@ uint32 create_folder_inode()
   return inode_number;
 }
 
+uint32 create_file_inode()
+{
+  inode_t* file_inode = malloc(sizeof(inode_t));
+  file_inode->mode = 0xdb40; // a file that everyone can read/write
+  file_inode->user_id = 0;
+  file_inode->size = 0;
+  // We need some way of managing "time"
+  file_inode->atime = 0;
+  file_inode->ctime = 0;
+  file_inode->mtime = 0;
+  file_inode->dtime = 0;
+  file_inode->gid = 0;
+  file_inode->hard_links = 1;
+  file_inode->flags = 0;
+
+  uint32 inode_number = create_inode(file_inode);
+
+  free(file_inode);
+  return inode_number;
+}
+
 void ext2_init(){
 	sb = read_superblock();
   gd = read_group_descriptor();
@@ -463,7 +484,7 @@ uint32 create_directory(const char* parent_path, const char* folder_name)
      return DIRECTORY_NOT_CREATED;
     }
   }
-  printf("here");
+
   uint32 folder_number = create_folder_inode(); 
   dirent_t current_entry;
   current_entry.inode = folder_number;
@@ -473,7 +494,6 @@ uint32 create_directory(const char* parent_path, const char* folder_name)
   current_entry.name[0] = '.';
   current_entry.name[1] = 0;
   append_inode_data(folder_number, current_entry.dirent_size, &current_entry);
-  printf("here1");
 
   if(strcmp(folder_name, "/")){
     dirent_t directory_entry;
@@ -483,7 +503,6 @@ uint32 create_directory(const char* parent_path, const char* folder_name)
     directory_entry.type = EXT2_FT_DIR;
     strcpy(directory_entry.name, folder_name);
     directory_entry.name[directory_entry.name_len] = 0;
-    //works - write_inode_data(parent_inode_number, directory_entry.dirent_size, &directory_entry);
     append_inode_data(parent_inode_number, directory_entry.dirent_size, &directory_entry);
 
     dirent_t parent_entry;
@@ -497,7 +516,6 @@ uint32 create_directory(const char* parent_path, const char* folder_name)
     append_inode_data(folder_number, parent_entry.dirent_size, &parent_entry);
   }
 
-  printf("created: %s %d\n",folder_name,folder_number);
   return folder_number;
 }
 
@@ -514,4 +532,26 @@ void printDirectories(uint32 inode_number) {
     size += entry->dirent_size;
     currentData += entry->dirent_size;
   }
+}
+
+uint32 create_file(const char* parent_path, const char* file_name)
+{
+  uint32 parent_inode_number = 0;
+  parent_inode_number = get_inode_number_by_path(parent_path);
+  if(parent_inode_number == INODE_NOT_FOUND || parent_inode_number == NOT_FULL_PATH)
+  {
+    return DIRECTORY_NOT_CREATED;
+  }
+
+  uint32 file_number = create_file_inode();
+  dirent_t directory_entry;
+  directory_entry.inode = file_number;
+  directory_entry.dirent_size = sizeof(dirent_t) + strlen(file_name);
+  directory_entry.name_len = strlen(file_name);
+  directory_entry.type = EXT2_FILE_DIR;
+  strcpy(directory_entry.name, file_name);
+  directory_entry.name[directory_entry.name_len] = 0;
+  append_inode_data(parent_inode_number, directory_entry.dirent_size, &directory_entry);
+
+  return file_number;
 }
