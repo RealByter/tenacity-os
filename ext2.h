@@ -7,6 +7,7 @@
 #include "string.h"
 #include "ide.h"
 #include "user_interface.h"
+#include "serial_port.h"
 
 #define AMOUNT_OF_DATA_BLOCKS 12
 #define MAX_NAME_SIZE 255;
@@ -68,7 +69,7 @@ typedef struct dirent
 	uint16 dirent_size;
 	uint16 name_len;
 	uint8 type;
-	uint8* name;
+	uint8 name[32];
 } __attribute__((packed)) dirent_t;
 
 superblock_t* readSuperblock();
@@ -89,6 +90,7 @@ uint32 getInodeData(inode_t inode);
 
 uint32 create_directory(const char* parent_path, const char* folder_name);
 uint32 search_directory_entry(const inode_t* directory_inode, const char* name);
+void printDirectories(uint32 inode_number);
 
 uint32 allocate_block();
 void deallocate_block(uint32 address);
