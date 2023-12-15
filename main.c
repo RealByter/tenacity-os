@@ -121,7 +121,7 @@ int main()
   // }
   
   // Create directories
-  // uint32 folder1 = create_directory("/", "folder1");
+  uint32 folder1 = create_directory("/", "home");
   // uint32 folder4 = create_directory("/", "folder4");
   // uint32 folder5 = create_directory("/", "folder5");
   // uint32 folder6 = create_directory("/", "folder6");
@@ -136,8 +136,8 @@ int main()
   // printf("Folder2: %d\n", folder2);
   // printf("Folder3: %d\n", folder3);
   printDirectories(0);
-  delete_from_folder("/", "folder4");
-  printDirectories(0);
+  // delete_from_folder("/", "folder1");
+  // printDirectories(0);
   // Get inode number by path
   // const char* path = "/folder1/folder2/folder3";
   // uint32 target_inode_number = get_inode_number_by_path(path);

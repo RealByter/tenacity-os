@@ -7,31 +7,32 @@
 #define BLOCKS_COUNT 8192
 #define INODES_COUNT 256
 
-superblock_t* sb;
-group_descriptor_t* gd;
-unsigned char block_bitmap[BLOCKS_COUNT / BYTE_SIZE] = { 0 };
-unsigned char inode_bitmap[INODES_COUNT / BYTE_SIZE] = { 0 };
+superblock_t *sb;
+group_descriptor_t *gd;
+unsigned char block_bitmap[BLOCKS_COUNT / BYTE_SIZE] = {0};
+unsigned char inode_bitmap[INODES_COUNT / BYTE_SIZE] = {0};
 
-superblock_t* read_superblock(){
-  superblock_t* superBlock = malloc(sizeof(superblock_t));
+superblock_t *read_superblock()
+{
+  superblock_t *superBlock = malloc(sizeof(superblock_t));
   ide_read(0, sizeof(superblock_t), superBlock);
-	return superBlock;
+  return superBlock;
 }
 
-group_descriptor_t* read_group_descriptor()
+group_descriptor_t *read_group_descriptor()
 {
-  group_descriptor_t* group_descriptor = malloc(sizeof(group_descriptor_t));
+  group_descriptor_t *group_descriptor = malloc(sizeof(group_descriptor_t));
   ide_read(BLOCK_SIZE, sizeof(group_descriptor_t), group_descriptor);
   return group_descriptor;
 }
 
-uint32 find_free_bit(unsigned char* bitmap, uint32 size)
+uint32 find_free_bit(unsigned char *bitmap, uint32 size)
 {
-  for(uint32 byte_index = 0; byte_index < size; byte_index++)
+  for (uint32 byte_index = 0; byte_index < size; byte_index++)
   {
-    for(uint32 bit_index = 0; bit_index < BYTE_SIZE; bit_index++)
+    for (uint32 bit_index = 0; bit_index < BYTE_SIZE; bit_index++)
     {
-      if(!((bitmap)[byte_index] & (1 << bit_index)))
+      if (!((bitmap)[byte_index] & (1 << bit_index)))
       {
         return byte_index * 8 + bit_index;
       }
@@ -39,35 +40,36 @@ uint32 find_free_bit(unsigned char* bitmap, uint32 size)
   }
 }
 
-void mark_bit(uint32 address, unsigned char* bitmap, uint8 state)
+void mark_bit(uint32 address, unsigned char *bitmap, uint8 state)
 {
   uint32 byte_pos = address / BYTE_SIZE;
   uint8 bit_pos = address % BYTE_SIZE;
-  if(state)
+  if (state)
   {
     bitmap[byte_pos] |= (1 << bit_pos);
   }
-  else {
+  else
+  {
     bitmap[byte_pos] &= ~(1 << bit_pos);
   }
 }
 
-uint8 get_bit(uint32 address, unsigned char* bitmap)
+uint8 get_bit(uint32 address, unsigned char *bitmap)
 {
   return (bitmap[address / 8] >> (address % 8)) & 1;
 }
 
-void print_bitmap(unsigned char* bitmap, uint32 size)
+void print_bitmap(unsigned char *bitmap, uint32 size)
 {
   printf("\n");
   uint32 ones = 0;
   uint32 zeros = 0;
-  for(uint32 i = 0; i < size; i++)
+  for (uint32 i = 0; i < size; i++)
   {
-    for(uint32 j = 0; j < BYTE_SIZE; j++)
+    for (uint32 j = 0; j < BYTE_SIZE; j++)
     {
       uint8 value = (bitmap[i] >> j) & 1;
-      if(value)
+      if (value)
       {
         ones++;
       }
@@ -82,12 +84,13 @@ void print_bitmap(unsigned char* bitmap, uint32 size)
   printf("ones: %d, zeros: %d\n\n", ones, zeros);
 }
 
-uint32 create_inode(inode_t* inode_data)
+uint32 create_inode(inode_t *inode_data)
 {
   uint32 free_bit_addr = find_free_bit(inode_bitmap, INODES_COUNT / BYTE_SIZE);
   mark_bit(free_bit_addr, inode_bitmap, 1);
   ide_write(gd->inodeBitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap);
-  for(int i = 0; i < AMOUNT_OF_DATA_BLOCKS; i++) {
+  for (int i = 0; i < AMOUNT_OF_DATA_BLOCKS; i++)
+  {
     inode_data->direct_block_pointers[i] = NULL;
   }
   inode_data->single_indirect_block_pointer = NULL;
@@ -95,14 +98,14 @@ uint32 create_inode(inode_t* inode_data)
   ide_write(gd->inodeTable + free_bit_addr * sizeof(inode_t), sizeof(inode_t), inode_data);
   sb->freeInodesCount--;
   gd->freeInodesCount--;
-  ide_write(0,sizeof(superblock_t), sb);
+  ide_write(0, sizeof(superblock_t), sb);
   ide_write(BLOCK_SIZE, sizeof(group_descriptor_t), gd);
   return free_bit_addr;
 }
 
 uint32 create_folder_inode()
 {
-  inode_t* folder_inode = malloc(sizeof(inode_t));
+  inode_t *folder_inode = malloc(sizeof(inode_t));
   folder_inode->mode = FOLDER_MODE; // a folder that everyone can read/write
   folder_inode->user_id = 0;
   folder_inode->size = 0;
@@ -123,7 +126,7 @@ uint32 create_folder_inode()
 
 uint32 create_file_inode()
 {
-  inode_t* file_inode = malloc(sizeof(inode_t));
+  inode_t *file_inode = malloc(sizeof(inode_t));
   file_inode->mode = FILE_MODE; // a file that everyone can read/write
   file_inode->user_id = 0;
   file_inode->size = 0;
@@ -142,23 +145,27 @@ uint32 create_file_inode()
   return inode_number;
 }
 
-void ext2_init(){
-	sb = read_superblock();
+void ext2_init()
+{
+  sb = read_superblock();
   gd = read_group_descriptor();
   ide_read(gd->blockBitmap, BLOCKS_COUNT / BYTE_SIZE, block_bitmap);
   ide_read(gd->inodeBitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap);
-  print_bitmap(block_bitmap, 4);
-	if(sb->magic != 0xEF53){
+  print_bitmap(block_bitmap, 8);
+  print_bitmap(inode_bitmap, INODES_COUNT / BYTE_SIZE);
+  if (sb->magic != 0xEF53)
+  {
     printf("Error! Filesystem is NOT EXT2!\n");
-	}
-	else {
-		printf("Filesystem is EXT2!\n");
-	}
+  }
+  else
+  {
+    printf("Filesystem is EXT2!\n");
+  }
 }
 
 void ext2_firstInit()
 {
-  superblock_t* superBlock = malloc(sizeof(superblock_t));
+  superblock_t *superBlock = malloc(sizeof(superblock_t));
   superBlock->inodesCount = INODES_COUNT;
   superBlock->blocksCount = BLOCKS_COUNT;
   superBlock->rBlocksCount = 72;
@@ -173,9 +180,9 @@ void ext2_firstInit()
   superBlock->magic = 0xEF53;
   superBlock->state = 0;
   superBlock->blockGroupNum = 1;
-  ide_write(0,sizeof(superblock_t), superBlock);
+  ide_write(0, sizeof(superblock_t), superBlock);
 
-  group_descriptor_t* groupDescriptor = malloc(sizeof(group_descriptor_t));
+  group_descriptor_t *groupDescriptor = malloc(sizeof(group_descriptor_t));
   groupDescriptor->blockBitmap = 2 * BLOCK_SIZE;
   groupDescriptor->inodeBitmap = groupDescriptor->blockBitmap + superBlock->blocksCount / BYTE_SIZE + BLOCK_SIZE;
   groupDescriptor->inodeTable = groupDescriptor->inodeBitmap + BLOCK_SIZE;
@@ -189,39 +196,43 @@ void ext2_firstInit()
   uint32 initial_block_bitmap = (1 << (groupDescriptor->inodeTable + sizeof(inode_t) * superBlock->inodesCount) / BLOCK_SIZE + 1) - 1; // the first 4 blocks are taken by the superblock, block_group_descriptor and the bitmaps. the taken blocks that are calculated here are the inode table blocks and the length of the blocks bitmap
   ide_write(groupDescriptor->blockBitmap, sizeof(uint32), &initial_block_bitmap);
 
-  unsigned char inode_bitmap_init[INODES_COUNT / BYTE_SIZE] = { 0 };
+  unsigned char inode_bitmap_init[INODES_COUNT / BYTE_SIZE] = {0};
   ide_write(groupDescriptor->inodeBitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap_init);
-
 
   free(groupDescriptor);
   free(superBlock);
 
   ext2_init();
-  create_directory("","/");
-
+  create_directory("", "/");
 }
 
 uint32 getInodeData(inode_t inode)
 {
   uint32 size = inode.size;
   uint32 data = malloc(size + size % BLOCK_SIZE);
-  if (data == NULL) {
+  if (data == NULL)
+  {
     printf("Error in reading inode!\n");
     return NULL;
   }
   uint32 currentDataPtr = data;
-  for (int i = 0; size > 0 && i < AMOUNT_OF_DATA_BLOCKS; ++i) {
-    if (inode.direct_block_pointers[i] != 0) {
+  for (int i = 0; size > 0 && i < AMOUNT_OF_DATA_BLOCKS; ++i)
+  {
+    if (inode.direct_block_pointers[i] != 0)
+    {
       ide_read(inode.direct_block_pointers[i] * BLOCK_SIZE, BLOCK_SIZE, currentDataPtr);
       currentDataPtr += BLOCK_SIZE;
       size -= BLOCK_SIZE;
     }
   }
-  if (inode.single_indirect_block_pointer != 0) {
-    uint32* blockData = malloc(BLOCK_SIZE);
+  if (inode.single_indirect_block_pointer != 0)
+  {
+    uint32 *blockData = malloc(BLOCK_SIZE);
     ide_read(inode.single_indirect_block_pointer * BLOCK_SIZE, BLOCK_SIZE, blockData);
-    for (int i = 0; size > 0 && i < BLOCK_SIZE / sizeof(uint32); ++i) {
-      if (blockData[i] != NULL) {
+    for (int i = 0; size > 0 && i < BLOCK_SIZE / sizeof(uint32); ++i)
+    {
+      if (blockData[i] != NULL)
+      {
         ide_read(blockData[i] * BLOCK_SIZE, BLOCK_SIZE, currentDataPtr);
         currentDataPtr += BLOCK_SIZE;
         size -= BLOCK_SIZE;
@@ -233,16 +244,16 @@ uint32 getInodeData(inode_t inode)
   return data;
 }
 
-inode_t* get_inode(uint32 inode_number)
+inode_t *get_inode(uint32 inode_number)
 {
   uint8 inode_bit = get_bit(inode_number, inode_bitmap);
 
-  if(!inode_bit)
+  if (!inode_bit)
   {
     return NULL;
   }
 
-  inode_t* inode = malloc(sizeof(inode_t));
+  inode_t *inode = malloc(sizeof(inode_t));
   ide_read(gd->inodeTable + inode_number * sizeof(inode_t), sizeof(inode_t), inode);
   return inode;
 }
@@ -251,7 +262,7 @@ uint32 allocate_block()
 {
   uint32 free_block = find_free_bit(block_bitmap, BLOCKS_COUNT);
   mark_bit(free_block, block_bitmap, 1);
-  ide_write(gd->blockBitmap, BLOCKS_COUNT / BYTE_SIZE, block_bitmap); 
+  ide_write(gd->blockBitmap, BLOCKS_COUNT / BYTE_SIZE, block_bitmap);
   sb->freeBlocksCount--;
   gd->freeBlocksCount--;
   ide_write(0, sizeof(superblock_t), sb);
@@ -262,34 +273,33 @@ uint32 allocate_block()
 void deallocate_block(uint32 address)
 {
   mark_bit(address, block_bitmap, 0);
-  uint8 zero = 0;
-  ide_write(gd->blockBitmap + address, 1, &zero);
+  ide_write(gd->blockBitmap, BLOCKS_COUNT / BYTE_SIZE, block_bitmap);
   sb->freeBlocksCount++;
   gd->freeBlocksCount++;
   ide_write(0, sizeof(superblock_t), sb);
   ide_write(BLOCK_SIZE, sizeof(group_descriptor_t), gd);
 }
 
-uint32 write_to_pointers(uint32 data, uint32 size, uint32* pointers, uint32 pointers_count)
+uint32 write_to_pointers(uint32 data, uint32 size, uint32 *pointers, uint32 pointers_count)
 {
   uint32 i = 0;
-  
-  for(; size > 0 && i < pointers_count; i++)
+
+  for (; size > 0 && i < pointers_count; i++)
   {
-    if(pointers[i] == 0)
+    if (pointers[i] == 0)
     {
       pointers[i] = allocate_block();
     }
-    
-    uint16 size_to_write = size > BLOCK_SIZE  ? BLOCK_SIZE : size;
+
+    uint16 size_to_write = size > BLOCK_SIZE ? BLOCK_SIZE : size;
     ide_write(pointers[i] * BLOCK_SIZE, size_to_write, data);
     data += BLOCK_SIZE;
     size -= size_to_write;
   }
 
-  for(; i < size; i++)
+  for (; i < size; i++)
   {
-    if(pointers[i] == 0)
+    if (pointers[i] == 0)
     {
       break;
     }
@@ -303,9 +313,9 @@ uint32 write_to_pointers(uint32 data, uint32 size, uint32* pointers, uint32 poin
 
 uint8 write_inode_data(uint32 inode_number, uint32 size, uint32 data)
 {
-  inode_t* inode = get_inode(inode_number);
+  inode_t *inode = get_inode(inode_number);
 
-  if(inode == NULL)
+  if (inode == NULL)
   {
     printf("Inode number %d doesn't exist!\n", inode_number);
     return ERROR_CODE;
@@ -315,36 +325,38 @@ uint8 write_inode_data(uint32 inode_number, uint32 size, uint32 data)
   size = write_to_pointers(data, size, inode->direct_block_pointers, AMOUNT_OF_DATA_BLOCKS);
   data += inode->size - size;
 
-  if(size > 0)
+  if (size > 0)
   {
-    if(inode->single_indirect_block_pointer == 0)
+    if (inode->single_indirect_block_pointer == 0)
     {
       inode->single_indirect_block_pointer = allocate_block();
     }
-    
-    uint32* block_data = malloc(BLOCK_SIZE);
+
+    uint32 *block_data = malloc(BLOCK_SIZE);
 
     ide_read(inode->single_indirect_block_pointer * BLOCK_SIZE, BLOCK_SIZE, block_data);
     write_to_pointers(data, size, block_data, BLOCK_SIZE / sizeof(uint32));
     ide_write(inode->single_indirect_block_pointer * BLOCK_SIZE, BLOCK_SIZE, block_data);
 
     free(block_data);
-  } 
-  else if(inode->single_indirect_block_pointer != 0)
+  }
+  else if (inode->single_indirect_block_pointer != 0)
   {
     deallocate_block(inode->single_indirect_block_pointer);
     inode->single_indirect_block_pointer = 0;
   }
-  
+
   ide_write(gd->inodeTable + sizeof(inode_t) * inode_number, sizeof(inode_t), inode);
   free(inode);
   return 0;
 }
 
-void write_inode(uint32 inode_number, const inode_t* inode) {
+void write_inode(uint32 inode_number, const inode_t *inode)
+{
   uint8 inode_bit = get_bit(inode_number, inode_bitmap);
 
-  if(!inode_bit) return;
+  if (!inode_bit)
+    return;
   ide_write(gd->inodeTable + inode_number * sizeof(inode_t), sizeof(inode_t), inode);
 }
 
@@ -358,9 +370,9 @@ uint32 complete_block(uint32 block_num, uint32 data_in_last_block, uint32 data_s
 
 uint8 append_inode_data(uint32 inode_number, uint32 new_data_size, uint32 data)
 {
-  inode_t* inode = get_inode(inode_number);
+  inode_t *inode = get_inode(inode_number);
 
-  if(inode == NULL)
+  if (inode == NULL)
   {
     printf("Inode number %d doesn't exist!\n", inode_number);
     return ERROR_CODE;
@@ -371,9 +383,9 @@ uint8 append_inode_data(uint32 inode_number, uint32 new_data_size, uint32 data)
   uint32 data_in_last_block = inode->size % BLOCK_SIZE;
   inode->size = inode->size + new_data_size;
 
-  if(current_ptr_num < AMOUNT_OF_DATA_BLOCKS)
+  if (current_ptr_num < AMOUNT_OF_DATA_BLOCKS)
   {
-    if(data_in_last_block)
+    if (data_in_last_block)
     {
       uint32 size_written = complete_block(inode->direct_block_pointers[current_ptr_num], data_in_last_block, new_data_size, data);
       data += size_written;
@@ -382,9 +394,9 @@ uint8 append_inode_data(uint32 inode_number, uint32 new_data_size, uint32 data)
     }
 
     data_in_last_block = 0; // in case it wasn't and there's still more data after the direct pointers
-    
+
     // If it's still the case after writing to the incomplete block and there's more data to write, then we can continue writing to the direct block pointers
-    if(current_ptr_num < AMOUNT_OF_DATA_BLOCKS && new_data_size > 0) 
+    if (current_ptr_num < AMOUNT_OF_DATA_BLOCKS && new_data_size > 0)
     {
       new_data_size = write_to_pointers(data, new_data_size, inode->direct_block_pointers + current_ptr_num, AMOUNT_OF_DATA_BLOCKS - current_ptr_num);
       data += original_new_data_size - new_data_size;
@@ -395,17 +407,17 @@ uint8 append_inode_data(uint32 inode_number, uint32 new_data_size, uint32 data)
     current_ptr_num -= AMOUNT_OF_DATA_BLOCKS;
   }
 
-  if(new_data_size > 0)
+  if (new_data_size > 0)
   {
-    if(inode->single_indirect_block_pointer == NULL)
+    if (inode->single_indirect_block_pointer == NULL)
     {
       inode->single_indirect_block_pointer = allocate_block();
     }
-    
-    uint32* block_data = malloc(BLOCK_SIZE);
+
+    uint32 *block_data = malloc(BLOCK_SIZE);
     ide_read(inode->single_indirect_block_pointer * BLOCK_SIZE, BLOCK_SIZE, block_data);
 
-    if(data_in_last_block)
+    if (data_in_last_block)
     {
       uint32 size_written = complete_block(block_data[current_ptr_num], data_in_last_block, new_data_size, data);
       data += size_written;
@@ -414,7 +426,7 @@ uint8 append_inode_data(uint32 inode_number, uint32 new_data_size, uint32 data)
     }
 
     // If there's still more data to write after completing the block
-    if(new_data_size > 0)
+    if (new_data_size > 0)
     {
       write_to_pointers(data, new_data_size, block_data + current_ptr_num, BLOCK_SIZE / sizeof(uint32) - current_ptr_num);
     }
@@ -427,8 +439,10 @@ uint8 append_inode_data(uint32 inode_number, uint32 new_data_size, uint32 data)
   return 0;
 }
 
-uint32 get_inode_number_by_path(const char* path) {
-  if (path == NULL || path[0] != '/') {
+uint32 get_inode_number_by_path(const char *path)
+{
+  if (path == NULL || path[0] != '/')
+  {
     // Invalid path or not an absolute path
     return NOT_FULL_PATH;
   }
@@ -437,14 +451,16 @@ uint32 get_inode_number_by_path(const char* path) {
   uint32 current_inode_number = EXT2_ROOT_INODE;
 
   // Tokenize the path
-  char* token = strtok((char*)path, "/");
-  while (token != NULL) {
+  char *token = strtok((char *)path, "/");
+  while (token != NULL)
+  {
     // Read the current directory's inode
-    inode_t* current_inode = get_inode(current_inode_number);
+    inode_t *current_inode = get_inode(current_inode_number);
 
     // Search for the directory entry with the current token
     uint32 target_inode_number = search_directory_entry(current_inode, token);
-    if (target_inode_number == INODE_NOT_FOUND) {
+    if (target_inode_number == INODE_NOT_FOUND)
+    {
       // Directory entry not found, handle accordingly
       return INODE_NOT_FOUND;
     }
@@ -459,14 +475,16 @@ uint32 get_inode_number_by_path(const char* path) {
 }
 
 // Function to search for a directory entry by name within a directory's inode
-uint32 search_directory_entry(const inode_t* directory_inode, const char* name) {
-  char* data = getInodeData(*directory_inode);
-  char* currentData = data;
+uint32 search_directory_entry(const inode_t *directory_inode, const char *name)
+{
+  char *data = getInodeData(*directory_inode);
+  char *currentData = data;
   uint32 size = 0;
-  while(size < directory_inode->size)
+  while (size < directory_inode->size)
   {
-    dirent_t* entry = currentData;
-    if (strcmp(entry->name, name) == 0) {
+    dirent_t *entry = currentData;
+    if (strcmp(entry->name, name) == 0)
+    {
       // Found the directory entry, return the inode number
       free(data);
       return entry->inode;
@@ -474,21 +492,23 @@ uint32 search_directory_entry(const inode_t* directory_inode, const char* name) 
     size += entry->dirent_size;
     currentData += entry->dirent_size;
   }
-    // Directory entry not found, handle accordingly
-    return INODE_NOT_FOUND;
+  // Directory entry not found, handle accordingly
+  return INODE_NOT_FOUND;
 }
 
-uint32 create_directory(const char* parent_path, const char* folder_name)
+uint32 create_directory(const char *parent_path, const char *folder_name)
 {
   uint32 parent_inode_number = 0;
-  if(strcmp(folder_name, "/")){
+  if (strcmp(folder_name, "/"))
+  {
     parent_inode_number = get_inode_number_by_path(parent_path);
-    if(parent_inode_number == INODE_NOT_FOUND || parent_inode_number == NOT_FULL_PATH) { //later we can can add not full path
-     return DIRECTORY_NOT_CREATED;
+    if (parent_inode_number == INODE_NOT_FOUND || parent_inode_number == NOT_FULL_PATH)
+    { // later we can can add not full path
+      return DIRECTORY_NOT_CREATED;
     }
   }
 
-  uint32 folder_number = create_folder_inode(); 
+  uint32 folder_number = create_folder_inode();
   dirent_t current_entry;
   current_entry.inode = folder_number;
   current_entry.dirent_size = sizeof(dirent_t) + 1;
@@ -498,7 +518,8 @@ uint32 create_directory(const char* parent_path, const char* folder_name)
   current_entry.name[1] = 0;
   append_inode_data(folder_number, current_entry.dirent_size, &current_entry);
 
-  if(strcmp(folder_name, "/")){
+  if (strcmp(folder_name, "/"))
+  {
     dirent_t directory_entry;
     directory_entry.inode = folder_number; // The inode number of the new directory
     directory_entry.dirent_size = sizeof(dirent_t) + strlen(folder_name);
@@ -510,7 +531,7 @@ uint32 create_directory(const char* parent_path, const char* folder_name)
 
     dirent_t parent_entry;
     parent_entry.inode = parent_inode_number;
-    parent_entry.dirent_size = sizeof(dirent_t) + 2;  // 2 for ".." and the null terminator
+    parent_entry.dirent_size = sizeof(dirent_t) + 2; // 2 for ".." and the null terminator
     parent_entry.name_len = 2;
     parent_entry.type = EXT2_FT_DIR;
     parent_entry.name[0] = '.';
@@ -522,26 +543,27 @@ uint32 create_directory(const char* parent_path, const char* folder_name)
   return folder_number;
 }
 
-void printDirectories(uint32 inode_number) {
-  inode_t* inode = get_inode(inode_number);
-  char* data = getInodeData(*inode);
-  char* currentData = data;
+void printDirectories(uint32 inode_number)
+{
+  inode_t *inode = get_inode(inode_number);
+  char *data = getInodeData(*inode);
+  char *currentData = data;
   uint32 size = 0;
-  while(size < inode->size)
+  while (size < inode->size)
   {
-    dirent_t* entry = currentData;
+    dirent_t *entry = currentData;
     serial_write(SERIAL_COM1_BASE, entry->name, strlen(entry->name));
-    printf("name: %s\n",entry->name);
+    printf("name: %s, inode: %d\n", entry->name, entry->inode);
     size += entry->dirent_size;
     currentData += entry->dirent_size;
   }
 }
 
-uint32 create_file(const char* parent_path, const char* file_name)
+uint32 create_file(const char *parent_path, const char *file_name)
 {
   uint32 parent_inode_number = 0;
   parent_inode_number = get_inode_number_by_path(parent_path);
-  if(parent_inode_number == INODE_NOT_FOUND || parent_inode_number == NOT_FULL_PATH)
+  if (parent_inode_number == INODE_NOT_FOUND || parent_inode_number == NOT_FULL_PATH)
   {
     return DIRECTORY_NOT_CREATED;
   }
@@ -562,28 +584,37 @@ uint32 create_file(const char* parent_path, const char* file_name)
 void free_inode(uint32 inode_number)
 {
   uint8 inode_bit = get_bit(inode_number, inode_bitmap);
-  if(!inode_bit) return;
+  if (!inode_bit)
+    return;
 
-  inode_t* inode = get_inode(inode_number);
+  inode_t *inode = get_inode(inode_number);
 
-  for(uint32 i = 0; i < AMOUNT_OF_DATA_BLOCKS; i++)
+  for (uint32 i = 0; i < AMOUNT_OF_DATA_BLOCKS; i++)
   {
-    if(inode->direct_block_pointers[i])
+    if (inode->direct_block_pointers[i])
     {
       deallocate_block(inode->direct_block_pointers[i]);
     }
+    else
+    {
+      break;
+    }
   }
 
-  if(inode->single_indirect_block_pointer)
+  if (inode->single_indirect_block_pointer)
   {
-    uint32* block_data = malloc(BLOCK_SIZE);
+    uint32 *block_data = malloc(BLOCK_SIZE);
     ide_read(inode->single_indirect_block_pointer * BLOCK_SIZE, BLOCK_SIZE, block_data);
 
-    for(uint32 i = 0; i < BLOCK_SIZE / sizeof(uint32); i++)
+    for (uint32 i = 0; i < BLOCK_SIZE / sizeof(uint32); i++)
     {
-      if(block_data[i] != 0)
+      if (block_data[i] != 0)
       {
         deallocate_block(block_data[i]);
+      }
+      else
+      {
+        break;
       }
     }
 
@@ -601,24 +632,24 @@ void free_inode(uint32 inode_number)
   free(inode);
 }
 
-uint8 delete_from_folder(const char* parent_path, const char* name)
+uint8 delete_from_folder(const char *parent_path, const char *name)
 {
   uint32 parent_inode_number = get_inode_number_by_path(parent_path);
-  if(parent_inode_number == INODE_NOT_FOUND || parent_inode_number == NOT_FULL_PATH)
+  if (parent_inode_number == INODE_NOT_FOUND || parent_inode_number == NOT_FULL_PATH)
   {
     return DIRECTORY_NOT_CREATED;
   }
 
-  inode_t* parent_inode = get_inode(parent_inode_number);
-  char* parent_data = getInodeData(*parent_inode);
-  char* current_data = parent_data;
-  dirent_t current_entry = *((dirent_t*)parent_data);
-  print_bitmap(inode_bitmap, INODES_COUNT / BYTE_SIZE);
+  inode_t *parent_inode = get_inode(parent_inode_number);
+  char *parent_data = getInodeData(*parent_inode);
+  char *current_data = parent_data;
+  dirent_t current_entry = *((dirent_t *)parent_data);
+  // print_bitmap(inode_bitmap, INODES_COUNT / BYTE_SIZE);
 
   uint32 size = 0;
-  while(size < parent_inode->size)
+  while (size < parent_inode->size)
   {
-    if(!strcmp(current_entry.name, name))
+    if (!strcmp(current_entry.name, name))
     {
       // delete the directory entry
       uint32 entry_size = current_entry.dirent_size;
@@ -628,7 +659,7 @@ uint8 delete_from_folder(const char* parent_path, const char* name)
       uint32 inode_number = current_entry.inode;
       printf("%d, %d, %s\n", current_entry.dirent_size, current_entry.inode, current_entry.name);
 
-      if(current_entry.type == EXT2_FT_DIR)
+      if (current_entry.type == EXT2_FT_DIR)
       {
         delete_directory_recursive(inode_number);
       }
@@ -646,7 +677,7 @@ uint8 delete_from_folder(const char* parent_path, const char* name)
 
     size += current_entry.dirent_size;
     current_data += current_entry.dirent_size;
-    current_entry = *((dirent_t*)current_data);
+    current_entry = *((dirent_t *)current_data);
     // once++;
     // if(once == 3)
     // {
@@ -654,7 +685,7 @@ uint8 delete_from_folder(const char* parent_path, const char* name)
     // while(1);
     // }
   }
-  print_bitmap(inode_bitmap, INODES_COUNT / BYTE_SIZE);
+  // print_bitmap(inode_bitmap, INODES_COUNT / BYTE_SIZE);
   free(parent_inode);
   free(parent_data);
 
@@ -663,20 +694,20 @@ uint8 delete_from_folder(const char* parent_path, const char* name)
 
 void delete_directory_recursive(uint32 parent_inode_number)
 {
-  inode_t* parent_inode = get_inode(parent_inode_number);
-  char* data = getInodeData(*parent_inode);
-  char* current_data = data;
+  inode_t *parent_inode = get_inode(parent_inode_number);
+  char *data = getInodeData(*parent_inode);
+  char *current_data = data;
   uint32 size = 0;
-  printf("%d\n", parent_inode->size);
-  while(size < parent_inode->size)
-  {
-    dirent_t* entry = current_data;
 
-    if(strcmp(entry->name, ".") && strcmp(entry->name, ".."))
+  while (size < parent_inode->size)
+  {
+    dirent_t *entry = current_data;
+
+    if (strcmp(entry->name, ".") && strcmp(entry->name, ".."))
     {
       uint32 entry_inode_number = entry->inode;
 
-      if(entry->type == EXT2_FT_DIR)
+      if (entry->type == EXT2_FT_DIR)
       {
         delete_directory_recursive(entry_inode_number);
       }
