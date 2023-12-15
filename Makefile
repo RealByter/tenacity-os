@@ -13,7 +13,7 @@ os.iso: kernel.elf
 
 run: os.iso
 	# bochs -f bochsrc.txt -q
-	qemu-system-x86_64 -boot d -d int -cdrom os.iso -m 512 -drive format=raw,file=disk.img
+	qemu-system-x86_64 -boot d -d int -cdrom os.iso -m 512 -serial file:com1.log -drive format=raw,file=disk.img
 %.o: %.c
 	$(CC) $(CFLAGS) $< -o $@
 %.o: %.s

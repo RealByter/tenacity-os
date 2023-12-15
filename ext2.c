@@ -458,7 +458,7 @@ uint32 search_directory_entry(const inode_t* directory_inode, const char* name) 
 uint32 create_directory(const char* parent_path, const char* folder_name)
 {
   uint32 parent_inode_number = 0;
-  if(folder_name != "/"){
+  if(strcmp(folder_name, "/")){
     parent_inode_number = get_inode_number_by_path(parent_path);
     if(parent_inode_number == INODE_NOT_FOUND || parent_inode_number == NOT_FULL_PATH) { //later we can can add not full path
      return DIRECTORY_NOT_CREATED;
@@ -471,17 +471,19 @@ uint32 create_directory(const char* parent_path, const char* folder_name)
   current_entry.dirent_size = sizeof(dirent_t) + 1;
   current_entry.name_len = 1;
   current_entry.type = EXT2_FT_DIR;
-  current_entry.name = ".";
+  current_entry.name[0] = '.';
+  current_entry.name[1] = 0;
   append_inode_data(folder_number, current_entry.dirent_size, &current_entry);
   printf("here1");
 
-  if(folder_name != "/"){
+  if(strcmp(folder_name, "/")){
     dirent_t directory_entry;
     directory_entry.inode = folder_number; // The inode number of the new directory
     directory_entry.dirent_size = sizeof(dirent_t) + strlen(folder_name);
     directory_entry.name_len = strlen(folder_name);
     directory_entry.type = EXT2_FT_DIR;
     strcpy(directory_entry.name, folder_name);
+    directory_entry.name[directory_entry.name_len] = 0;
     //works - write_inode_data(parent_inode_number, directory_entry.dirent_size, &directory_entry);
     append_inode_data(parent_inode_number, directory_entry.dirent_size, &directory_entry);
 
@@ -490,10 +492,27 @@ uint32 create_directory(const char* parent_path, const char* folder_name)
     parent_entry.dirent_size = sizeof(dirent_t) + 2;  // 2 for ".." and the null terminator
     parent_entry.name_len = 2;
     parent_entry.type = EXT2_FT_DIR;
-    parent_entry.name = "..";
+    parent_entry.name[0] = '.';
+    parent_entry.name[1] = '.';
+    parent_entry.name[2] = 0;
     append_inode_data(folder_number, parent_entry.dirent_size, &parent_entry);
   }
 
   printf("created: %s %d\n",folder_name,folder_number);
   return folder_number;
+}
+
+void printDirectories(uint32 inode_number) {
+  inode_t* inode = get_inode(inode_number);
+  char* data = getInodeData(*inode);
+  char* currentData = data;
+  uint32 size = 0;
+  while(size < inode->size)
+  {
+    dirent_t* entry = currentData;
+    serial_write(SERIAL_COM1_BASE, entry->name, strlen(entry->name));
+    printf("name: %s\n",entry->name);
+    size += entry->dirent_size;
+    currentData += entry->dirent_size;
+  }
 }
