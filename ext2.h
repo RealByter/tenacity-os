@@ -105,6 +105,7 @@ uint32 search_directory_entry(const inode_t *directory_inode, const char *name);
 sint32 change_directory(const char *dir_path);
 void delete_directory_recursive(uint32 parent_inode_number);
 void printDirectories(uint32 inode_number);
+void print_current_directory();
 
 sint32 create_file(const char *parent_path, const char *file_name);
 sint32 write_to_file(const char* file_path, uint32 data, uint32 size);

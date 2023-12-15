@@ -656,11 +656,9 @@ uint8 delete_from_folder(const char *parent_path, const char *name)
     {
       // delete the directory entry
       uint32 entry_size = current_entry.dirent_size;
-      printf("%d, %d, %s\n", current_entry.dirent_size, current_entry.inode, current_entry.name);
       memmove(current_data, current_data + entry_size, parent_inode->size - size - entry_size);
       parent_inode->size -= entry_size;
       uint32 inode_number = current_entry.inode;
-      printf("%d, %d, %s\n", current_entry.dirent_size, current_entry.inode, current_entry.name);
 
       if (current_entry.type == EXT2_FT_DIR)
       {
@@ -729,6 +727,13 @@ sint32 change_directory(const char *dir_path)
     {
       return result;
     }
+
+    inode_t *inode = get_inode(result);
+    if (inode->mode == EXT2_FT_FILE)
+    {
+      return INCORRECT_TYPE;
+    }
+
     active_dir_inode_number = result;
   }
   else
@@ -772,4 +777,37 @@ uint32 get_file_content(const char *file_path)
 
   uint32 inode_data = getInodeData(*inode);
   return inode_data;
+}
+
+void print_current_directory()
+{
+  inode_t *inode = get_inode(active_dir_inode_number);
+  char *data = getInodeData(*inode);
+  char *currentData = data;
+  uint8 first = 1;
+  ;
+  uint32 size = 0;
+  while (size < inode->size)
+  {
+    dirent_t *entry = currentData;
+    if (strcmp(entry->name, ".") && strcmp(entry->name, ".."))
+    {
+      if (first)
+      {
+        printf(entry->name);
+        first = 0;
+      }
+      else
+      {
+        printf(", %s", entry->name);
+      }
+    }
+    size += entry->dirent_size;
+    currentData += entry->dirent_size;
+  }
+  if(first) // there were no files in the directory
+  {
+    printf("No files in the directory");
+  }
+  printf("\n");
 }

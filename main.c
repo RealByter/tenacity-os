@@ -68,7 +68,7 @@ void process_command(char *command)
   strsplit(command, ' ');
   char *arg1 = get_next_part(command);
 
-  if (!strlen(arg1))
+  if (strcmp(command, "ls") && !strlen(arg1))
   {
     printf("First argument cannot be empty\n");
     return;
@@ -164,12 +164,43 @@ void process_command(char *command)
   }
   else if (!strcmp(command, "rm"))
   {
+    char *inode_name = strrchr(arg1, '/');
+    sint32 error_code = 0;
+    if (inode_name == NULL) // meaning the path was only the folder name so the actual part of the name is arg1
+    {
+      error_code = delete_from_folder("", arg1); // "" indicates the active dir
+    }
+    else
+    {
+      // to discard the '/'
+      inode_name[0] = 0;
+      inode_name++;
+      if (!strlen(arg1)) // meaning it was originally '/file_name' - relative to the root
+      {
+        error_code = delete_from_folder("/", inode_name);
+      }
+      else
+      {
+        error_code = delete_from_folder(arg1, inode_name);
+      }
+    }
+
+    if (error_code == DIRECTORY_NOT_CREATED)
+    {
+      printf("Path to file or folder doesn't exist\n");
+    }
   }
   else if (!strcmp(command, "cd"))
   {
+    sint32 error_code = change_directory(arg1);
+    if(error_code == INCORRECT_TYPE)
+    {
+      printf("You can't change directory to a file\n");
+    }
   }
   else if (!strcmp(command, "ls"))
   {
+    print_current_directory();
   }
   else
   {
@@ -203,7 +234,7 @@ int main()
     // print_menu();
     scanf("%s", input);
     process_command(input);
-    printDirectories(0);
+    // printDirectories(0);
   }
 
   // Create directories
