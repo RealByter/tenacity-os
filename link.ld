@@ -18,7 +18,7 @@ SECTIONS {
       *(.data)             /* all data sections from all files */
   }
 
-  .bss ALIGN (0x16000) :    /* align at 4 KB */
+  .bss ALIGN (0x20000) :    /* align at 4 KB */
   {
       *(COMMON)            /* all COMMON sections from all files */
       *(.bss)              /* all bss sections from all files */
