@@ -32,8 +32,8 @@ void print_menu()
   printf("print <file_path> - print the file\n");
   printf("rm <path> - deletes a file or a folder\n");
   printf("cd <folder_path> - change directory\n");
-  printf("ls - print current directory");
-  printf("Enter your command: ");
+  printf("ls - print current directory\n");
+  printf("help - print this menu\n");
 }
 
 char *remove_quotes(char *str)
@@ -68,7 +68,7 @@ void process_command(char *command)
   strsplit(command, ' ');
   char *arg1 = get_next_part(command);
 
-  if (strcmp(command, "ls") && !strlen(arg1))
+  if (strcmp(command, "ls") && strcmp(command, "help") && !strlen(arg1))
   {
     printf("First argument cannot be empty\n");
     return;
@@ -202,6 +202,10 @@ void process_command(char *command)
   {
     print_current_directory();
   }
+  else if (!strcmp(command, "help"))
+  {
+    print_menu();
+  }
   else
   {
     printf("Invalid command, please try again\n");
@@ -231,10 +235,9 @@ int main()
   char input[BUFFER_LEN];
   while (1)
   {
-    // print_menu();
+    printf("Enter your command: ");
     scanf("%s", input);
     process_command(input);
-    // printDirectories(0);
   }
 
   // Create directories
