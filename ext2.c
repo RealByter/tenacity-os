@@ -249,7 +249,6 @@ uint32 write_to_pointers(uint32 data, uint32 size, uint32* pointers, uint32 poin
     }
     
     uint16 size_to_write = size > BLOCK_SIZE  ? BLOCK_SIZE : size;
-    //printf(data);
     ide_write(pointers[i] * BLOCK_SIZE, size_to_write, data);
     data += BLOCK_SIZE;
     size -= size_to_write;

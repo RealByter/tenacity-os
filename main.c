@@ -28,10 +28,12 @@ int main()
   serial_configure(SERIAL_COM1_BASE, Baud_115200);
   ata_init();
   init_timer(50);
-  init((void*)0x001020000, (void*)0x001024000);
+  init((void*)0x001012000, (void*)0x001020000);
   clear_screen();
 
-  //ext2_firstInit();
+  serial_write(SERIAL_COM1_BASE, "hello", 5);
+  serial_write(SERIAL_COM1_BASE, "world", 5);
+  // ext2_firstInit();
   ext2_init();
 
   // Create directories

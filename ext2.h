@@ -30,7 +30,7 @@ typedef struct inode {
   uint16 gid;
   uint16 hard_links;
   uint32 flags;
-  uint32 direct_block_pointers[12];
+  uint32 direct_block_pointers[AMOUNT_OF_DATA_BLOCKS];
   uint32 single_indirect_block_pointer;
   uint32 double_indirect_block_pointer;
   uint32 triple_indirect_block_pointer;
