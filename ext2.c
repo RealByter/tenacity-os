@@ -497,6 +497,7 @@ uint32 search_directory_entry(const inode_t *directory_inode, const char *name)
     currentData += entry->dirent_size;
   }
   // Directory entry not found, handle accordingly
+  free(data);
   return INODE_NOT_FOUND;
 }
 
@@ -561,6 +562,8 @@ void printDirectories(uint32 inode_number)
     size += entry->dirent_size;
     currentData += entry->dirent_size;
   }
+  free(inode);
+  free(data);
 }
 
 sint32 create_file(const char *parent_path, const char *file_name)
@@ -733,6 +736,7 @@ sint32 change_directory(const char *dir_path)
     {
       return INCORRECT_TYPE;
     }
+    free(inode);
 
     active_dir_inode_number = result;
   }
@@ -755,6 +759,7 @@ sint32 write_to_file(const char *file_path, uint32 data, uint32 size)
   {
     return INCORRECT_TYPE;
   }
+  free(inode);
 
   write_inode_data(inode_number, size, data);
 
@@ -774,6 +779,7 @@ uint32 get_file_content(const char *file_path)
   {
     return NULL;
   }
+  free(inode);
 
   uint32 inode_data = getInodeData(*inode);
   return inode_data;
@@ -809,5 +815,7 @@ void print_current_directory()
   {
     printf("No files in the directory");
   }
+  free(inode);
+  free(data);
   printf("\n");
 }

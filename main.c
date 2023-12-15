@@ -160,6 +160,7 @@ void process_command(char *command)
     else
     {
       printf("%s\n", data);
+      free(data);
     }
   }
   else if (!strcmp(command, "rm"))
