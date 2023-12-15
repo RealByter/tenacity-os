@@ -106,7 +106,31 @@ void process_command(char* command)
   }
   else if(!strcmp(command, "mkdir"))
   {
-    // create folder
+    char* folder_name = strrchr(arg1, '/');
+    sint32 error_code = 0;
+    if(folder_name == NULL) // meaning the path was only the folder name so the actual part of the name is arg1
+    {
+      error_code = create_directory("", arg1); // "" indicates the active dir
+    }
+    else
+    {
+      // to discard the '/'
+      folder_name[0] = 0;
+      folder_name++;
+      if(!strlen(arg1)) // meaning it was originally '/file_name' - relative to the root
+      {
+        error_code = create_directory("/", folder_name);
+      }
+      else
+      {
+        error_code = create_directory(arg1, folder_name);
+      }
+    }
+
+    if(error_code == DIRECTORY_NOT_CREATED)
+    {
+      printf("Path to folder doesn't exist\n");
+    }
   } 
   else if(!strcmp(command, "write"))
   {
@@ -156,6 +180,7 @@ int main()
     scanf("%s", input);
     process_command(input);
     printDirectories(0);
+    printDirectories(4);
   }
   
   // Create directories
