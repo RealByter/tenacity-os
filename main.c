@@ -31,6 +31,7 @@ void print_menu()
   printf("write <file_path> <data> - writes to a file\n");
   printf("print <file_path> - print the file\n");
   printf("rm <path> - deletes a file or a folder\n");
+  printf("cp <source_file_path> <destination_file_path> - copies the file\n");
   printf("cd <folder_path> - change directory\n");
   printf("ls - print current directory\n");
   printf("help - print this menu\n");
@@ -151,11 +152,23 @@ void process_command(char *command)
   }
   else if (!strcmp(command, "print"))
   {
-    uint32 data = get_file_content(arg1);
+    sint32 data = get_file_content(arg1);
 
-    if (data == NULL)
+    if (data == INCORRECT_TYPE)
     {
-      printf("File doesn't exist or you tried to print a folder\n");
+      printf("You can't print a folder\n");
+    }
+    else if(data == INODE_NOT_FOUND)
+    {
+      printf("File doesn't exist\n");
+    }
+    else if(data == ORIGINAL_DESTROYED)
+    {
+      printf("The original file was deleted\n");
+    }
+    else if(data == NULL)
+    {
+      printf("This file doesn't have any data\n");
     }
     else
     {
@@ -191,6 +204,45 @@ void process_command(char *command)
       printf("Path to file or folder doesn't exist\n");
     }
   }
+  else if (!strcmp(command, "cp"))
+  {
+    char *arg2 = get_next_part(arg1);
+    if (!strlen(arg2))
+    {
+      printf("Second argument cannot be empty\n");
+      return;
+    }
+
+    sint32 error_code = 0;
+    char* destination_inode_name = strrchr(arg2, '/');
+    if(destination_inode_name == NULL) // meaning the path was only the new file name so the actual part of the name is arg2
+    {
+      error_code = copy_file(arg1, "", arg2); // "" indicates the active dir
+    }
+    else
+    {
+      // to discard the '/'
+      destination_inode_name[0] = 0;
+      destination_inode_name++;
+      if (!strlen(arg2)) // meaning it was originally '/file_name' - relative to the root
+      {
+        error_code = copy_file(arg1, "/", destination_inode_name);
+      }
+      else
+      {
+        error_code = copy_file(arg1, arg2, destination_inode_name);
+      }
+    }
+
+    if (error_code == INCORRECT_TYPE)
+    {
+      printf("You can't copy a folder\n");
+    }
+    else if (error_code == INODE_NOT_FOUND)
+    {
+      printf("File doesn't exist\n");
+    }
+  }
   else if (!strcmp(command, "cd"))
   {
     sint32 error_code = change_directory(arg1);
@@ -223,8 +275,8 @@ int main()
   init((void *)0x001012000, (void *)0x001020000);
   clear_screen();
 
-  // ext2_firstInit();
-  ext2_init();
+  ext2_firstInit();
+  // ext2_init();
 
   // char* str = "../folder1/folder2/file";
   // char* file = strrchr(str, '/');
