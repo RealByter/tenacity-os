@@ -3,6 +3,40 @@
 
 extern void idt_flush(uint32);
 
+extern void vector_0_handler();
+extern void vector_1_handler();
+extern void vector_2_handler();
+extern void vector_3_handler();
+extern void vector_4_handler();
+extern void vector_5_handler();
+extern void vector_6_handler();
+extern void vector_7_handler();
+extern void vector_8_handler();
+extern void vector_9_handler();
+extern void vector_10_handler();
+extern void vector_11_handler();
+extern void vector_12_handler();
+extern void vector_13_handler();
+extern void vector_14_handler();
+extern void vector_15_handler();
+extern void vector_16_handler();
+extern void vector_17_handler();
+extern void vector_18_handler();
+extern void vector_19_handler();
+extern void vector_20_handler();
+extern void vector_21_handler();
+extern void vector_22_handler();
+extern void vector_23_handler();
+extern void vector_24_handler();
+extern void vector_25_handler();
+extern void vector_26_handler();
+extern void vector_27_handler();
+extern void vector_28_handler();
+extern void vector_29_handler();
+extern void vector_30_handler();
+extern void vector_31_handler();
+extern void vector_32_handler();
+
 struct interrupt_descriptor_t idt[256];
 
 void init_pic()
@@ -101,10 +135,44 @@ void init_idt()
 {
   init_pic();
 
-  for(uint8 i = 0; i < NUM_OF_INTERRUPTS; i++)
-  {
-    set_idt_entry(i, (uint32)vector_0_handler + (i * 16), 0);
-  }
+  // for(uint8 i = 0; i < NUM_OF_INTERRUPTS; i++)
+  // {
+  //   set_idt_entry(i, (uint32)vector_0_handler + (i * 16), 0);
+  // }
+
+  set_idt_entry(0, (uint32)vector_0_handler, 0);
+  set_idt_entry(1, (uint32)vector_1_handler, 0);
+  set_idt_entry(2, (uint32)vector_2_handler, 0);
+  set_idt_entry(3, (uint32)vector_3_handler, 0);
+  set_idt_entry(4, (uint32)vector_4_handler, 0);
+  set_idt_entry(5, (uint32)vector_5_handler, 0);
+  set_idt_entry(6, (uint32)vector_6_handler, 0);
+  set_idt_entry(7, (uint32)vector_7_handler, 0);
+  set_idt_entry(8, (uint32)vector_8_handler, 0);
+  set_idt_entry(9, (uint32)vector_9_handler, 0);
+  set_idt_entry(10, (uint32)vector_10_handler, 0);
+  set_idt_entry(11, (uint32)vector_11_handler, 0);
+  set_idt_entry(12, (uint32)vector_12_handler, 0);
+  set_idt_entry(13, (uint32)vector_13_handler, 0);
+  set_idt_entry(14, (uint32)vector_14_handler, 0);
+  set_idt_entry(15, (uint32)vector_15_handler, 0);
+  set_idt_entry(16, (uint32)vector_16_handler, 0);
+  set_idt_entry(17, (uint32)vector_17_handler, 0);
+  set_idt_entry(18, (uint32)vector_18_handler, 0);
+  set_idt_entry(19, (uint32)vector_19_handler, 0);
+  set_idt_entry(20, (uint32)vector_20_handler, 0);
+  set_idt_entry(21, (uint32)vector_21_handler, 0);
+  set_idt_entry(22, (uint32)vector_22_handler, 0);
+  set_idt_entry(23, (uint32)vector_23_handler, 0);
+  set_idt_entry(24, (uint32)vector_24_handler, 0);
+  set_idt_entry(25, (uint32)vector_25_handler, 0);
+  set_idt_entry(26, (uint32)vector_26_handler, 0);
+  set_idt_entry(27, (uint32)vector_27_handler, 0);
+  set_idt_entry(28, (uint32)vector_28_handler, 0);
+  set_idt_entry(29, (uint32)vector_29_handler, 0);
+  set_idt_entry(30, (uint32)vector_30_handler, 0);
+  set_idt_entry(31, (uint32)vector_31_handler, 0);
+  set_idt_entry(32, (uint32)vector_32_handler, 0);
 
   struct idtr_t idt_reg;
   idt_reg.limit = 0xFFF;

@@ -81,8 +81,6 @@
 
 #define NUM_OF_INTERRUPTS 32 // Must be updated each time we add a new interrupt
 
-extern char vector_0_handler[];
-
 struct interrupt_descriptor_t {
   uint16 address_low;
   uint16 selector;

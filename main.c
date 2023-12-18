@@ -34,7 +34,7 @@ int main()
   serial_write(SERIAL_COM1_BASE, "hello", 5);
   serial_write(SERIAL_COM1_BASE, "world", 5);
   // ext2_firstInit();
-  ext2_init();
+  // ext2_init();
 
   // Create directories
   //uint32 folder1 = create_directory("/", "folder1");
@@ -51,17 +51,17 @@ int main()
   //printf("Folder3: %d\n", folder3);
 
   // Get inode number by path
-  const char* path = "/folder1/folder2/folder3";
-  uint32 target_inode_number = get_inode_number_by_path(path);
+  // const char* path = "/folder1/folder2/folder3";
+  // uint32 target_inode_number = get_inode_number_by_path(path);
 
-  // Print the result
-  if (target_inode_number == INODE_NOT_FOUND) {
-    printf("Path not found: %s\n", path);
-  } else if (target_inode_number == NOT_FULL_PATH) {
-    printf("Invalid path: %s\n", path);
-  } else {
-    printf("Inode number for %s: %d\n", path, target_inode_number);
-  }
+  // // Print the result
+  // if (target_inode_number == INODE_NOT_FOUND) {
+  //   printf("Path not found: %s\n", path);
+  // } else if (target_inode_number == NOT_FULL_PATH) {
+  //   printf("Invalid path: %s\n", path);
+  // } else {
+  //   printf("Inode number for %s: %d\n", path, target_inode_number);
+  // }
 
 
   //asm volatile ("int $33");
