@@ -1,68 +1,136 @@
 #include "isr.h"
-#include "io.h"
+#include "idt.h"
 #include "frame_buffer.h"
-
-#define EXCEPTION_HANDLING_INTERRUPTS 20 
+#include "user_interface.h"
 
 isr_t interrupt_handlers[256];
 
-void register_interrupt_handler(uint8 n, isr_t handler)
-{
-  interrupt_handlers[n] = handler;
+/* Can't do this with a loop because we need the address
+ * of the function names */
+void isr_install() {
+    set_idt_gate(0, (uint32)isr0);
+    set_idt_gate(1, (uint32)isr1);
+    set_idt_gate(2, (uint32)isr2);
+    set_idt_gate(3, (uint32)isr3);
+    set_idt_gate(4, (uint32)isr4);
+    set_idt_gate(5, (uint32)isr5);
+    set_idt_gate(6, (uint32)isr6);
+    set_idt_gate(7, (uint32)isr7);
+    set_idt_gate(8, (uint32)isr8);
+    set_idt_gate(9, (uint32)isr9);
+    set_idt_gate(10, (uint32)isr10);
+    set_idt_gate(11, (uint32)isr11);
+    set_idt_gate(12, (uint32)isr12);
+    set_idt_gate(13, (uint32)isr13);
+    set_idt_gate(14, (uint32)isr14);
+    set_idt_gate(15, (uint32)isr15);
+    set_idt_gate(16, (uint32)isr16);
+    set_idt_gate(17, (uint32)isr17);
+    set_idt_gate(18, (uint32)isr18);
+    set_idt_gate(19, (uint32)isr19);
+    set_idt_gate(20, (uint32)isr20);
+    set_idt_gate(21, (uint32)isr21);
+    set_idt_gate(22, (uint32)isr22);
+    set_idt_gate(23, (uint32)isr23);
+    set_idt_gate(24, (uint32)isr24);
+    set_idt_gate(25, (uint32)isr25);
+    set_idt_gate(26, (uint32)isr26);
+    set_idt_gate(27, (uint32)isr27);
+    set_idt_gate(28, (uint32)isr28);
+    set_idt_gate(29, (uint32)isr29);
+    set_idt_gate(30, (uint32)isr30);
+    set_idt_gate(31, (uint32)isr31);
+
+    // Remap the PIC
+    outb(0x20, 0x11);
+    outb(0xA0, 0x11);
+    outb(0x21, 0x20);
+    outb(0xA1, 0x28);
+    outb(0x21, 0x04);
+    outb(0xA1, 0x02);
+    outb(0x21, 0x01);
+    outb(0xA1, 0x01);
+    outb(0x21, 0x0);
+    outb(0xA1, 0x0); 
+
+    // Install the IRQs
+    set_idt_gate(32, (uint32)irq0);
+    set_idt_gate(33, (uint32)irq1);
+    set_idt_gate(34, (uint32)irq2);
+    set_idt_gate(35, (uint32)irq3);
+    set_idt_gate(36, (uint32)irq4);
+    set_idt_gate(37, (uint32)irq5);
+    set_idt_gate(38, (uint32)irq6);
+    set_idt_gate(39, (uint32)irq7);
+    set_idt_gate(40, (uint32)irq8);
+    set_idt_gate(41, (uint32)irq9);
+    set_idt_gate(42, (uint32)irq10);
+    set_idt_gate(43, (uint32)irq11);
+    set_idt_gate(44, (uint32)irq12);
+    set_idt_gate(45, (uint32)irq13);
+    set_idt_gate(46, (uint32)irq14);
+    set_idt_gate(47, (uint32)irq15);
+
+    set_idt(); // Load with ASM
 }
 
-void try_pic_acknowledge(unsigned int interrupt)
-{
-  if (interrupt < PIC1_START_INTERRUPT || interrupt > PIC2_END_INTERRUPT)
-  {
-    return;
-  }
+/* To print the message which defines every exception */
+char *exception_messages[] = {
+    "Division By Zero",
+    "Debug",
+    "Non Maskable Interrupt",
+    "Breakpoint",
+    "Into Detected Overflow",
+    "Out of Bounds",
+    "Invalid Opcode",
+    "No Coprocessor",
 
-  if (interrupt < PIC2_START_INTERRUPT)
-  {
-    outb(PIC1_PORT_A, PIC_ACK);
-  }
-  else
-  {
-    outb(PIC2_PORT_A, PIC_ACK);
-  }
+    "Double Fault",
+    "Coprocessor Segment Overrun",
+    "Bad TSS",
+    "Segment Not Present",
+    "Stack Fault",
+    "General Protection Fault",
+    "Page Fault",
+    "Unknown Interrupt",
+
+    "Coprocessor Fault",
+    "Alignment Check",
+    "Machine Check",
+    "Reserved",
+    "Reserved",
+    "Reserved",
+    "Reserved",
+    "Reserved",
+
+    "Reserved",
+    "Reserved",
+    "Reserved",
+    "Reserved",
+    "Reserved",
+    "Reserved",
+    "Reserved",
+    "Reserved"
+};
+
+void isr_handler(registers_t r) {
+    printf("received interrupt: %d\n", r.int_no);
+    printf("%s\n", exception_messages[r.int_no]);
 }
 
-void handle_interrupt(cpu_state_t* context)
-{
-  try_pic_acknowledge(context->vector_number); 
+void register_interrupt_handler(uint8 n, isr_t handler) {
+    interrupt_handlers[n] = handler;
+}
 
-  if(context->vector_number < EXCEPTION_HANDLING_INTERRUPTS)
-  {
-    switch(context->vector_number)
-    {
-      case 0: printf("Divide by 0"); break;
-      case 1: printf("Debug Exception"); break;
-      case 2: printf("Non-Maskable Intrrupt"); break;
-      case 3: printf("Breakpoint"); break;
-      case 4: printf("Arithmic Overflow"); break;
-      case 5: printf("Bound Range Exceeded"); break;
-      case 6: printf("Invalid Opcode"); break;
-      case 7: printf("Device Not Available"); break;
-      case 8: printf("Double Fault"); break;
-      case 9: printf("Coprocessor Segment Overrun"); break;
-      case 10: printf("Invalid TSS"); break;
-      case 11: printf("Segment Not Present"); break;
-      case 12: printf("Stack-Segment Fault"); break;
-      case 13: printf("General Protection Fault"); break;
-      case 14: printf("Page Fault"); break;
-      case 17: printf("Alignment Check"); break;
-      case 18: printf("Machine Check"); break;
-      case 19: printf("SIMD Floating-Point Exception"); break;
-      default: printf("Should've been a reserved and unused interrupt");
+void irq_handler(registers_t r) {
+    /* After every interrupt we need to send an EOI to the PICs
+     * or they will not send another interrupt again */
+    if (r.int_no >= 40) outb(0xA0, 0x20); /* slave */
+    outb(0x20, 0x20); /* master */
+
+    /* Handle the interrupt in a more modular way */
+    if (interrupt_handlers[r.int_no] != 0) {
+        isr_t handler = interrupt_handlers[r.int_no];
+        handler(r);
     }
-
-    while(1);
-  }
-
-  if (interrupt_handlers[context->vector_number] != 0)
-  {
-    isr_t handler = interrupt_handlers[context->vector_number];
-    handler(context);
-  }
 }

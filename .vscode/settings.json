@@ -1,5 +1,8 @@
 {
     "files.associations": {
-        "ext2.h": "c"
+      "ext2.h": "c",
+      "types.h": "c",
+      "timer.h": "c",
+      "frame_buffer.h": "c"
     },
 }

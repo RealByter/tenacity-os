@@ -1,7 +1,6 @@
 #include "frame_buffer.h"
 #include "serial_port.h"
 #include "gdt.h"
-#include "idt.h"
 #include "keyboard.h"
 #include "user_interface.h"
 #include "isr.h"
@@ -24,13 +23,15 @@
 int main()
 {
   init_gdt();
-  init_idt();
+  // init_idt();
+  isr_install();
   serial_configure(SERIAL_COM1_BASE, Baud_115200);
   ata_init();
   init_timer(50);
   init((void*)0x001012000, (void*)0x001020000);
   clear_screen();
-
+  // asm volatile ("int $32");
+  asm volatile("sti");
   serial_write(SERIAL_COM1_BASE, "hello", 5);
   serial_write(SERIAL_COM1_BASE, "world", 5);
   // ext2_firstInit();
@@ -63,7 +64,10 @@ int main()
   //   printf("Inode number for %s: %d\n", path, target_inode_number);
   // }
 
-
+  for(;;)
+  {
+    asm("hlt");
+  }
   //asm volatile ("int $33");
 
   return 0;
