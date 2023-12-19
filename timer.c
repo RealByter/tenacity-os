@@ -3,7 +3,7 @@
 
 uint32 tick = 0;
 
-static void timer_callback(registers_t regs)
+static void timer_callback(registers_t* regs)
 {
   tick++;
   printf("Tick: %d\n", tick);

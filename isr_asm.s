@@ -13,10 +13,10 @@ isr_common_stub:
 	mov es, ax
 	mov fs, ax
 	mov gs, ax
-	
+	push esp
     ; 2. Call C handler
 	call isr_handler
-	
+	pop eax
     ; 3. Restore state
 	pop eax 
 	mov ds, ax
@@ -39,7 +39,9 @@ irq_common_stub:
     mov es, ax
     mov fs, ax
     mov gs, ax
+    push esp
     call irq_handler ; Different than the ISR code
+    pop ebx
     pop ebx  ; Different than the ISR code
     mov ds, bx
     mov es, bx
