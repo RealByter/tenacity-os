@@ -1,5 +1,9 @@
+#ifndef INCLUDE_TIMER_H
+#define INCLUDE_TIMER_H
+
+#pragma once
 #include "types.h"
 
-#define TIMER_FREQUENCY 1
+void init_timer(uint32 freq);
 
-void init_timer(uint32 frequency);
+#endif

@@ -10,9 +10,9 @@ typedef enum {
 
 typedef struct process_t {
   status_t status;
-  cpu_state_t context;
+  registers_t context;
   struct process_t* next;
 } process_t;
 
-void schedule(cpu_state_t* context);
+void schedule(registers_t* context);
 process_t* create_process(void (*function)(void*), void* arg);
