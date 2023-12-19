@@ -4,6 +4,6 @@
 #pragma once
 #include "types.h"
 
-void init_timer(uint32 freq);
+void init_timer(uint32 freq, void (*function)(void*));
 
 #endif
