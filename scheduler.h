@@ -16,3 +16,7 @@ typedef struct process_t {
 
 void schedule(registers_t* context);
 process_t* create_process(void (*function)(void*), void* arg);
+void append_process(process_t* process);
+void delete_first_process();
+void delete_last_process();
+void delete_process(process_t* process);
