@@ -1,5 +1,5 @@
-#ifndef INCLUDE_IDT_H
-#define INCLUDE_IDT_H
+#ifndef IDT_H
+#define IDT_H
 
 #pragma once
 #include "types.h"
@@ -29,12 +29,11 @@ typedef struct {
 } __attribute__((packed)) idt_register_t;
 
 #define IDT_ENTRIES 256
-idt_gate_t idt[IDT_ENTRIES];
-idt_register_t idt_reg;
-
+extern idt_gate_t idt[IDT_ENTRIES];
+extern idt_register_t idt_reg;
 
 /* Functions implemented in idt.c */
-void set_idt_gate(int n, uint32 handler);
+void set_idt_gate(uint32 n, uint32 handler);
 void set_idt();
 
 #endif
