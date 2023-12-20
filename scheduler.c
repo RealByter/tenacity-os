@@ -156,7 +156,7 @@ process_t *create_process(void (*function)(void *), void *arg)
   process->context.ecx = 0;
   process->context.eax = 0;
   process->stack = malloc(512);
-  process->context.esp = (uint32)process->stack + 512;
+  process->context.esp = (uint32)process->stack + 512 - 1;
   process->context.esp = process->context.esp;
 
   if (current_process == NULL || current_process == idle_process)
