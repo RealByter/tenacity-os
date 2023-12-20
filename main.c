@@ -6,6 +6,7 @@
 #include "isr.h"
 #include "timer.h"
 #include "ext2.h"
+#include "scheduler.h"
 
 /* The I/O ports */
 #define FB_COMMAND_PORT 0x3D4
@@ -39,8 +40,8 @@ int main()
   ata_init();
   init_timer(50, actual_main);
   // init_timer(50);
-  serial_write(SERIAL_COM1_BASE, "hello", 5);
-  serial_write(SERIAL_COM1_BASE, "world", 5);
+  create_process(actual_main, NULL);
+  while(1);
   // ext2_firstInit();
   // ext2_init();
 

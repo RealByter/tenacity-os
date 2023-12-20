@@ -6,7 +6,7 @@
 
 /* Segment selectors */
 #define KERNEL_CS 0x08
-#define KERNEL_SS 0x10
+#define KERNEL_SS 0x3F6
 
 /* How every interrupt gate (handler) is defined */
 typedef struct {

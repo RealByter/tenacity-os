@@ -1,1 +1,35 @@
-helloworld
+operating
+ds: 16, eax: 93, ebx: 16883712, ecx: 16851212, edx: 0, edi: 0, cs: 8, eflags: 514, eip: 16779301, error_code: 0, esi: 0, int_no: 32, ss: 1014, useresp: 496, ebp: 16912328, esp: 72.
+ds: 0, eax: 0, ebx: 0, ecx: 0, edx: 0, edi: 0, cs: 8, eflags: 514, eip: 16779075, error_code: 0, esi: 0, int_no: 0, ss: 1014, useresp: 0, ebp: 0, esp: 0.
+operating
+executingoperating
+operating
+executingoperating
+operating
+executingoperating
+operating
+executingoperating
+operating
+executingoperating
+operating
+executingoperating
+operating
+executingoperating
+operating
+executingoperating
+operating
+executingoperating
+operating
+executingoperating
+operating
+executingoperating
+eax: 93, ebx: 16883712, ecx: 16851212, edx: 16850964, edi: 0, cs: 8, eflags: 514, eip: 16779301, error_code: 0, esi: 0, int_no: 32, ss: 1014, useresp: 496, ebp: 16912328, esp: 72.
+eax: 0, ebx: 0, ecx: 0, edx: 0, edi: 0, cs: 8, eflags: 514, eip: 16779075, error_code: 0, esi: 0, int_no: 0, ss: 1014, useresp: 0, ebp: 0, esp: 0.
+eax: 0, ebx: 0, ecx: 0, edx: 0, edi: 0, cs: 8, eflags: 514, eip: 16779075, error_code: 0, esi: 0, int_no: 0, ss: 1014, useresp: 0, ebp: 0, esp: 0.
+operating
+executingoperating
+executingoperating
+operating
+executingoperating
+executingoperating
+

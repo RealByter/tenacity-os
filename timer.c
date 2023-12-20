@@ -13,8 +13,8 @@ static void timer_callback(registers_t* regs)
 
 void init_timer(uint32 freq, void (*function)(void*))
 {
-  initialize_idle_process();
-  create_process(function, 0);
+  // initialize_idle_process();
+  // create_process(function, 0);
   /* Install the function we just wrote */
   register_interrupt_handler(IRQ0, schedule);
 
