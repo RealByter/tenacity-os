@@ -12,6 +12,9 @@ typedef struct process_t {
   status_t status;
   registers_t context;
   struct process_t* next;
+  void (*function)(void*);
+  void* arg;
+  void* stack;
 } process_t;
 
 void schedule(registers_t* context);

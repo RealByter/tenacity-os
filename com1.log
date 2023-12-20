@@ -1,35 +1,1678 @@
-operating
-ds: 16, eax: 93, ebx: 16883712, ecx: 16851212, edx: 0, edi: 0, cs: 8, eflags: 514, eip: 16779301, error_code: 0, esi: 0, int_no: 32, ss: 1014, useresp: 496, ebp: 16912328, esp: 72.
-ds: 0, eax: 0, ebx: 0, ecx: 0, edx: 0, edi: 0, cs: 8, eflags: 514, eip: 16779075, error_code: 0, esi: 0, int_no: 0, ss: 1014, useresp: 0, ebp: 0, esp: 0.
-operating
-executingoperating
-operating
-executingoperating
-operating
-executingoperating
-operating
-executingoperating
-operating
-executingoperating
-operating
-executingoperating
-operating
-executingoperating
-operating
-executingoperating
-operating
-executingoperating
-operating
-executingoperating
-operating
-executingoperating
-eax: 93, ebx: 16883712, ecx: 16851212, edx: 16850964, edi: 0, cs: 8, eflags: 514, eip: 16779301, error_code: 0, esi: 0, int_no: 32, ss: 1014, useresp: 496, ebp: 16912328, esp: 72.
-eax: 0, ebx: 0, ecx: 0, edx: 0, edi: 0, cs: 8, eflags: 514, eip: 16779075, error_code: 0, esi: 0, int_no: 0, ss: 1014, useresp: 0, ebp: 0, esp: 0.
-eax: 0, ebx: 0, ecx: 0, edx: 0, edi: 0, cs: 8, eflags: 514, eip: 16779075, error_code: 0, esi: 0, int_no: 0, ss: 1014, useresp: 0, ebp: 0, esp: 0.
-operating
-executingoperating
-executingoperating
-operating
-executingoperating
-executingoperating
-
+
+previous:
+ds: 16, eax: 93, ebx: 16883716, ecx: 16777834, edx: 64, edi: 0, cs: 8, eflags: 514, eip: 16779641, error_code: 0, esi: 0, int_no: 32, ss: 1014, useresp: 496, ebp: 16912328, esp: 16912284.
+new:
+ds: 16, eax: 93, ebx: 16883716, ecx: 16777834, edx: 64, edi: 0, cs: 8, eflags: 514, eip: 16779641, error_code: 0, esi: 0, int_no: 32, ss: 1014, useresp: 496, ebp: 16912328, esp: 16912284.
+ds: 16, eax: 93, ebx: 16883712, ecx: 16851248, edx: 16851268, edi: 0, cs: 8, eflags: 514, eip: 16779641, error_code: 0, esi: 0, int_no: 32, ss: 1014, useresp: 496, ebp: 16912328, esp: 84.
+ds: 16, eax: 0, ebx: 0, ecx: 16852300, edx: 0, edi: 0, cs: 8, eflags: 514, eip: 16779404, error_code: 0, esi: 0, int_no: 0, ss: 1014, useresp: 0, ebp: 0, esp: 16852812.
+mainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmain
+previous:
+ds: 16842768, eax: 16883822, ebx: 16883716, ecx: 110, edx: 1016, edi: 0, cs: 8, eflags: 534, eip: 16781465, error_code: 0, esi: 0, int_no: 32, ss: 110, useresp: 1016, ebp: 16912280, esp: 16912220.
+new:
+ds: 16, eax: 0, ebx: 0, ecx: 16852300, edx: 0, edi: 0, cs: 8, eflags: 514, eip: 16779404, error_code: 0, esi: 0, int_no: 0, ss: 1014, useresp: 0, ebp: 0, esp: 16852812.
+executingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexecutingexe
+previous:
+ds: 720912, eax: 755125, ebx: 16883716, ecx: 2, edx: 2, edi: 0, cs: 8, eflags: 514, eip: 16780819, error_code: 0, esi: 0, int_no: 32, ss: 99, useresp: 730, ebp: 16912156, esp: 16912096.
+new:
+ds: 16842768, eax: 16883822, ebx: 16883716, ecx: 110, edx: 1016, edi: 0, cs: 8, eflags: 534, eip: 16781465, error_code: 0, esi: 0, int_no: 32, ss: 110, useresp: 1016, ebp: 16912280, esp: 16912220.
+mainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainmainma
+previous:
+ds: 16842768, eax: 16883809, ebx: 16883716, ecx: 97, edx: 1016, edi: 0, cs: 8, eflags: 534, eip: 16781465, error_code: 0, esi: 0, int_no: 32, ss: 97, useresp: 1016, ebp: 16912280, esp: 16912220.
+new:
+ds: 720912, eax: 755125, ebx: 16883716, ecx: 2, edx: 2, edi: 0, cs: 8, eflags: 514, eip: 16780819, error_code: 0, esi: 0, int_no: 32, ss: 99, useresp: 730, ebp: 16912156, esp: 16912096.
+
+previous:
+ds: 0, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 16810308, eflags: 16810322, eip: 16810285, error_code: 16810274, esi: 0, int_no: 16810251, ss: 16810352, useresp: 16810337, ebp: 0, esp: 0.
+new:
+ds: 16842768, eax: 16883809, ebx: 16883716, ecx: 97, edx: 1016, edi: 0, cs: 8, eflags: 534, eip: 16781465, error_code: 0, esi: 0, int_no: 32, ss: 97, useresp: 1016, ebp: 16912280, esp: 16912220.
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+
+previous:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912136.
+new:
+ds: 0, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 16810308, eflags: 16810322, eip: 16810285, error_code: 16810274, esi: 0, int_no: 16810251, ss: 16810352, useresp: 16810337, ebp: 0, esp: 0.
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+
+previous:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+new:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912136.
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+
+previous:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+new:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+
+previous:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+new:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+
+previous:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+new:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+
+previous:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+new:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+
+previous:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+new:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+
+previous:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+new:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+
+previous:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+new:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+received interrupt: 13
+General Protection Fault
+
+previous:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+new:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+
+previous:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+new:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+
+previous:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+new:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+
+previous:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+new:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+
+previous:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+new:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+
+previous:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+new:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+
+previous:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+new:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+
+previous:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+new:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+
+previous:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+new:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+
+previous:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+new:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+
+previous:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+new:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+
+previous:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+new:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+
+previous:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+new:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+
+previous:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+new:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+
+previous:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+new:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+
+previous:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+new:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+
+previous:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+new:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+
+previous:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+new:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+
+previous:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+new:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+
+previous:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+new:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+
+previous:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+new:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+
+previous:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+new:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+
+previous:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+new:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+
+previous:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+new:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+
+previous:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+new:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+
+previous:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+new:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+
+previous:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+new:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+
+previous:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+new:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+
+previous:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+new:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+received interrupt: 6
+
+received interrupt: 6
+
+
+previous:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+new:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+
+previous:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+new:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+
+previous:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+new:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+
+previous:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+new:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+
+previous:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+new:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+
+previous:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+new:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+
+previous:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+new:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+received interrupt: 13
+General Protection Fault
+
+previous:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+new:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+received interrupt: 6
+
+
+previous:
+ds: 16842768, eax: 16883716, ebx: 16883716, ecx: 1016, edx: 97, edi: 0, cs: 8, eflags: 518, eip: 119, error_code: 0, esi: 1, int_no: 32, ss: 16883716, useresp: 16883716, ebp: 16912204, esp: 16912124.
+new:
+ds: 16777216, eax: 16810245, ebx: 0, ecx: 16810228, edx: 0, edi: 0, cs: 8, eflags: 530, eip: 16781981, error_code: 0, esi: 0, int_no: 32, ss: 16810308, useresp: 16810285, ebp: 0, esp: 16912124.
+received interrupt: 13
+General Protection Fault

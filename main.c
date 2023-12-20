@@ -23,9 +23,9 @@
 
 void actual_main()
 {
+    printf("checking");
   while(1)
   {
-    printf("checking");
   }
 }
 
@@ -40,8 +40,11 @@ int main()
   ata_init();
   init_timer(50, actual_main);
   // init_timer(50);
-  create_process(actual_main, NULL);
-  while(1);
+  create_process(actual_main, "actual main");
+  while(1)
+  {
+    printf("main");
+  }
   // ext2_firstInit();
   // ext2_init();
 

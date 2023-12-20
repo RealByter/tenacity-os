@@ -32,23 +32,24 @@ void print_context(registers_t context)
 
 void schedule(registers_t *context)
 {
-  if(creating)
+  if (creating)
   {
     return;
   }
-  printf("operating\n");
   // printf("initial:\n");
   // print_context(*context);
-  if(current_process == NULL)
+  if (current_process == NULL)
   {
     // printf("new: \n");
     current_process = malloc(sizeof(process_t));
-    current_process->context = *context;
-    current_process->status = READY;
     // printf("\n%d, %d\n", current_process, current_process->status);
     // print_context(current_process->context);
     processes_list = current_process;
   }
+  printf("\nprevious:\n");
+  print_context(*context);
+  current_process->context = *context;
+  current_process->status = READY;
 
   // process_t* current = processes_list;
   // int i = 0;
@@ -79,7 +80,7 @@ void schedule(registers_t *context)
     {
       // printf("delete");
       delete_process(current_process);
-      free(current_process->context.esp);
+      free(current_process->stack);
       free(current_process);
     }
     else
@@ -114,6 +115,8 @@ void schedule(registers_t *context)
   // printf("new:\n");
   // print_context(current_process->context);
   // scanf("%c", &c);
+  printf("new:\n");
+  print_context(current_process->context);
   *context = current_process->context;
 }
 
@@ -141,15 +144,20 @@ process_t *create_process(void (*function)(void *), void *arg)
   process->context.eip = (uint32)process_execution_wrapper;
 
   // process->context.ss = malloc(512);
-  // uint32 *stack_ptr = (uint32 *)(process->context.ss + 512);
-  // *(--stack_ptr) = (uint32)arg;
-  // *(--stack_ptr) = (uint32)function;
-  // process->context.esp = (uint32)stack_ptr;
   process->context.eflags = 0x202;
-  process->context.cs = KERNEL_CS;
-  process->context.ss = KERNEL_SS;
+  process->context.cs = current_process->context.cs;
+  process->context.ss = current_process->context.ss;
+  process->context.ds = current_process->context.ds;
   process->context.edi = 0;
+  process->context.esi = 0;
   process->context.ebp = 0;
+  process->context.ebx = 0;
+  process->context.edx = 0;
+  process->context.ecx = 0;
+  process->context.eax = 0;
+  process->stack = malloc(512);
+  process->context.esp = (uint32)process->stack + 512;
+  process->context.esp = process->context.esp;
 
   if (current_process == NULL || current_process == idle_process)
   {
@@ -159,8 +167,8 @@ process_t *create_process(void (*function)(void *), void *arg)
 
   append_process(process);
 
-  process_t* current = processes_list;
-  while(current)
+  process_t *current = processes_list;
+  while (current)
   {
     print_context(current->context);
     current = current->next;
@@ -263,8 +271,11 @@ void delete_process(process_t *process)
 
 void process_execution_wrapper()
 {
-  printf("executing");
   // function(arg);
-  // current_process->status = DEAD;
-  while (1);
+  // printf("executing");
+  current_process->status = DEAD;
+  while (1)
+  {
+    printf("executing");
+  }
 }
