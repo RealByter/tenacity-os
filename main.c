@@ -21,11 +21,21 @@
 
 #define BUFFER_LEN 64
 
-void actual_main()
+void main1()
 {
-    printf("checking");
   while(1)
   {
+    printf("main1");
+    yield();
+  }
+}
+
+void main2()
+{
+  while(1)
+  {
+    printf("main2");
+    yield();
   }
 }
 
@@ -38,12 +48,15 @@ int main()
   serial_configure(SERIAL_COM1_BASE, Baud_115200);
   init((void*)0x001012000, (void*)0x001020000);
   ata_init();
-  init_timer(50, actual_main);
+  // init_timer(50, actual_main);
+  initialize_multitasking();
+  create_kernel_task(main1);
+  create_kernel_task(main2);
   // init_timer(50);
-  create_process(actual_main, "actual main");
   while(1)
   {
-    printf("main");
+    printf("main0");
+    yield();
   }
   // ext2_firstInit();
   // ext2_init();

@@ -1,7 +1,15 @@
+#include "types.h"
+
 typedef struct thread_control_block_t
 {
-  void* kernel_top_stack;
-  void* virtual_address_space;
+  uint32 kernel_top_stack;
+  uint32 virtual_address_space;
   struct thread_control_block_t* next_task;
 } __attribute__((packed)) thread_control_block_t;
 
+extern thread_control_block_t* current_task_TCB;
+
+void initialize_multitasking();
+void create_kernel_task(void (*start_function)(void));
+extern void switch_to_task(thread_control_block_t* next_thread);
+void yield();

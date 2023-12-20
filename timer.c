@@ -11,12 +11,12 @@ static void timer_callback(registers_t* regs)
   printf("Tick: %d\n", tick);
 }
 
-void init_timer(uint32 freq, void (*function)(void*))
+void init_timer(uint32 freq)
 {
   // initialize_idle_process();
   // create_process(function, 0);
   /* Install the function we just wrote */
-  register_interrupt_handler(IRQ0, schedule);
+  register_interrupt_handler(IRQ0, yield);
 
   /* Get the PIT value: hardware clock at 1193180 Hz */
   uint32 divisor = 1193180 / freq;
