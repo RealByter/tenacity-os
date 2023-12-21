@@ -121,7 +121,7 @@ void register_interrupt_handler(uint8 n, isr_t handler)
   interrupt_handlers[n] = handler;
 }
 
-void irq_handler(registers_t* r)
+uint32 irq_handler(registers_t* r)
 {
   /* After every interrupt we need to send an EOI to the PICs
    * or they will not send another interrupt again */
@@ -129,10 +129,13 @@ void irq_handler(registers_t* r)
     outb(0xA0, 0x20); /* slave */
   outb(0x20, 0x20);   /* master */
 
+  uint32 return_value = 0;
   /* Handle the interrupt in a more modular way */
   if (interrupt_handlers[r->int_no] != 0)
   {
     isr_t handler = interrupt_handlers[r->int_no];
-    handler(r);
+    return_value = handler(r);
   }
+
+  return return_value;
 }

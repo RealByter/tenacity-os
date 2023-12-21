@@ -28,7 +28,7 @@ void main1()
   {
     printf("main %d", i);
     i++;
-    yield();
+    // yield();
   }
 }
 
@@ -39,7 +39,7 @@ void main2()
   {
     printf("main %d", i);
     i++;
-    yield();
+    // yield();
   }
 }
 
@@ -56,13 +56,13 @@ int main()
   initialize_multitasking();
   create_kernel_task(main1);
   create_kernel_task(main2);
-  // init_timer(50);
+  init_timer(50);
   int i = 0;
   while(1)
   {
     printf("main %d", i);
     i++;
-    yield();
+    // yield();
   }
   // ext2_firstInit();
   // ext2_init();
