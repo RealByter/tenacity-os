@@ -4,6 +4,11 @@
 thread_control_block_t *first_task_TCB = 0;
 thread_control_block_t *current_task_TCB = 0;
 
+void task_start_up_function(void (*function)(void))
+{
+  function();
+}
+
 void initialize_multitasking()
 {
   current_task_TCB = (thread_control_block_t *)malloc(sizeof(thread_control_block_t));
@@ -26,6 +31,8 @@ void create_kernel_task(void (*start_function)(void))
 
   uint32 *stack_top = (uint32 *)(new_task->kernel_top_stack);
   *(--stack_top) = (uint32)start_function;
+  *(--stack_top) = 0; // need to figure out why putting a zero here works (guess: this is where the eip gets pushed)
+  *(--stack_top) = (uint32)task_start_up_function;
   *(--stack_top) = 0;
   *(--stack_top) = 0;
   *(--stack_top) = 0;

@@ -23,18 +23,22 @@
 
 void main1()
 {
+  int i = 10;
   while(1)
   {
-    printf("main1");
+    printf("main %d", i);
+    i++;
     yield();
   }
 }
 
 void main2()
 {
+  int i = 20;
   while(1)
   {
-    printf("main2");
+    printf("main %d", i);
+    i++;
     yield();
   }
 }
@@ -53,9 +57,11 @@ int main()
   create_kernel_task(main1);
   create_kernel_task(main2);
   // init_timer(50);
+  int i = 0;
   while(1)
   {
-    printf("main0");
+    printf("main %d", i);
+    i++;
     yield();
   }
   // ext2_firstInit();
