@@ -1,10 +1,12 @@
 #include "types.h"
+#include "paging.h"
 
 typedef struct thread_control_block_t
 {
   uint32 kernel_top_stack;
   uint32 virtual_address_space;
   struct thread_control_block_t* next_task;
+  PageTable* page_table;
 } __attribute__((packed)) thread_control_block_t;
 
 extern thread_control_block_t* current_task_TCB;
