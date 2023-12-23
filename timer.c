@@ -1,10 +1,13 @@
 #include "timer.h"
 #include "isr.h"
+#include "scheduler.h"
+#include "user_interface.h"
 
 uint32 tick = 0;
 
-static void timer_callback(registers_t regs)
+static void timer_callback(registers_t* regs)
 {
+  printf("%d", regs->ds);
   tick++;
   printf("Tick: %d\n", tick);
 }
@@ -12,7 +15,7 @@ static void timer_callback(registers_t regs)
 void init_timer(uint32 freq)
 {
   /* Install the function we just wrote */
-  register_interrupt_handler(IRQ0, timer_callback);
+  register_interrupt_handler(IRQ0, schedule);
 
   /* Get the PIT value: hardware clock at 1193180 Hz */
   uint32 divisor = 1193180 / freq;
@@ -22,4 +25,6 @@ void init_timer(uint32 freq)
   outb(0x43, 0x36); /* Command port */
   outb(0x40, low);
   outb(0x40, high);
+
+  asm volatile("sti");
 }

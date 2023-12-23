@@ -6,6 +6,7 @@
 #include "isr.h"
 #include "timer.h"
 #include "ext2.h"
+#include "scheduler.h"
 
 /* The I/O ports */
 #define FB_COMMAND_PORT 0x3D4
@@ -20,20 +21,49 @@
 
 #define BUFFER_LEN 64
 
+void main1()
+{
+  int i = 10;
+  while(1)
+  {
+    printf("main %d", i);
+    i++;
+    // yield();
+  }
+}
+
+void main2()
+{
+  int i = 20;
+  while(1)
+  {
+    printf("main %d", i);
+    i++;
+    // yield();
+  }
+}
+
 int main()
 {
   init_gdt();
   // init_idt();
   clear_screen();
   isr_install();
-  init_timer(50);
-  asm volatile("sti");
   serial_configure(SERIAL_COM1_BASE, Baud_115200);
-  ata_init();
-  // init_timer(50);
   init((void*)0x001012000, (void*)0x001020000);
-  serial_write(SERIAL_COM1_BASE, "hello", 5);
-  serial_write(SERIAL_COM1_BASE, "world", 5);
+  ata_init();
+  // init_timer(50, actual_main);
+  initialize_multitasking();
+  create_kernel_task(main1);
+  create_kernel_task(main2);
+  init_timer(50);
+  int i = 0;
+  while(1)
+  {
+    printf("main %d", i);
+    i++;
+    // yield();
+  }
   // ext2_firstInit();
   // ext2_init();
 

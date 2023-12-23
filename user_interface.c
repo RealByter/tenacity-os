@@ -8,6 +8,7 @@ void printf(const char* str, ...)
     if (*p != '%') 
     {
       fb_write_char(*p);
+      serial_write_byte(SERIAL_COM1_BASE, *p);
       continue;
     }
 
@@ -20,12 +21,15 @@ void printf(const char* str, ...)
         printString(*(char **) arg++);
         break;
       case 'c':
+        serial_write_byte(SERIAL_COM1_BASE, *(char*)arg);
         fb_write_char(*(char *) arg++);
         break;
       case '%':
+        serial_write_byte(SERIAL_COM1_BASE, '%');
         fb_write_char('%');
         break;
       default:
+        serial_write_byte(SERIAL_COM1_BASE, *p);
         fb_write_char(*p);
         break;
     }
@@ -73,6 +77,7 @@ void printString(const char* str)
   unsigned int currentPos = 0;
   while(str[currentPos])
   {
+    serial_write_byte(SERIAL_COM1_BASE, str[currentPos]);
     fb_write_char(str[currentPos++]);
   }
 }
@@ -83,11 +88,13 @@ void printInt(int number)
   unsigned int currentDigit = 0;
   if(number < 0)
   {
+    serial_write_byte(SERIAL_COM1_BASE, '-');
     fb_write_char('-');
     number *= -1;
   }
   if(!number)
   {
+    serial_write_byte(SERIAL_COM1_BASE, '0');
     fb_write_char('0');
   }
   while(number)
@@ -97,6 +104,7 @@ void printInt(int number)
   }
   for(int i = currentDigit - 1; i >= 0; i--)
   {
+    serial_write_byte(SERIAL_COM1_BASE, numInStr[i]);
     fb_write_char(numInStr[i]);
   }
 }

@@ -13,10 +13,10 @@ isr_common_stub:
 	mov es, ax
 	mov fs, ax
 	mov gs, ax
-	
+	push esp
     ; 2. Call C handler
 	call isr_handler
-	
+	pop eax
     ; 3. Restore state
 	pop eax 
 	mov ds, ax
@@ -28,10 +28,12 @@ isr_common_stub:
 	sti
 	iret ; pops 5 things at once: CS, EIP, EFLAGS, SS, and ESP
 
+[extern current_task_TCB]
+
 ; Common IRQ code. Identical to ISR code except for the 'call' 
 ; and the 'pop ebx'
 irq_common_stub:
-    pusha 
+    pushad
     mov ax, ds
     push eax
     mov ax, 0x10
@@ -39,13 +41,30 @@ irq_common_stub:
     mov es, ax
     mov fs, ax
     mov gs, ax
+    push esp
     call irq_handler ; Different than the ISR code
+    ; mov esp, eax
+    pop ebx
+    cmp eax, 0
+    je skip
+    ; Switch task
+
+    ; Save previous task's state
+    mov edi, [current_task_TCB]
+    mov [edi], esp
+
+    ; Load next task's state
+    mov esi, eax
+    mov [current_task_TCB], esi
+    mov esp, [esi]
+    ; When we add paging, change the page here
+skip:
     pop ebx  ; Different than the ISR code
     mov ds, bx
     mov es, bx
     mov fs, bx
     mov gs, bx
-    popa
+    popad
     add esp, 8
     sti
     iret 
