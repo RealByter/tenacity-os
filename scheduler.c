@@ -73,9 +73,6 @@ void delete_task_from_beginning(thread_control_block_t** head)
 {
   thread_control_block_t *temp = *head;
   *head = temp->next_task;
-
-  free(temp->stack_start);
-  free(temp);
 }
 
 void delete_task_from_end(thread_control_block_t** head)
@@ -90,9 +87,6 @@ void delete_task_from_end(thread_control_block_t** head)
   }
 
   prev->next_task = NULL;
-
-  free(end->stack_start);
-  free(end);
 }
 
 void delete_task(thread_control_block_t** head, thread_control_block_t *task)
@@ -124,9 +118,6 @@ void delete_task(thread_control_block_t** head, thread_control_block_t *task)
   }
 
   prev->next_task = temp->next_task;
-
-  free(temp->stack_start);
-  free(temp);
 }
 
 uint32 schedule()
