@@ -1,9 +1,17 @@
 #include "types.h"
 
+typedef enum {
+    READY,
+    RUNNING,
+    DEAD
+} status_t;
+
 typedef struct thread_control_block_t
 {
   uint32 kernel_top_stack;
   uint32 virtual_address_space;
+  status_t status;
+  uint32 stack_start;
   struct thread_control_block_t* next_task;
 } __attribute__((packed)) thread_control_block_t;
 
