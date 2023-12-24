@@ -5,10 +5,14 @@
 
 thread_control_block_t *first_task_TCB = 0;
 thread_control_block_t *current_task_TCB = 0;
+thread_control_block_t *terminated_task_list = 0;
 
 void task_start_up_function(void (*function)(void))
 {
   function();
+  current_task_TCB->status = DEAD;
+  while (1)
+    ;
 }
 
 void initialize_multitasking()
@@ -26,24 +30,24 @@ void create_kernel_task(void (*start_function)(void))
 {
   thread_control_block_t *new_task = (thread_control_block_t *)malloc(sizeof(thread_control_block_t));
 
-  uint8 *stack = (uint8 *)malloc(512);
-
-  new_task->kernel_top_stack = (uint32)(stack + 512);
+  new_task->stack_start = malloc(512);
+  new_task->kernel_top_stack = (uint32)((uint8 *)new_task->stack_start + 512);
   new_task->virtual_address_space = NULL; // irrelavent for now
+  new_task->status = READY;
   new_task->next_task = NULL;
   //new_task->page_table = initialize_page_table();
   
   uint32 *stack_top = (uint32 *)(new_task->kernel_top_stack);
   *(--stack_top) = (uint32)start_function;
   *(--stack_top) = 0; // need to figure out why putting a zero here works (guess: this is where the eip gets pushed)
-  registers_t* context = (registers_t*)((uint32)stack_top - sizeof(registers_t));
+  registers_t *context = (registers_t *)((uint32)stack_top - sizeof(registers_t));
   context->eip = (uint32)task_start_up_function;
-  context->esp = (uint32)&(context->esp);
+  context->esp = (uint32) & (context->esp);
   context->cs = KERNEL_CS;
   context->ds = KERNEL_DS;
   context->eflags = 0x202;
   new_task->kernel_top_stack = (uint32)context;
-  
+
   thread_control_block_t *current = current_task_TCB;
   while (current->next_task != NULL)
   {
@@ -66,14 +70,99 @@ void yield()
   asm volatile("sti");
 }
 
+void delete_task_from_beginning(thread_control_block_t** head)
+{
+  thread_control_block_t *temp = *head;
+  *head = temp->next_task;
+}
+
+void delete_task_from_end(thread_control_block_t** head)
+{
+  thread_control_block_t *end = *head;
+  thread_control_block_t *prev = NULL;
+
+  while (end->next_task != NULL)
+  {
+    prev = end;
+    end = end->next_task;
+  }
+
+  prev->next_task = NULL;
+}
+
+void delete_task(thread_control_block_t** head, thread_control_block_t *task)
+{
+  if (*head == task)
+  {
+    delete_task_from_beginning(head);
+    return;
+  }
+
+  if (task->next_task == NULL)
+  {
+    delete_task_from_end(head);
+    return;
+  }
+
+  thread_control_block_t *temp = *head;
+  thread_control_block_t *prev = NULL;
+
+  while (temp != NULL && temp != task)
+  {
+    prev = temp;
+    temp = temp->next_task;
+  }
+
+  if (temp == NULL)
+  {
+    return;
+  }
+
+  prev->next_task = temp->next_task;
+}
+
 uint32 schedule()
 {
-  if(current_task_TCB->next_task != NULL)
+  current_task_TCB->status = READY;
+  thread_control_block_t *prev_task = current_task_TCB;
+  thread_control_block_t *current_task = prev_task->next_task;
+
+  // clean terminated tasks
+  thread_control_block_t *temp;
+  while (terminated_task_list != NULL)
   {
-    return current_task_TCB->next_task;
+    temp = terminated_task_list;
+    terminated_task_list = terminated_task_list->next_task;
+    delete_task(&first_task_TCB, temp);
+    delete_task(&terminated_task_list, temp);
+    free(temp->stack_start);
+    free(temp);
+  }
+
+  // add prev_task to terminated tasks list if it's dead
+  if (prev_task != NULL && prev_task->status == DEAD)
+  {
+    if (terminated_task_list != NULL)
+    {
+      thread_control_block_t *current = terminated_task_list;
+      while (current->next_task != NULL)
+      {
+        current = current->next_task;
+      }
+    }
+    else
+    {
+      terminated_task_list = prev_task;
+    }
+  }
+
+  // change tasks
+  if (current_task == NULL)
+  {
+    return first_task_TCB;
   }
   else
   {
-    return first_task_TCB;
+    return current_task;
   }
 }
