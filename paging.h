@@ -12,8 +12,6 @@
 typedef struct {
     uint32 present : 1;   // Page present in memory
     uint32 read_write : 1; // Read-only if clear, readwrite if set
-    // Other flags...
-
     uint32 frame : 20;     // Frame address (physical address of the page)
 } PageTableEntry;
 

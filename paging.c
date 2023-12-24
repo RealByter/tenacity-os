@@ -11,7 +11,6 @@ PageTable* initialize_page_table(void) {
     for (int i = 0; i < 1024; ++i) {
         new_page_table->entries[i].present = 0;
         new_page_table->entries[i].read_write = 1;  // Read-write enabled
-        // Initialize other flags and frame addresses as needed...
         new_page_table->entries[i].frame = 0;
     }
 
