@@ -19,14 +19,6 @@ switch_to_task:
 
   mov esp, [esi]     ; Load ESP for the next task's kernel stack from the thread's TCB
 
-  ; Load the page directory of the next task
-  mov eax, [esi + current_task_TCB]  ; eax = address of the page directory for the next task
-
-  ; Use the two-step process to load CR3
-  mov ebx, eax
-  mov eax, ebx
-  mov cr3, eax  ; Load the new page table into CR3
-
 .doneVAS:
   pop ebp
   pop edi
