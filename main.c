@@ -23,10 +23,10 @@
 
 void main1()
 {
-  int i = 10;
+  int i = 0;
   while(i < 20)
   {
-    printf("main1 %d", i);
+    printf("main1 %d-", i);
     i++;
     // yield();
   }
@@ -34,10 +34,10 @@ void main1()
 
 void main2()
 {
-  int i = 20;
-  while(i < 30)
+  int i = 0;
+  while(i < 20)
   {
-    printf("main2 %d", i);
+    printf("main2 %d-", i);
     i++;
     // yield();
   }
@@ -58,9 +58,9 @@ int main()
   create_kernel_task(main2);
   init_timer(50);
   int i = 0;
-  while(i < 10)
+  while(i < 20)
   {
-    printf("main0 %d", i);
+    printf("main0 %d-", i);
     i++;
     // yield();
   }

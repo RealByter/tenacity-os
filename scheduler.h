@@ -1,4 +1,5 @@
 #include "types.h"
+#include "paging.h"
 
 typedef enum {
     READY,
@@ -13,6 +14,7 @@ typedef struct thread_control_block_t
   status_t status;
   uint32 stack_start;
   struct thread_control_block_t* next_task;
+  PageTable* page_table;
 } __attribute__((packed)) thread_control_block_t;
 
 extern thread_control_block_t* current_task_TCB;
