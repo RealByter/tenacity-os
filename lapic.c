@@ -4,6 +4,7 @@
 #include "isr.h"
 
 uint32 LAPIC_BASE_ADDRESS = 0;
+extern uint32 LAPIC_BASE_ADDRESS;
 
 // ----------------------------------------------------------------
 // Disabling PIC

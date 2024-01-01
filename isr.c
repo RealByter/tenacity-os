@@ -140,6 +140,5 @@ uint32 irq_handler(registers_t* r)
     return_value = handler(r);
   }
 
-  lapic_write_reg(LAPIC_EOI, 0);
   return return_value;
 }
