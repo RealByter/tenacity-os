@@ -9,7 +9,7 @@
 #define BUFFER_LEN 64
 
 void printf(const char* str, ...);
-void printInt(int number);
+void printInt(uint32 number);
 void printString(const char* str);
 
 void scanf(const char* str, ...);

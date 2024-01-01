@@ -5,13 +5,13 @@ unsigned long gTotalSize = 0;
 unsigned long gTotalUsedSize = 0;
 HEAP_BLOCK* gHead = NULL;
 
-int init(void* startAddr, void* endAddr) {
-    if (startAddr > endAddr) {
-        return -1;
-    }
-    gHeapStartAddr = startAddr;
-    gHeapEndAddr = endAddr;
-    gTotalSize = endAddr - startAddr;
+extern uint32 _KERNEL_END_; // from the linker file
+#define HEAP_SIZE 0x8000
+
+int init() {
+    gHeapStartAddr = _KERNEL_END_;
+    gHeapEndAddr = _KERNEL_END_ + HEAP_SIZE;
+    gTotalSize = HEAP_SIZE;
     gTotalUsedSize = 0;
     return 0;
 }

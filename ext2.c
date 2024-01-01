@@ -159,7 +159,6 @@ void ext2_firstInit()
   groupDescriptor->usedDirsCount = 0;
   groupDescriptor->pad[7];
   ide_write(BLOCK_SIZE, sizeof(group_descriptor_t), groupDescriptor);
-  ide_write(groupDescriptor->inodeBitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap);
 
   uint32 initial_block_bitmap = (1 << (groupDescriptor->inodeTable + sizeof(inode_t) * superBlock->inodesCount) / BLOCK_SIZE + 1) - 1; // the first 4 blocks are taken by the superblock, block_group_descriptor and the bitmaps. the taken blocks that are calculated here are the inode table blocks and the length of the blocks bitmap
   ide_write(groupDescriptor->blockBitmap, sizeof(uint32), &initial_block_bitmap);

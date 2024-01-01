@@ -1,4 +1,4 @@
-OBJECTS = loader.o main.o io.o scheduler.o timer.o heap.o frame_buffer.o serial_port.o gdt_asm.o gdt.o isr_asm.o isr.o idt.o idt_asm.o scheduler_asm.o keyboard.o user_interface.o string.o ide.o ext2.o
+OBJECTS = loader.o trampoline_code.o main.o io.o scheduler.o timer.o heap.o frame_buffer.o serial_port.o gdt_asm.o gdt.o isr_asm.o isr.o idt.o idt_asm.o scheduler_asm.o keyboard.o user_interface.o string.o ide.o ext2.o
 CC = gcc
 CFLAGS = -m32 -nostdlib -nostdinc -fno-builtin -fno-stack-protector -nostartfiles -nodefaultlibs -Wall -Wextra -c
 LDFLAGS = -T link.ld -melf_i386
@@ -14,7 +14,7 @@ os.iso: kernel.elf
 run: os.iso
 	# bochs -f bochsrc.txt -q
 	# you can also log to the console instead of com1.log by changing -serial file:com1.log to -serial mon:stdio
-	qemu-system-x86_64 -boot d -d int -cdrom os.iso -m 512 -serial file:com1.log -drive format=raw,file=disk.img
+	qemu-system-x86_64 -boot d -d int -cdrom os.iso -m 512 -serial file:com1.log -drive format=raw,file=disk.img -smp 2
 %.o: %.c
 	$(CC) $(CFLAGS) $< -o $@
 %.o: %.s

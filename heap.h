@@ -18,7 +18,7 @@ typedef struct _heapBlock {
     void *data;  // data pointer
 } HEAP_BLOCK;
 
-int init(void* startAddr, void* endAddr);
+int init_heap();
 void *brk(int size);
 void* malloc(unsigned int sizeInBytes);
 void free(void* addr);

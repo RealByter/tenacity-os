@@ -15,7 +15,7 @@ void printf(const char* str, ...)
     switch (*++p) 
     {
       case 'd':
-        printInt(*(int *) arg++);
+        printInt(*(uint32 *) arg++);
         break;
       case 's':
         printString(*(char **) arg++);
@@ -82,10 +82,10 @@ void printString(const char* str)
   }
 }
 
-void printInt(int number)
+void printInt(uint32 number)
 {
   char numInStr[MAX_INT_SIZE] = { 0 };
-  unsigned int currentDigit = 0;
+  uint32 currentDigit = 0;
   if(number < 0)
   {
     serial_write_byte(SERIAL_COM1_BASE, '-');
