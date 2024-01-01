@@ -71,6 +71,8 @@ skip:
     mov gs, bx
     popad
     add esp, 8
+    mov ebx, 0xb8000
+    mov [ebx], dword 48
     sti
     iret 
 	
