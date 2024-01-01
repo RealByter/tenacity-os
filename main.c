@@ -59,15 +59,15 @@ int main()
   init();
   ata_init();
   clear_screen();
-  init_lapic();
-  
   memcpy((void*)0x8000, (void*)ap_trampoline_start, 4096);
+  init_lapic();
 
   // ext2_firstInit();
   ext2_init();  
 
   for(;;)
   {
+    // printf("%d", aprunning);
     asm("hlt");
   }
   //asm volatile ("int $33");
@@ -75,8 +75,8 @@ int main()
   return 0;
 }
 
-extern void ap_startup(uint32 apicid);
-void ap_startup(uint32 apicid)
+extern void ap_startup();
+void ap_startup()
 {
   aprunning++;
   while(1);

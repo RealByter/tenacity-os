@@ -2,8 +2,9 @@
 #include "types.h"
 
 #define LAPIC_ID 0x20
-#define LAPIC_EOI 0x80
+#define LAPIC_EOI 0xB0
 #define LAPIC_SPURIOUS_VECTOR 0xf0
+#define LAPIC_ERROR_STATUS 0x280
 #define LAPIC_ICR_LOW 0x300
 #define LAPIC_ICR_HIGH 0x310
 #define LAPIC_TIMER 0x320

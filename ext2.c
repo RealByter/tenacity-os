@@ -122,7 +122,6 @@ void ext2_init(){
   gd = read_group_descriptor();
   ide_read(gd->blockBitmap, BLOCKS_COUNT / BYTE_SIZE, block_bitmap);
   ide_read(gd->inodeBitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap);
-  print_bitmap(block_bitmap, 4);
 	if(sb->magic != 0xEF53){
     printf("Error! Filesystem is NOT EXT2!\n");
 	}

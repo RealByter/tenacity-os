@@ -1,6 +1,7 @@
 #include "isr.h"
 #include "idt.h"
 #include "user_interface.h"
+#include "lapic.h"
 
 isr_t interrupt_handlers[256];
 
@@ -69,6 +70,9 @@ void isr_install()
   set_idt_gate(46, (uint32)irq14);
   set_idt_gate(47, (uint32)irq15);
 
+  // APIC
+  set_idt_gate(255, (uint32)spurious_vector);
+
   set_idt(); // Load with ASM
 }
 
@@ -125,17 +129,17 @@ uint32 irq_handler(registers_t* r)
 {
   /* After every interrupt we need to send an EOI to the PICs
    * or they will not send another interrupt again */
-  if (r->int_no >= 40)
-    outb(0xA0, 0x20); /* slave */
-  outb(0x20, 0x20);   /* master */
-
+  // not anymore because we're using APIC
+  // if (r->int_no >= 40)
+  //   outb(0xA0, 0x20); /* slave */
+  // outb(0x20, 0x20);   /* master */
   uint32 return_value = 0;
-  /* Handle the interrupt in a more modular way */
   if (interrupt_handlers[r->int_no] != 0)
   {
     isr_t handler = interrupt_handlers[r->int_no];
     return_value = handler(r);
   }
 
+  lapic_write_reg(LAPIC_EOI, 0);
   return return_value;
 }

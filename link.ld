@@ -2,7 +2,7 @@ ENTRY(loader)
 
 SECTIONS {
   . = 0x001000000;         
-
+_KERNEL_START_ = .;
   .text ALIGN (0x4000) : 
   {
       *(.text)           
