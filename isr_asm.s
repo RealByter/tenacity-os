@@ -1,6 +1,8 @@
 ; Defined in isr.c
 [extern isr_handler]
 [extern irq_handler]
+[extern LAPIC_BASE_ADDRESS]
+[extern LAPIC_EOI]
 
 ; Common ISR code
 isr_common_stub:
@@ -33,6 +35,9 @@ isr_common_stub:
 ; Common IRQ code. Identical to ISR code except for the 'call' 
 ; and the 'pop ebx'
 irq_common_stub:
+    ; mov ebx, LAPIC_BASE_ADDRESS
+    ; add ebx, 0xB0
+    ; mov [ebx], dword 0
     pushad
     mov ax, ds
     push eax
@@ -66,6 +71,8 @@ skip:
     mov gs, bx
     popad
     add esp, 8
+    mov ebx, 0xb8000
+    mov [ebx], dword 48
     sti
     iret 
 	
@@ -126,6 +133,8 @@ global irq12
 global irq13
 global irq14
 global irq15
+; APIC
+global spurious_vector
 
 ; 0: Divide By Zero Exception
 isr0:
@@ -440,4 +449,10 @@ irq15:
 	cli
 	push byte 15
 	push byte 47
+	jmp irq_common_stub
+
+spurious_vector:
+	cli
+	push byte 223
+	push byte 255
 	jmp irq_common_stub
