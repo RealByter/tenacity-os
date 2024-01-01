@@ -21,6 +21,8 @@
 
 #define BUFFER_LEN 64
 
+extern uint32 ap_trampoline_start;
+
 void main1()
 {
   int i = 10;
@@ -50,18 +52,13 @@ int main()
   clear_screen();
   isr_install();
   serial_configure(SERIAL_COM1_BASE, Baud_115200);
-  init_heap();
+  init();
   ata_init();
-  // init_timer(50, actual_main);
-  // initialize_multitasking();
-  // create_kernel_task(main1);
-  // create_kernel_task(main2);
-  // init_timer(50);
   clear_screen();
 
   // ext2_firstInit();
   ext2_init();
-
+  printf("trampoline code: %d\n", ap_trampoline_start);
   // uint32 eax, edx;
   // uint32 ecx = 0x1B;
   // asm volatile("rdmsr" : "=a" (eax), "=d" (edx) : "c" (ecx));
@@ -73,10 +70,6 @@ int main()
   // uint32 bsp_flag = (eax >> 8) & 0x01;
   // printf("%d", bsp_flag);
 
-  // ext2_firstInit();
-  // ext2_init();
-
-
   for(;;)
   {
     asm("hlt");
@@ -84,4 +77,9 @@ int main()
   //asm volatile ("int $33");
 
   return 0;
+}
+extern void ap_startup(uint32 apicid);
+void ap_startup(uint32 apicid)
+{
+  while(1);
 }

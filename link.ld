@@ -13,13 +13,6 @@ SECTIONS {
       *(.rodata*)         
   }
 
-  trampoline ALIGN (0x4000) : 
-  {
-_TRAMPOLINE_CODE_START_ = .;
-      trampoline_code.o
-_TRAMPOLINE_CODE_END_ = .;
-  }
-
   .data ALIGN (0x4000) :  
   {
       *(.data)             
