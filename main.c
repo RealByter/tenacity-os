@@ -22,6 +22,7 @@
 #define BUFFER_LEN 64
 
 extern uint32 ap_trampoline_start;
+extern uint32 ap_trampoline_end;
 
 void main1()
 {
@@ -45,6 +46,8 @@ void main2()
   }
 }
 
+volatile uint8 aprunning = 0;
+
 int main()
 {
   init_gdt();
@@ -55,6 +58,8 @@ int main()
   init();
   ata_init();
   clear_screen();
+  
+  memcpy((void*)0x8000, (void*)ap_trampoline_start, 4096);
 
   // ext2_firstInit();
   ext2_init();
@@ -78,8 +83,10 @@ int main()
 
   return 0;
 }
+
 extern void ap_startup(uint32 apicid);
 void ap_startup(uint32 apicid)
 {
+  aprunning++;
   while(1);
 }

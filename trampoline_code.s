@@ -1,7 +1,9 @@
-[bits 16]
 global ap_trampoline_start
 global ap_trampoline_end
 
+
+ap_trampoline_start:
+[bits 16]
 section .bss
 align 4
 STACK_SIZE equ 4096
@@ -10,7 +12,7 @@ stack:
 
 section .text
 align 4
-ap_trampoline_start:
+
   cli
   cld
   jmp load_gdt
@@ -65,6 +67,6 @@ ap_protected_mode:
 
   mov esp, stack + STACK_SIZE
   push edi
-
+  
   jmp ap_startup
 ap_trampoline_end:
