@@ -7,6 +7,7 @@
 #include "timer.h"
 #include "ext2.h"
 #include "scheduler.h"
+#include "lapic.h"
 
 /* The I/O ports */
 #define FB_COMMAND_PORT 0x3D4
@@ -58,22 +59,12 @@ int main()
   init();
   ata_init();
   clear_screen();
+  init_lapic();
   
   memcpy((void*)0x8000, (void*)ap_trampoline_start, 4096);
 
   // ext2_firstInit();
-  ext2_init();
-  printf("trampoline code: %d\n", ap_trampoline_start);
-  // uint32 eax, edx;
-  // uint32 ecx = 0x1B;
-  // asm volatile("rdmsr" : "=a" (eax), "=d" (edx) : "c" (ecx));
-
-  // // uint32 lapic_base_address = (eax >> 12);
-  // // uint32* lapic_id = lapic_base_address + 0x20;
-  // // printf("%d", *lapic_id);
-
-  // uint32 bsp_flag = (eax >> 8) & 0x01;
-  // printf("%d", bsp_flag);
+  ext2_init();  
 
   for(;;)
   {
