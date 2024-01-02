@@ -72,15 +72,17 @@ void activate_lapic()
 uint32 ticks = 0;
 void timer()
 {
-  printf("tick: %d\n", ++ticks);
+  // printf("tick: %d\n", ++ticks);
+  ticks++;
+  // printf("ticks: %d", ticks);
 }
 
 void activate_timer()
 {
   register_interrupt_handler(IRQ0, timer);
-  // Configure timer register 
+  // Configure timer register
   uint32 timer_register = 32; // vector number
-  timer_register |= 0x20000; // periodic timer
+  timer_register |= 0x20000;  // periodic timer
   lapic_write_reg(LAPIC_TIMER, timer_register);
 
   // Configure divisor
@@ -92,6 +94,62 @@ void activate_timer()
   lapic_write_reg(LAPIC_TIMER_INITIAL_COUNT, 32768);
 
   asm volatile("sti");
+}
+
+void wait_ticks(uint32 amount)
+{
+  uint32 starting_tick = ticks;
+  while (starting_tick + amount > ticks)
+  {
+    // printf("waiting");
+  }
+}
+
+void initialize_cores()
+{
+  // printf("%d", (0xfff00000) | 0x00C500);
+  // lapic_write_reg(LAPIC_ICR_LOW, 0xC4500);
+  // wait_ticks(1);
+  // lapic_write_reg(LAPIC_ICR_LOW, 0xC0500);
+  // wait_ticks(2);
+  // lapic_write_reg(LAPIC_ERROR_STATUS, 0);
+  // lapic_write_reg(LAPIC_ICR_LOW, 0xC4608);
+  // wait_ticks(2);
+  // lapic_write_reg(LAPIC_ERROR_STATUS, 0);
+  // lapic_write_reg(LAPIC_ICR_LOW, 0xC4600);
+  // wait_ticks(2);
+  uint32 i = 1;
+  *((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x310)) = (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x310)) & 0x00ffffff) | (i << 24);
+  // *((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x310)) = (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x310)) & 0x00ffffff) | (i << 24); // select AP
+  *((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) = (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) & 0xfff00000) | 0x0CC500;
+  printf("here1");
+  do
+  {
+    __asm__ __volatile__("pause" : : : "memory");
+  } while (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) & (1 << 12));
+  // *((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x310)) = (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x310)) & 0x00ffffff) | (i << 24); // select AP
+  printf("here2");
+  *((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) = (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) & 0xfff00000) | 0x0C8500;
+  do
+  {
+    __asm__ __volatile__("pause" : : : "memory");
+  } while (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) & (1 << 12)); // wait for delivery
+  printf("here3");
+  wait_ticks(10);                                                        // wait 10 msec
+  // send STARTUP IPI (twice)
+  for (uint32 j = 0; j < 2; j++)
+  {
+    *((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x280)) = 0;                                                                      // clear APIC errors
+    // *((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x310)) = (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x310)) & 0x00ffffff) | (i << 24); // select AP
+    *((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) = (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) & 0xfff00000) | 0x0CC608;  // trigger STARTUP IPI for 0800:0000
+    // printf("here4%d",j);
+    wait_ticks(2);                                                                                                          // wait 200 usec
+    do
+    {
+      __asm__ __volatile__("pause" : : : "memory");
+    } while (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) & (1 << 12)); // wait for delivery
+    // printf("here5%d",j);
+  }
 }
 
 void init_lapic()
@@ -106,4 +164,5 @@ void init_lapic()
   disable_pic();
   activate_lapic();
   activate_timer();
+  initialize_cores();
 }

@@ -28,7 +28,7 @@ extern uint32 ap_trampoline_end;
 void main1()
 {
   int i = 10;
-  while(1)
+  while (1)
   {
     printf("main %d", i);
     i++;
@@ -39,7 +39,7 @@ void main1()
 void main2()
 {
   int i = 20;
-  while(1)
+  while (1)
   {
     printf("main %d", i);
     i++;
@@ -47,7 +47,7 @@ void main2()
   }
 }
 
-volatile uint8 aprunning = 0;
+volatile uint32 aprunning = 0;
 
 int main()
 {
@@ -59,18 +59,17 @@ int main()
   init();
   ata_init();
   clear_screen();
-  memcpy((void*)0x8000, (void*)ap_trampoline_start, 4096);
+  memcpy((void *)0x8000, (void *)ap_trampoline_start, 4096);
   init_lapic();
 
   // ext2_firstInit();
-  ext2_init();  
+  ext2_init();
 
-  for(;;)
+  while (1)
   {
-    // printf("%d", aprunning);
-    asm("hlt");
+    // printf("here %d", aprunning);
   }
-  //asm volatile ("int $33");
+  // asm volatile ("int $33");
 
   return 0;
 }
@@ -79,5 +78,9 @@ extern void ap_startup();
 void ap_startup()
 {
   aprunning++;
-  while(1);
+  // printf("here");
+  while (1)
+  {
+    printf("here");
+  }
 }

@@ -42,6 +42,8 @@ align 4
     dd gdt_table_start
 
   load_gdt:
+  mov ebx, 0xb8000
+  mov [ebx], dword 48 ; indicates that we got to the trampoline
     xor ax, ax
     mov ds, ax
     lgdt [dword gdt_descriptor]
