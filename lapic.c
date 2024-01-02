@@ -74,7 +74,7 @@ void timer()
 {
   // printf("tick: %d\n", ++ticks);
   ticks++;
-  // printf("ticks: %d", ticks);
+  printf("ticks: %d", ticks);
 }
 
 void activate_timer()
@@ -173,7 +173,7 @@ void init_lapic()
   get_base_address();
   disable_pic();
   activate_lapic();
-  // activate_timer();
+  activate_timer();
   initialize_cores();
   // wait_ticks(30);
   // while(1)
