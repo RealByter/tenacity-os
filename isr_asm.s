@@ -34,9 +34,8 @@ isr_common_stub:
 ; Common IRQ code. Identical to ISR code except for the 'call' 
 ; and the 'pop ebx'
 irq_common_stub:
-    mov ebx, [LAPIC_BASE_ADDRESS]
-    mov [ebx+0xB0], dword 0
-    ; mov [LAPIC_BASE_ADDRESS+0xB0], dword 0
+    ; mov ebx, [LAPIC_BASE_ADDRESS]
+    ; mov [ebx+0xB0], dword 0
     pushad
     mov ax, ds
     push eax

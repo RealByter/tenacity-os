@@ -67,7 +67,7 @@ int main()
 
   while (1)
   {
-    // printf("here %d", aprunning);
+    printf("here %d", aprunning);
   }
   // asm volatile ("int $33");
 
