@@ -73,8 +73,8 @@ uint32 ticks = 0;
 void timer()
 {
   // printf("tick: %d\n", ++ticks);
-  ticks++;
-  printf("ticks: %d", ticks);
+  // ticks++;
+  // printf("ticks: %d", ticks);
 }
 
 void activate_timer()
@@ -174,7 +174,7 @@ void init_lapic()
   disable_pic();
   activate_lapic();
   activate_timer();
-  initialize_cores();
+  // initialize_cores();
   // wait_ticks(30);
   // while(1)
   // {

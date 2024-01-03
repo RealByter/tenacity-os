@@ -34,9 +34,9 @@ isr_common_stub:
 ; Common IRQ code. Identical to ISR code except for the 'call' 
 ; and the 'pop ebx'
 irq_common_stub:
+    pushad
     mov ebx, [LAPIC_BASE_ADDRESS]
     mov [ebx+0xB0], dword 0
-    pushad
     mov ax, ds
     push eax
     mov ax, 0x10
@@ -48,18 +48,17 @@ irq_common_stub:
     call irq_handler ; Different than the ISR code
     ; mov esp, eax
     pop ebx
-    cmp eax, 0
-    je skip
-    ; Switch task
+    ; cmp eax, 0
+    ; je skip
+    ; ; Switch task
+    ; ; Save previous task's state
+    ; mov edi, [current_task_TCB]
+    ; mov [edi], esp
 
-    ; Save previous task's state
-    mov edi, [current_task_TCB]
-    mov [edi], esp
-
-    ; Load next task's state
-    mov esi, eax
-    mov [current_task_TCB], esi
-    mov esp, [esi]
+    ; ; Load next task's state
+    ; mov esi, eax
+    ; mov [current_task_TCB], esi
+    ; mov esp, [esi]
     ; When we add paging, change the page here
 skip:
     pop ebx  ; Different than the ISR code
@@ -69,8 +68,6 @@ skip:
     mov gs, bx
     popad
     add esp, 8
-    mov ebx, 0xb8000
-    mov [ebx], dword 48
     sti
     iret 
 	
