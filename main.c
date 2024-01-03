@@ -25,28 +25,6 @@
 extern uint32 ap_trampoline_start;
 extern uint32 ap_trampoline_end;
 
-void main1()
-{
-  int i = 10;
-  while (1)
-  {
-    printf("main %d", i);
-    i++;
-    // yield();
-  }
-}
-
-void main2()
-{
-  int i = 20;
-  while (1)
-  {
-    printf("main %d", i);
-    i++;
-    // yield();
-  }
-}
-
 volatile uint32 aprunning = 0;
 
 int main()
@@ -65,9 +43,12 @@ int main()
   // ext2_firstInit();
   ext2_init();
 
+  while (!aprunning)
+  {
+  };
   while (1)
   {
-    // printf("here %d", aprunning);
+    printf("here %d", aprunning);
   }
   // asm volatile ("int $33");
 

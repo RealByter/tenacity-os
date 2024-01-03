@@ -119,24 +119,23 @@ void initialize_cores()
   // wait_ticks(2);
 
   lapic_write_reg(LAPIC_ERROR_STATUS, 0);
-  lapic_write_reg(LAPIC_ICR_LOW, lapic_read_reg(LAPIC_ICR_LOW) & 0xfff00000 | 0xC4500); // INIT
+  lapic_write_reg(LAPIC_ICR_LOW, 0xC0500); // INIT
   do
   {
     __asm__ __volatile__("pause" : : : "memory");
   } while (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) & (1 << 12)); // wait for delivery
 
-  lapic_write_reg(LAPIC_ICR_LOW, lapic_read_reg(LAPIC_ICR_LOW) & 0xfff00000 | 0xC0500); // INIT-Deassert
-  do
-  {
-    __asm__ __volatile__("pause" : : : "memory");
-  } while (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) & (1 << 12)); // wait for delivery
+  // lapic_write_reg(LAPIC_ICR_LOW, lapic_read_reg(LAPIC_ICR_LOW) & 0xfff00000 | 0xC0500); // INIT-Deassert
+  // do
+  // {
+  //   __asm__ __volatile__("pause" : : : "memory");
+  // } while (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) & (1 << 12)); // wait for delivery
   wait_ticks(10);
-
   // send STARTUP IPI (twice)
   for (uint32 j = 0; j < 2; j++)
   {
     lapic_write_reg(LAPIC_ERROR_STATUS, 0);
-    lapic_write_reg(LAPIC_ICR_LOW, lapic_read_reg(LAPIC_ICR_LOW) & 0xfff00000 | 0xC4608); // SIPI
+    lapic_write_reg(LAPIC_ICR_LOW, 0xC0608); // SIPI
     wait_ticks(2);                                                                                                          // wait 200 usec
     do
     {
