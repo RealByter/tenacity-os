@@ -73,7 +73,7 @@ uint32 ticks = 0;
 void timer()
 {
   // printf("tick: %d\n", ++ticks);
-  // ticks++;
+  ticks++;
   // printf("ticks: %d", ticks);
 }
 
@@ -99,10 +99,9 @@ void activate_timer()
 void wait_ticks(uint32 amount)
 {
   uint32 starting_tick = ticks;
-  // while (starting_tick + amount > ticks)
-  // {
-  //   printf("waiting");
-  // }
+  while (starting_tick + amount > ticks)
+  {
+  }
 }
 
 void initialize_cores()
@@ -118,47 +117,31 @@ void initialize_cores()
   // lapic_write_reg(LAPIC_ERROR_STATUS, 0);
   // lapic_write_reg(LAPIC_ICR_LOW, 0xC4600);
   // wait_ticks(2);
-  uint32 i = 1;
-  *((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x280)) = 0;
-  // *((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x310)) = (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x310)) & 0x00ffffff) | (i << 24);
-  // *((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x310)) = (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x310)) & 0x00ffffff) | (i << 24); // select AP
-  *((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) = (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) & 0xfff00000) | 0x0C4500;
-  printf("here1");
-  do
-  {
-    __asm__ __volatile__("pause" : : : "memory");
-  } while (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) & (1 << 12));
-  // *((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x310)) = (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x310)) & 0x00ffffff) | (i << 24); // select AP
-  printf("here2");
-  *((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) = (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) & 0xfff00000) | 0x0C0500;
+
+  lapic_write_reg(LAPIC_ERROR_STATUS, 0);
+  lapic_write_reg(LAPIC_ICR_LOW, lapic_read_reg(LAPIC_ICR_LOW) & 0xfff00000 | 0xC4500); // INIT
   do
   {
     __asm__ __volatile__("pause" : : : "memory");
   } while (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) & (1 << 12)); // wait for delivery
-  printf("here3");printf("here3");printf("here3");
-  // wait_ticks(10);
-  for (int i = 0; i < 2147000000; i++) // until the timer is figured out, this is a bit too much but it works
+
+  lapic_write_reg(LAPIC_ICR_LOW, lapic_read_reg(LAPIC_ICR_LOW) & 0xfff00000 | 0xC0500); // INIT-Deassert
+  do
   {
-    
-  } // wait 10 msec
-  printf("here3");
+    __asm__ __volatile__("pause" : : : "memory");
+  } while (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) & (1 << 12)); // wait for delivery
+  wait_ticks(10);
+
   // send STARTUP IPI (twice)
   for (uint32 j = 0; j < 2; j++)
   {
-    *((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x280)) = 0; // clear APIC errors
-    // *((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x310)) = (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x310)) & 0x00ffffff) | (i << 24); // select AP
-    *((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) = (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) & 0xfff00000) | 0x0C4608; // trigger STARTUP IPI for 0800:0000
-    printf("here4%d", j);
-    // wait_ticks(2);                                                                                                          // wait 200 usec
-    for (int i = 0; i < 2147000000; i++) // until the timer is figured out, this is a bit too much but it works
-    {
-     
-    }
+    lapic_write_reg(LAPIC_ERROR_STATUS, 0);
+    lapic_write_reg(LAPIC_ICR_LOW, lapic_read_reg(LAPIC_ICR_LOW) & 0xfff00000 | 0xC4608); // SIPI
+    wait_ticks(2);                                                                                                          // wait 200 usec
     do
     {
       __asm__ __volatile__("pause" : : : "memory");
     } while (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) & (1 << 12)); // wait for delivery
-    printf("here5%d", j);
   }
 }
 
@@ -174,7 +157,7 @@ void init_lapic()
   disable_pic();
   activate_lapic();
   activate_timer();
-  // initialize_cores();
+  initialize_cores();
   // wait_ticks(30);
   // while(1)
   // {
