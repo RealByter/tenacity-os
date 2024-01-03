@@ -22,8 +22,8 @@
 
 #define BUFFER_LEN 64
 
-extern uint32 ap_trampoline_start;
-extern uint32 ap_trampoline_end;
+extern uint8 ap_trampoline_start;
+extern uint8 ap_trampoline_end;
 
 volatile uint32 aprunning = 0;
 
@@ -34,10 +34,30 @@ int main()
   clear_screen();
   isr_install();
   serial_configure(SERIAL_COM1_BASE, Baud_115200);
+  clear_screen();
   init();
   ata_init();
-  clear_screen();
-  memcpy((void *)0x8000, (void *)ap_trampoline_start, 4096);
+  printf("tramp: %d", &ap_trampoline_start);
+  // big issue
+  // uint32* str1 = malloc(10 * sizeof(uint32));
+  // for(int i = 0; i < 10; i++)
+  // {
+  //   str1[i] = i;
+  //   printf("%d\n", str1[i]);
+  // }
+  // printf("----\n");
+  // uint32* str2 = malloc(10 * sizeof(uint32));
+  // printf("str1: %d, str2: %d\n", str1, str2);
+  // memcpy(str2, str1, 10 * sizeof(uint32));
+  // for(int i = 0; i < 10; i++)
+  // {
+  //   printf("%d\n", str2[i]);
+  // }
+  memcpy((void *)0x10000, (void *)&ap_trampoline_start, 4096);
+  // for(int i = 0; i < 32; i++)
+  // {
+  //   printf("%d,", ((uint32*)ap_trampoline_start)[i]);
+  // }
   init_lapic();
 
   // ext2_firstInit();

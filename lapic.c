@@ -135,7 +135,7 @@ void initialize_cores()
   for (uint32 j = 0; j < 2; j++)
   {
     lapic_write_reg(LAPIC_ERROR_STATUS, 0);
-    lapic_write_reg(LAPIC_ICR_LOW, 0xC0608); // SIPI
+    lapic_write_reg(LAPIC_ICR_LOW, 0xC0610); // SIPI
     wait_ticks(2);                                                                                                          // wait 200 usec
     do
     {

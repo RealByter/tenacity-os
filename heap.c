@@ -10,6 +10,7 @@ extern uint32 _KERNEL_END_; // from the linker file
 
 int init() {
     gHeapStartAddr = _KERNEL_END_;
+    printf("end, new start: %d\n", _KERNEL_END_);
     gHeapEndAddr = _KERNEL_END_ + HEAP_SIZE;
     gTotalSize = HEAP_SIZE;
     gTotalUsedSize = 0;
