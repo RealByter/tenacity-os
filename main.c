@@ -25,7 +25,7 @@
 extern uint8 ap_trampoline_start;
 extern uint8 ap_trampoline_end;
 
-volatile uint32 aprunning = 0;
+uint32 aprunning = 0;
 
 int main()
 {
@@ -53,7 +53,7 @@ int main()
   // {
   //   printf("%d\n", str2[i]);
   // }
-  memcpy((void *)0x10000, (void *)&ap_trampoline_start, 4096);
+  memcpy((void *)0x8000, (void *)&ap_trampoline_start, 4096);
   // for(int i = 0; i < 32; i++)
   // {
   //   printf("%d,", ((uint32*)ap_trampoline_start)[i]);
@@ -63,13 +63,12 @@ int main()
   // ext2_firstInit();
   ext2_init();
 
+  printf("one processor\n");
   while (!aprunning)
   {
   };
-  while (1)
-  {
-    printf("here %d", aprunning);
-  }
+  printf("two processors\n");
+  while(1);
   // asm volatile ("int $33");
 
   return 0;
@@ -79,9 +78,7 @@ extern void ap_startup();
 void ap_startup()
 {
   aprunning++;
-  // printf("here");
   while (1)
   {
-    printf("here");
   }
 }

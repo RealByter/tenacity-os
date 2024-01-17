@@ -1,66 +1,63 @@
 global ap_trampoline_start
 global ap_trampoline_end
+extern ap_startup
 
-%define off(addr) ebx + addr - ap_trampoline_start
+%define off(addr) addr - ap_trampoline_start - ebx
 
 ap_trampoline_start:
 [bits 16]
   cli
+  ; stuck:
+  ; jmp stuck
   jmp load_gdt
-  gdt_start :
-  gdt_null : 
+  gdt_start:
+  gdt_null: 
   dd 0x0 
   dd 0x0
-  gdt_code : 
+  gdt_code: 
   dw 0xffff 
   dw 0x0
   db 0x0
   db 10011010b
   db 11001111b 
   db 0x0 
-  gdt_data : 
+  gdt_data: 
   dw 0xffff 
   dw 0x0 
   db 0x0 
   db 10010010b 
   db 11001111b
   db 0x0
-  gdt_end :
-  gdt_descriptor :
-  dw gdt_end - gdt_start - 1
-  dd gdt_start
+  gdt_end:
+  gdt_descriptor:
+  dw gdt_end - gdt_start - 1 
+  dd gdt_start - ap_trampoline_start + 0x8000
 
 CODE_SEG equ gdt_code - gdt_start
 DATA_SEG equ gdt_data - gdt_start
 
   load_gdt:
-  mov ebx, cs
-  shl ebx, 4
-  lgdt [dword gdt_descriptor]
+  mov bx, 0
+  mov es, bx
+  lgdt es:[gdt_descriptor - ap_trampoline_start + 0x8000]
   mov eax, cr0
   or eax, 0x1
-  mov cr0, eax  
-  ; lea eax, [off(ap_protected_mode)]
-  db 0x9A, 0x00, 0x00, 0x08, 0x00
-  ; mov dword [off(far_jump)], eax
-  ; jmp dword CODE_SEG:ap_protected_mode
-  ; o32 jmp far [off(far_jump)]
-  ; mov ecx, ap_protected_mode
-  ; stuck:
-  ; jmp stuck
-  ; jmp dword 0x08:ap_protected_mode
+  mov cr0, eax
+  jmp dword 0x08:ap_protected_mode
+  
 
 [bits 32]
-STACK_SIZE equ 4096
-stack:
-  resb STACK_SIZE
-extern ap_startup
-far_jump:
-  dd 0
-  dd 0x8
-ap_protected_mode:
-  trysomething:
-    jmp trysomething
+section .bss
+align 4
+AP_STACK_SIZE equ 4096
+ap_stack:
+  resb AP_STACK_SIZE
+; far_jump:
+;   dd 0
+;   dd 0x8
+section .text
+align 4
+  ap_protected_mode:
   mov ax, DATA_SEG
   mov ds, ax
   mov ss, ax
@@ -73,7 +70,6 @@ ap_protected_mode:
   ;shr ebx, 24
   ;mov edi, ebx
 
-  mov esp, stack + STACK_SIZE
-  
-  jmp [ebx + ap_startup - ap_trampoline_start]
+  mov esp, ap_stack + AP_STACK_SIZE
+  jmp ap_startup
 ap_trampoline_end:

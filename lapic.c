@@ -72,9 +72,7 @@ void activate_lapic()
 uint32 ticks = 0;
 void timer()
 {
-  // printf("tick: %d\n", ++ticks);
   ticks++;
-  // printf("ticks: %d", ticks);
 }
 
 void activate_timer()
@@ -106,36 +104,19 @@ void wait_ticks(uint32 amount)
 
 void initialize_cores()
 {
-  // printf("%d", (0xfff00000) | 0x00C500);
-  // lapic_write_reg(LAPIC_ICR_LOW, 0xC4500);
-  // wait_ticks(1);
-  // lapic_write_reg(LAPIC_ICR_LOW, 0xC0500);
-  // wait_ticks(2);
-  // lapic_write_reg(LAPIC_ERROR_STATUS, 0);
-  // lapic_write_reg(LAPIC_ICR_LOW, 0xC4608);
-  // wait_ticks(2);
-  // lapic_write_reg(LAPIC_ERROR_STATUS, 0);
-  // lapic_write_reg(LAPIC_ICR_LOW, 0xC4600);
-  // wait_ticks(2);
-
   lapic_write_reg(LAPIC_ERROR_STATUS, 0);
   lapic_write_reg(LAPIC_ICR_LOW, 0xC0500); // INIT
   do
   {
     __asm__ __volatile__("pause" : : : "memory");
   } while (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) & (1 << 12)); // wait for delivery
-
-  // lapic_write_reg(LAPIC_ICR_LOW, lapic_read_reg(LAPIC_ICR_LOW) & 0xfff00000 | 0xC0500); // INIT-Deassert
-  // do
-  // {
-  //   __asm__ __volatile__("pause" : : : "memory");
-  // } while (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) & (1 << 12)); // wait for delivery
+  
   wait_ticks(10);
   // send STARTUP IPI (twice)
   for (uint32 j = 0; j < 2; j++)
   {
     lapic_write_reg(LAPIC_ERROR_STATUS, 0);
-    lapic_write_reg(LAPIC_ICR_LOW, 0xC0610); // SIPI
+    lapic_write_reg(LAPIC_ICR_LOW, 0xC0608); // SIPI
     do
     {
       __asm__ __volatile__("pause" : : : "memory");
@@ -146,20 +127,9 @@ void initialize_cores()
 
 void init_lapic()
 {
-
-  // uint32 lapic_id = lapic_read_reg(LAPIC_ID);
-  // printf("%d\n", lapic_id);
-
-  // uint32 bsp_flag = (eax >> 8) & 0x01;
-  // printf("%d\n", bsp_flag);
   get_base_address();
   disable_pic();
   activate_lapic();
   activate_timer();
   initialize_cores();
-  // wait_ticks(30);
-  // while(1)
-  // {
-  //   printf("here");
-  // }
 }
