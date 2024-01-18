@@ -37,7 +37,7 @@ DATA_SEG equ gdt_data - gdt_start
   mov eax, cr0
   or eax, 0x1
   mov cr0, eax
-  jmp dword 0x08:ap_protected_mode
+  jmp dword CODE_SEG:ap_protected_mode
   
 
 [bits 32]
