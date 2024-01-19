@@ -58,7 +58,7 @@ extern void ap_startup();
 void ap_startup()
 {
   aprunning++;
-  isr_install();
+  set_idt();
   while (1)
   {
   }
