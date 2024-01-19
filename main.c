@@ -37,27 +37,7 @@ int main()
   clear_screen();
   init();
   ata_init();
-  printf("tramp: %d", &ap_trampoline_start);
-  // big issue
-  // uint32* str1 = malloc(10 * sizeof(uint32));
-  // for(int i = 0; i < 10; i++)
-  // {
-  //   str1[i] = i;
-  //   printf("%d\n", str1[i]);
-  // }
-  // printf("----\n");
-  // uint32* str2 = malloc(10 * sizeof(uint32));
-  // printf("str1: %d, str2: %d\n", str1, str2);
-  // memcpy(str2, str1, 10 * sizeof(uint32));
-  // for(int i = 0; i < 10; i++)
-  // {
-  //   printf("%d\n", str2[i]);
-  // }
   memcpy((void *)0x8000, (void *)&ap_trampoline_start, 4096);
-  // for(int i = 0; i < 32; i++)
-  // {
-  //   printf("%d,", ((uint32*)ap_trampoline_start)[i]);
-  // }
   init_lapic();
 
   // ext2_firstInit();
@@ -78,6 +58,7 @@ extern void ap_startup();
 void ap_startup()
 {
   aprunning++;
+  isr_install();
   while (1)
   {
   }
