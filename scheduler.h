@@ -20,7 +20,7 @@ typedef struct thread_control_block_t
 extern thread_control_block_t* current_task_TCB;
 
 void initialize_multitasking();
-void create_kernel_task(void (*start_function)(void));
+void create_kernel_task(void (*start_function)(void), void* args);
 extern void switch_to_task(thread_control_block_t* next_thread);
 uint32 schedule();
 void yield();
