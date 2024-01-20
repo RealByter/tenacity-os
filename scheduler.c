@@ -7,9 +7,14 @@ thread_control_block_t *first_task_TCB = 0;
 thread_control_block_t *current_task_TCB = 0;
 thread_control_block_t *terminated_task_list = 0;
 
-void task_start_up_function(void (*function)(void*), void* args)
+void task_start_up_function(void (*function)(void), uint32 argc, ...)
 {
-  function(args);
+  uint32 *argv = (uint32 *) &argc + 1;
+  for(uint32 i = 0; i < argc; i++)
+  {
+    asm volatile("push %0" : : "r"(argv[i]));
+  }
+  function();
   current_task_TCB->status = DEAD;
   while (1)
     ;
@@ -26,10 +31,11 @@ void initialize_multitasking()
   //current_task_TCB->page_table = initialize_page_table();
 }
 
-void create_kernel_task(void (*start_function)(void), void* args)
+void create_kernel_task(void (*start_function)(void), uint32 argc, ...)
 {
+  uint32 *argv = (uint32 *) &argc + 1;
   thread_control_block_t *new_task = (thread_control_block_t *)malloc(sizeof(thread_control_block_t));
-  
+
   new_task->stack_start = malloc(512);
   new_task->kernel_top_stack = (uint32)((uint8 *)new_task->stack_start + 512);
   new_task->virtual_address_space = NULL; // irrelavent for now
@@ -38,7 +44,11 @@ void create_kernel_task(void (*start_function)(void), void* args)
   //new_task->page_table = initialize_page_table();
   
   uint32 *stack_top = (uint32 *)(new_task->kernel_top_stack);
-  *(--stack_top) = (uint32)args;
+  for(uint32 i = 0; i < argc; i++)
+  {
+    *(--stack_top) = argv[i];
+  }
+  *(--stack_top) = argc;
   *(--stack_top) = (uint32)start_function;
   *(--stack_top) = 0; // need to figure out why putting a zero here works (guess: this is where the eip gets pushed)
   registers_t *context = (registers_t *)((uint32)stack_top - sizeof(registers_t));

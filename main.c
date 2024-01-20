@@ -32,10 +32,11 @@ void main1()
   }
 }
 
-void main2(uint32 num)
+void main2(uint32 num, uint32 num1)
 {
   // uint32 checksum = *((uint32*)parameter);
   printf("Checksum: %d", num);
+  printf("Second checksum: %d", num1);
   int i = 0;
   while(i < 20)
   {
@@ -57,8 +58,8 @@ int main()
   // init_timer(50, actual_main);
   initialize_multitasking();
   uint32 checksum = 1234;
-  create_kernel_task(main1, checksum);
-  create_kernel_task(main2, checksum);
+  create_kernel_task(main1, 0);
+  create_kernel_task(main2, 2, checksum, checksum + 1234);
   init_timer(50);
   int i = 0;
   while(i < 20)
