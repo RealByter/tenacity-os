@@ -1,6 +1,7 @@
 ; Defined in isr.c
 [extern isr_handler]
 [extern irq_handler]
+[extern LAPIC_BASE_ADDRESS]
 
 ; Common ISR code
 isr_common_stub:
@@ -34,6 +35,8 @@ isr_common_stub:
 ; and the 'pop ebx'
 irq_common_stub:
     pushad
+    mov ebx, [LAPIC_BASE_ADDRESS]
+    mov [ebx+0xB0], dword 0
     mov ax, ds
     push eax
     mov ax, 0x10
@@ -45,9 +48,12 @@ irq_common_stub:
     call irq_handler ; Different than the ISR code
     ; mov esp, eax
     pop ebx
-    cmp eax, 0
-    je skip
-    ; Switch task
+    ; cmp eax, 0
+    ; je skip
+    ; ; Switch task
+    ; ; Save previous task's state
+    ; mov edi, [current_task_TCB]
+    ; mov [edi], esp
 
     ; Save previous task's state
     mov edi, [current_task_TCB]
@@ -132,6 +138,8 @@ global irq12
 global irq13
 global irq14
 global irq15
+; APIC
+global spurious_vector
 
 ; 0: Divide By Zero Exception
 isr0:
@@ -446,4 +454,10 @@ irq15:
 	cli
 	push byte 15
 	push byte 47
+	jmp irq_common_stub
+
+spurious_vector:
+	cli
+	push byte 223
+	push byte 255
 	jmp irq_common_stub
