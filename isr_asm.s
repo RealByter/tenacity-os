@@ -55,11 +55,21 @@ irq_common_stub:
     ; mov edi, [current_task_TCB]
     ; mov [edi], esp
 
-    ; ; Load next task's state
-    ; mov esi, eax
-    ; mov [current_task_TCB], esi
-    ; mov esp, [esi]
-    ; When we add paging, change the page here
+    ; Save previous task's state
+    mov edi, [current_task_TCB]
+    mov [edi], esp
+
+    ; Load next task's state
+    mov esi, eax
+    mov [current_task_TCB], esi
+    mov esp, [esi]
+    ; Load the page directory of the next task
+    mov eax, [esi + current_task_TCB]  ; eax = address of the page directory for the next task
+
+    ; Use the two-step process to load CR3
+    mov ebx, eax
+    mov eax, ebx
+    mov cr3, eax  ; Load the new page table into CR3
 skip:
     pop ebx  ; Different than the ISR code
     mov ds, bx
