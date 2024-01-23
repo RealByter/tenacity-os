@@ -56,11 +56,6 @@ align 4
   mov es, ax
   mov fs, ax
   mov gs, ax
-  ; getting the Local APIC ID (not crucial to do here rn)
-  ;mov eax, 1
-  ;cpuid
-  ;shr ebx, 24
-  ;mov edi, ebx
 
   mov esp, ap_stack + AP_STACK_SIZE - ap_trampoline_start + 0x8000
   jmp ap_startup

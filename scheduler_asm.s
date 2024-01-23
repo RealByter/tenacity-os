@@ -3,6 +3,7 @@ section .text
 global switch_to_task
 extern current_task_TCB
 
+
 switch_to_task:
   ; Save previous task's state
   push ebx
@@ -26,3 +27,14 @@ switch_to_task:
   pop ebx
 
   ret
+
+
+; global get_core_id
+; get_core_id:
+; ; getting the Local APIC ID (not crucial to do here rn)
+;   mov eax, 1
+;   cpuid
+;   shr ebx, 24
+;   mov edi, ebx
+;   mov [second_core_id], edi
+;   ret

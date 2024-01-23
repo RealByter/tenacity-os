@@ -24,6 +24,7 @@
 
 extern uint8 ap_trampoline_start;
 extern uint8 ap_trampoline_end;
+uint32 second_core_id = 0;
 
 uint32 aprunning = 0;
 void main2(uint32 num, uint32 num1)
@@ -49,6 +50,23 @@ void main1(uint32 num, uint32 num1)
   }
 }
 
+uint32 get_core_id()
+{
+  uint32 core_id;
+
+  asm volatile (
+    "mov $1, %%eax\n"
+    "cpuid\n"
+    "shr $24, %%ebx\n"
+    "mov %%ebx, %0\n"
+    : "=r"(core_id)
+    :
+    : "%eax", "%ebx"
+  );
+
+  return core_id;
+}
+
 int main()
 {
   init_gdt();
@@ -63,18 +81,18 @@ int main()
   init_lapic();
 
   // init_timer(50, actual_main);
-  initialize_multitasking();
-  uint32 checksum = 1234;
-  create_kernel_task(main1, 0);
-  create_kernel_task(main2, 2, checksum, checksum + 1234);
-  init_timer(50);
-  int i = 0;
-  while(i < 20)
-  {
-    printf("main0 %d-", i);
-    i++;
+  // initialize_multitasking();
+  // uint32 checksum = 1234;
+  // create_kernel_task(main1, 0);
+  // create_kernel_task(main2, 2, checksum, checksum + 1234);
+  // init_timer(50);
+  // int i = 0;
+  // while(i < 20)
+  // {
+    // printf("main0 %d-", i);
+    // i++;
     // yield();
-  }
+  // }
   // ext2_firstInit();
   ext2_init();
 
@@ -83,6 +101,11 @@ int main()
   // {
   // };
   // printf("two processors\n");
+  while(!aprunning);
+  // while(!second_core_id);
+  // printf("second core id: %d\n", second_core_id);
+  printf("first core id: %d\n", get_core_id());
+  printf("hello");
   while(1);
   // asm volatile ("int $33");
 
@@ -94,6 +117,9 @@ void ap_startup()
 {
   aprunning++;
   set_idt();
+  printf("check");
+  // printf("core id: %d\n", get_core_id());
+  printf("second core id: %d\n", get_core_id());
   while (1)
   {
   }

@@ -2,6 +2,7 @@
 #include "user_interface.h"
 #include "serial_port.h"
 #include "isr.h"
+#include "scheduler.h"
 
 uint32 LAPIC_BASE_ADDRESS = 0;
 extern uint32 LAPIC_BASE_ADDRESS;
@@ -69,15 +70,9 @@ void activate_lapic()
   lapic_write_reg(LAPIC_SPURIOUS_VECTOR, spurious_vector);
 }
 
-uint32 ticks = 0;
-void timer()
-{
-  ticks++;
-}
-
 void activate_timer()
 {
-  register_interrupt_handler(IRQ0, timer);
+  register_interrupt_handler(IRQ0, schedule);
   // Configure timer register
   uint32 timer_register = 32; // vector number
   timer_register |= 0x20000;  // periodic timer
@@ -92,14 +87,6 @@ void activate_timer()
   lapic_write_reg(LAPIC_TIMER_INITIAL_COUNT, 32768);
 
   asm volatile("sti");
-}
-
-void wait_ticks(uint32 amount)
-{
-  uint32 starting_tick = ticks;
-  while (starting_tick + amount > ticks)
-  {
-  }
 }
 
 void initialize_cores()
