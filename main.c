@@ -26,6 +26,28 @@ extern uint8 ap_trampoline_start;
 extern uint8 ap_trampoline_end;
 
 uint32 aprunning = 0;
+void main2(uint32 num, uint32 num1)
+{
+  // uint32 checksum = *((uint32*)parameter);
+  printf("Checksum: %d", num);
+  printf("Second checksum: %d", num1);
+  int i = 0;
+  while(i < 20)
+  {
+    printf("main2 %d-", i);
+    i++;
+  }
+}
+
+void main1(uint32 num, uint32 num1)
+{
+  int i = 0;
+  while(i < 20)
+  {
+    printf("main1 %d-", i);
+    i++;
+  }
+}
 
 int main()
 {
@@ -40,14 +62,27 @@ int main()
   memcpy((void *)0x8000, (void *)&ap_trampoline_start, 4096);
   init_lapic();
 
+  // init_timer(50, actual_main);
+  initialize_multitasking();
+  uint32 checksum = 1234;
+  create_kernel_task(main1, 0);
+  create_kernel_task(main2, 2, checksum, checksum + 1234);
+  init_timer(50);
+  int i = 0;
+  while(i < 20)
+  {
+    printf("main0 %d-", i);
+    i++;
+    // yield();
+  }
   // ext2_firstInit();
   ext2_init();
 
-  printf("one processor\n");
-  while (!aprunning)
-  {
-  };
-  printf("two processors\n");
+  // printf("one processor\n");
+  // while (!aprunning)
+  // {
+  // };
+  // printf("two processors\n");
   while(1);
   // asm volatile ("int $33");
 
