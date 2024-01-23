@@ -63,7 +63,6 @@ int main()
   init_lapic();
 
   // init_timer(50, actual_main);
-  // initialize_multitasking();
   // uint32 checksum = 1234;
   // create_kernel_task(main1, 0);
   // create_kernel_task(main2, 2, checksum, checksum + 1234);
@@ -83,8 +82,9 @@ int main()
   // {
   // };
   // printf("two processors\n");
-  // while(!aprunning);
+  while(!aprunning);
   // while(!second_core_id);
+  initialize_multitasking();
   // printf("second core id: %d\n", second_core_id);
   // printf("first core id: %d\n", get_core_id());
   // printf("hello");
@@ -95,15 +95,22 @@ int main()
 }
 
 extern void ap_startup();
+void ipi_check()
+{
+  printf("Received the ipi!\n");
+}
+
 void ap_startup()
 {
-  aprunning++;
   set_idt();
   activate_lapic();
-  activate_timer();
+  // activate_timer();
   // printf("check");
   // printf("core id: %d\n", get_core_id());
   // printf("second core id: %d\n", get_core_id());
+
+  register_interrupt_handler(0xFF, (uint32)ipi_check);
+  aprunning++;
   while (1)
   {
   }
