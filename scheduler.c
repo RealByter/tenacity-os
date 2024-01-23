@@ -21,6 +21,7 @@ whenever a task is changed to, remove it from the list and add the previous one 
 that means that we need to add a priority field for a task DONE
 have a list of pointers to save the current task of each core DONE
 maybe have the scheduler make an IPI so that only one core would be responsible on scheduling instead of each core having it's scheduling algorithm run
+update the assembly
 */
 
 void task_start_up_function(void (*function)(void), uint32 argc, ...)
@@ -78,26 +79,26 @@ void create_kernel_task(uint8 priority, void (*start_function)(void), uint32 arg
   context->eflags = 0x202;
   new_task->kernel_top_stack = (uint32)context;
 
-  thread_control_block_t *current = current_task_TCB;
-  while (current->next_task != NULL)
+  
+  if(priority == HIGH_PRIORITY)
   {
-    current = current->next_task;
-  }
-  current->next_task = new_task;
-}
-
-void yield()
-{
-  asm volatile("cli");
-  if (current_task_TCB->next_task != NULL)
+    if(first_high_priority_task_TCB == NULL)
+    {
+      for(uint8 i = BSP_ID; i < NUM_OF_CORES; i++)
+      {
+        if(current_tasks_TCB[i]->priority == LOW_PRIORITY)
+        {
+          yield(new_task, i);
+          break;
+        }
+      }
+    }
+    push_task(&first_high_priority_task_TCB, new_task);
+  } 
+  else if(priority == LOW_PRIORITY)
   {
-    switch_to_task(current_task_TCB->next_task);
-  }
-  else
-  {
-    switch_to_task(first_task_TCB);
-  }
-  asm volatile("sti");
+    push_task(&first_low_priority_task_TCB, new_task);
+  } // there's no other option currently
 }
 
 thread_control_block_t* pop_task_from_beginning(thread_control_block_t **head)
@@ -276,4 +277,28 @@ uint32 schedule()
   }
 
   return next_BSP_task;
+}
+
+void yield(thread_control_block_t* task, uint8 core_id)
+{
+  asm volatile("cli");
+  thread_control_block_t* current_task = current_tasks_TCB[core_id];
+  if(current_task->status == DEAD)
+  {
+    push_task(&terminated_task_list, current_task);
+  }
+  else
+  {
+    current_task->status = READY;
+    if(current_task->priority == HIGH_PRIORITY)
+    {
+      push_task(&first_high_priority_task_TCB, current_task);
+    }
+    else if(current_task->priority == LOW_PRIORITY)
+    {
+      push_task(&first_low_priority_task_TCB, current_task);
+    } // currently there's no other option
+  }
+  switch_to_task(task);
+  asm volatile("sti");
 }
