@@ -4,7 +4,6 @@
 #include "keyboard.h"
 #include "user_interface.h"
 #include "isr.h"
-#include "timer.h"
 #include "ext2.h"
 #include "scheduler.h"
 #include "lapic.h"
@@ -50,23 +49,6 @@ void main1(uint32 num, uint32 num1)
   }
 }
 
-uint32 get_core_id()
-{
-  uint32 core_id;
-
-  asm volatile (
-    "mov $1, %%eax\n"
-    "cpuid\n"
-    "shr $24, %%ebx\n"
-    "mov %%ebx, %0\n"
-    : "=r"(core_id)
-    :
-    : "%eax", "%ebx"
-  );
-
-  return core_id;
-}
-
 int main()
 {
   init_gdt();
@@ -94,18 +76,18 @@ int main()
     // yield();
   // }
   // ext2_firstInit();
-  ext2_init();
+  // ext2_init();
 
   // printf("one processor\n");
   // while (!aprunning)
   // {
   // };
   // printf("two processors\n");
-  while(!aprunning);
+  // while(!aprunning);
   // while(!second_core_id);
   // printf("second core id: %d\n", second_core_id);
-  printf("first core id: %d\n", get_core_id());
-  printf("hello");
+  // printf("first core id: %d\n", get_core_id());
+  // printf("hello");
   while(1);
   // asm volatile ("int $33");
 
@@ -117,9 +99,11 @@ void ap_startup()
 {
   aprunning++;
   set_idt();
-  printf("check");
+  activate_lapic();
+  activate_timer();
+  // printf("check");
   // printf("core id: %d\n", get_core_id());
-  printf("second core id: %d\n", get_core_id());
+  // printf("second core id: %d\n", get_core_id());
   while (1)
   {
   }

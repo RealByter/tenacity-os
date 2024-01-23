@@ -155,10 +155,26 @@ void wait_ticks(uint32 amount)
   }
 }
 
+uint32 get_core_id()
+{
+  uint32 core_id;
+
+  asm volatile (
+    "mov $1, %%eax\n"
+    "cpuid\n"
+    "shr $24, %%ebx\n"
+    "mov %%ebx, %0\n"
+    : "=r"(core_id)
+    :
+    : "%eax", "%ebx"
+  );
+
+  return core_id;
+}
+
 uint32 schedule()
 {
   ticks++;
-  printf("");
   // current_task_TCB->status = READY;
   // thread_control_block_t *prev_task = current_task_TCB;
   // thread_control_block_t *current_task = prev_task->next_task;

@@ -16,3 +16,5 @@ void init_lapic();
 void lapic_write_reg(uint32 offset, uint32 value);
 uint32 lapic_read_reg(uint32 offset);
 void lapic_send_ipi(uint32 dest_id, uint8 vector);
+void activate_timer();
+void activate_lapic();
