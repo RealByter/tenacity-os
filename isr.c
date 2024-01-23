@@ -118,6 +118,7 @@ void isr_handler(registers_t* r)
 {
   printf("received interrupt: %d\n", r->int_no);
   printf("%s\n", exception_messages[r->int_no]);
+  printf("%d\n", r->err_code);
   while(1);
 }
 

@@ -109,7 +109,7 @@ void ap_startup()
   // printf("core id: %d\n", get_core_id());
   // printf("second core id: %d\n", get_core_id());
 
-  register_interrupt_handler(0xFF, (uint32)ipi_check);
+  register_interrupt_handler(0xFF, ipi_check);
   aprunning++;
   while (1)
   {

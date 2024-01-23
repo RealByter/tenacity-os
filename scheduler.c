@@ -170,12 +170,15 @@ void push_task(thread_control_block_t **head, thread_control_block_t* task)
 }
 
 uint32 ticks = 0;
+uint8 waiting = 0;
 void wait_ticks(uint32 amount)
 {
-  uint32 starting_tick = ticks;
-  while (starting_tick + amount > ticks)
+  const end_tick = ticks + amount;
+  while (ticks <= end_tick)
   {
+    printf("check\n");
   }
+  waiting = 0;
 }
 
 uint32 get_core_id()
@@ -242,41 +245,41 @@ uint32 schedule()
   uint32 icr_low = 0xFF;
   // icr_low |= (0x03 << 18);
   // while(1);
+  printf("waiting: %d\n", waiting);
   lapic_write_reg(LAPIC_ICR_HIGH, 1 << 24);
   lapic_write_reg(LAPIC_ICR_LOW, 0xFF);
-
   // clean terminated tasks
-  thread_control_block_t *temp;
-  while (terminated_task_list != NULL)
-  {
-    temp = terminated_task_list;
-    terminated_task_list = terminated_task_list->next_task;
-    delete_task(&terminated_task_list, temp);
-    free(temp->stack_start);
-    free(temp);
-  }
+  // thread_control_block_t *temp;
+  // while (terminated_task_list != NULL)
+  // {
+  //   temp = terminated_task_list;
+  //   terminated_task_list = terminated_task_list->next_task;
+  //   delete_task(&terminated_task_list, temp);
+  //   free(temp->stack_start);
+  //   free(temp);
+  // }
 
-  thread_control_block_t* next_BSP_task = process_next_task(BSP_ID);
+  // thread_control_block_t* next_BSP_task = process_next_task(BSP_ID);
 
-  for(uint8 i = BSP_ID + 1; i < NUM_OF_CORES; i++)
-  {
-    thread_control_block_t* next_AP_task = process_next_task(i);
-    IPI_data* data = malloc(sizeof(IPI_data));
-    data->data = (void*)next_AP_task;
-    data->type = IPI_SWITCH_TASK;
-    data->done = 0;
+  // for(uint8 i = BSP_ID + 1; i < NUM_OF_CORES; i++)
+  // {
+  //   thread_control_block_t* next_AP_task = process_next_task(i);
+  //   IPI_data* data = malloc(sizeof(IPI_data));
+  //   data->data = (void*)next_AP_task;
+  //   data->type = IPI_SWITCH_TASK;
+  //   data->done = 0;
 
-    lapic_write_reg(LAPIC_ICR_HIGH, i << 24);
-    lapic_write_reg(LAPIC_ICR_LOW, 0xFF);
-    do
-    {
-      asm volatile("pause" : : : "memory");
-    } while(!(data->done));
+  //   lapic_write_reg(LAPIC_ICR_HIGH, i << 24);
+  //   lapic_write_reg(LAPIC_ICR_LOW, 0xFF);
+  //   do
+  //   {
+  //     asm volatile("pause" : : : "memory");
+  //   } while(!(data->done));
 
-    free(data);
-  }
+  //   free(data);
+  // }
 
-  return next_BSP_task;
+  // return next_BSP_task;
 }
 
 void yield(thread_control_block_t* task, uint8 core_id)
