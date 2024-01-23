@@ -3,14 +3,25 @@
 #include "isr.h"
 #include "idt.h"
 
-thread_control_block_t *first_task_TCB = 0;
-thread_control_block_t *current_task_TCB = 0;
+thread_control_block_t **first_task_TCB = 0;
+thread_control_block_t **current_low_task_TCB = 0;
+thread_control_block_t **current_high_task_TCB = 0;
 thread_control_block_t *terminated_task_list = 0;
+
+/*
+TODO:
+add counter for amount of tasks in each list (maybe a struct that contains a pointer to the first task and number of tasks)
+whenever a task is changed to, remove it from the list and add the previous one to the end of the correct list
+that means that we need to add a priority field for a task
+have a list of pointers to save the current task of each core
+maybe have the scheduler make an IPI so that only one core would be responsible on scheduling instead of each core having it's scheduling algorithm run
+*/
+
 
 void task_start_up_function(void (*function)(void), uint32 argc, ...)
 {
-  uint32 *argv = (uint32 *) &argc + 1;
-  for(uint32 i = 0; i < argc; i++)
+  uint32 *argv = (uint32 *)&argc + 1;
+  for (uint32 i = 0; i < argc; i++)
   {
     asm volatile("push %0" : : "r"(argv[i]));
   }
@@ -22,19 +33,19 @@ void task_start_up_function(void (*function)(void), uint32 argc, ...)
 
 void initialize_multitasking()
 {
-  current_task_TCB = (thread_control_block_t *)malloc(sizeof(thread_control_block_t));
-  first_task_TCB = current_task_TCB;
+  current_high_task_TCB = (thread_control_block_t *)malloc(sizeof(thread_control_block_t));
+  first_high_task_TCB = current_high_task_TCB;
 
-  current_task_TCB->kernel_top_stack = NULL;
-  current_task_TCB->virtual_address_space = NULL; // irrelavent for now
-  current_task_TCB->next_task = NULL;
-  current_task_TCB->status = RUNNING;
-  current_task_TCB->page_table = initialize_page_table();
+  current_high_task_TCB->kernel_top_stack = NULL;
+  current_high_task_TCB->virtual_address_space = NULL; // irrelavent for now
+  current_high_task_TCB->next_task = NULL;
+  current_high_task_TCB->status = RUNNING;
+  current_high_task_TCB->page_table = initialize_page_table();
 }
 
-void create_kernel_task(void (*start_function)(void), uint32 argc, ...)
+void create_kernel_task(uint8 high_priority, void (*start_function)(void), uint32 argc, ...)
 {
-  uint32 *argv = (uint32 *) &argc + 1;
+  uint32 *argv = (uint32 *)&argc + 1;
   thread_control_block_t *new_task = (thread_control_block_t *)malloc(sizeof(thread_control_block_t));
 
   new_task->stack_start = malloc(512);
@@ -43,9 +54,9 @@ void create_kernel_task(void (*start_function)(void), uint32 argc, ...)
   new_task->status = READY;
   new_task->next_task = NULL;
   new_task->page_table = initialize_page_table();
-  
+
   uint32 *stack_top = (uint32 *)(new_task->kernel_top_stack);
-  for(uint32 i = 0; i < argc; i++)
+  for (uint32 i = 0; i < argc; i++)
   {
     *(--stack_top) = argv[i];
   }
@@ -82,13 +93,13 @@ void yield()
   asm volatile("sti");
 }
 
-void delete_task_from_beginning(thread_control_block_t** head)
+void delete_task_from_beginning(thread_control_block_t **head)
 {
   thread_control_block_t *temp = *head;
   *head = temp->next_task;
 }
 
-void delete_task_from_end(thread_control_block_t** head)
+void delete_task_from_end(thread_control_block_t **head)
 {
   thread_control_block_t *end = *head;
   thread_control_block_t *prev = NULL;
@@ -102,7 +113,7 @@ void delete_task_from_end(thread_control_block_t** head)
   prev->next_task = NULL;
 }
 
-void delete_task(thread_control_block_t** head, thread_control_block_t *task)
+void delete_task(thread_control_block_t **head, thread_control_block_t *task)
 {
   if (*head == task)
   {
@@ -149,6 +160,7 @@ uint32 schedule()
     delete_task(&terminated_task_list, temp);
     free(temp->stack_start);
     free(temp);
+    
   }
 
   // add prev_task to terminated tasks list if it's dead
