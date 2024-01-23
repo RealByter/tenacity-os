@@ -37,5 +37,4 @@ void initialize_multitasking();
 void create_kernel_task(uint8 priority, void (*start_function)(void), uint32 argc, ...);
 extern void switch_to_task(thread_control_block_t* next_thread);
 uint32 schedule();
-void yield();
 void wait_ticks(uint32 amount);
