@@ -284,6 +284,7 @@ uint32 schedule()
 
 void yield(thread_control_block_t* task, uint8 core_id)
 {
+  const uint8 JUNK_VALUES = 2;
   asm volatile("cli");
   thread_control_block_t* current_task = current_tasks_TCB[core_id];
   if(current_task->status == DEAD)
@@ -302,6 +303,10 @@ void yield(thread_control_block_t* task, uint8 core_id)
       push_task(&first_low_priority_task_TCB, current_task);
     } // currently there's no other option
   }
+
+  asm volatile("pushf");
+  asm volatile("push %cs");
+
   switch_to_task(task);
   asm volatile("sti");
 }
