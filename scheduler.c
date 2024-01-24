@@ -79,14 +79,13 @@ void create_kernel_task(uint8 priority, void (*start_function)(void), uint32 arg
   context->eflags = 0x202;
   new_task->kernel_top_stack = (uint32)context;
 
-  
-  if(priority == HIGH_PRIORITY)
+  if (priority == HIGH_PRIORITY)
   {
-    if(first_high_priority_task_TCB == NULL)
+    if (first_high_priority_task_TCB == NULL)
     {
-      for(uint8 i = BSP_ID; i < NUM_OF_CORES; i++)
+      for (uint8 i = BSP_ID; i < NUM_OF_CORES; i++)
       {
-        if(current_tasks_TCB[i]->priority == LOW_PRIORITY)
+        if (current_tasks_TCB[i]->priority == LOW_PRIORITY)
         {
           yield(new_task, i);
           break;
@@ -94,21 +93,21 @@ void create_kernel_task(uint8 priority, void (*start_function)(void), uint32 arg
       }
     }
     push_task(&first_high_priority_task_TCB, new_task);
-  } 
-  else if(priority == LOW_PRIORITY)
+  }
+  else if (priority == LOW_PRIORITY)
   {
     push_task(&first_low_priority_task_TCB, new_task);
   } // there's no other option currently
 }
 
-thread_control_block_t* pop_task_from_beginning(thread_control_block_t **head)
+thread_control_block_t *pop_task_from_beginning(thread_control_block_t **head)
 {
   thread_control_block_t *temp = *head;
   *head = temp->next_task;
   return temp;
 }
 
-thread_control_block_t* pop_task_from_end(thread_control_block_t **head)
+thread_control_block_t *pop_task_from_end(thread_control_block_t **head)
 {
   thread_control_block_t *end = *head;
   thread_control_block_t *prev = NULL;
@@ -123,7 +122,7 @@ thread_control_block_t* pop_task_from_end(thread_control_block_t **head)
   return end;
 }
 
-thread_control_block_t* delete_task(thread_control_block_t **head, thread_control_block_t *task)
+thread_control_block_t *delete_task(thread_control_block_t **head, thread_control_block_t *task)
 {
   if (*head == task)
   {
@@ -153,16 +152,16 @@ thread_control_block_t* delete_task(thread_control_block_t **head, thread_contro
   return temp;
 }
 
-void push_task(thread_control_block_t **head, thread_control_block_t* task)
+void push_task(thread_control_block_t **head, thread_control_block_t *task)
 {
-  if(*head == NULL)
+  if (*head == NULL)
   {
     *head = task;
     return;
   }
 
-  thread_control_block_t* current = *head;
-  while(current->next_task != NULL)
+  thread_control_block_t *current = *head;
+  while (current->next_task != NULL)
   {
     current = current->next_task;
   }
@@ -176,7 +175,6 @@ void wait_ticks(uint32 amount)
   const end_tick = ticks + amount;
   while (ticks <= end_tick)
   {
-    printf("check\n");
   }
   waiting = 0;
 }
@@ -197,32 +195,32 @@ uint32 get_core_id()
   return core_id;
 }
 
-thread_control_block_t* process_next_task(uint8 core_id)
+thread_control_block_t *process_next_task(uint8 core_id)
 {
-  thread_control_block_t* current_task = current_tasks_TCB[core_id];
-  if(current_task->status == DEAD)
+  thread_control_block_t *current_task = current_tasks_TCB[core_id];
+  if (current_task->status == DEAD)
   {
     push_task(&terminated_task_list, current_task);
   }
   else
   {
     current_task->status = READY;
-    if(current_task->priority == HIGH_PRIORITY)
+    if (current_task->priority == HIGH_PRIORITY)
     {
       push_task(&first_high_priority_task_TCB, current_task);
     }
-    else if(current_task->priority == LOW_PRIORITY)
+    else if (current_task->priority == LOW_PRIORITY)
     {
       push_task(&first_low_priority_task_TCB, current_task);
     } // currently there's no other option
   }
 
   thread_control_block_t *next_task = NULL;
-  if(first_high_priority_task_TCB != NULL)
+  if (first_high_priority_task_TCB != NULL)
   {
     next_task = pop_task_from_beginning(&first_high_priority_task_TCB);
   }
-  else if(first_low_priority_task_TCB != NULL)
+  else if (first_low_priority_task_TCB != NULL)
   {
     next_task = pop_task_from_beginning(&first_low_priority_task_TCB);
   } // handle else (idle task)
@@ -234,9 +232,9 @@ uint32 schedule()
 {
   ticks++;
   printf("");
-  if(!ap_awaken)
+  if (!ap_awaken)
     return;
-  
+
   do
   {
     __asm__ __volatile__("pause" : : : "memory");
@@ -245,9 +243,8 @@ uint32 schedule()
   uint32 icr_low = 0xFF;
   // icr_low |= (0x03 << 18);
   // while(1);
-  printf("waiting: %d\n", waiting);
   lapic_write_reg(LAPIC_ICR_HIGH, 1 << 24);
-  lapic_write_reg(LAPIC_ICR_LOW, 0xFF);
+  lapic_write_reg(LAPIC_ICR_LOW, 0x000050FF);
   // clean terminated tasks
   // thread_control_block_t *temp;
   // while (terminated_task_list != NULL)
@@ -282,23 +279,23 @@ uint32 schedule()
   // return next_BSP_task;
 }
 
-void yield(thread_control_block_t* task, uint8 core_id)
+void yield(thread_control_block_t *task, uint8 core_id)
 {
   const uint8 JUNK_VALUES = 2;
   asm volatile("cli");
-  thread_control_block_t* current_task = current_tasks_TCB[core_id];
-  if(current_task->status == DEAD)
+  thread_control_block_t *current_task = current_tasks_TCB[core_id];
+  if (current_task->status == DEAD)
   {
     push_task(&terminated_task_list, current_task);
   }
   else
   {
     current_task->status = READY;
-    if(current_task->priority == HIGH_PRIORITY)
+    if (current_task->priority == HIGH_PRIORITY)
     {
       push_task(&first_high_priority_task_TCB, current_task);
     }
-    else if(current_task->priority == LOW_PRIORITY)
+    else if (current_task->priority == LOW_PRIORITY)
     {
       push_task(&first_low_priority_task_TCB, current_task);
     } // currently there's no other option

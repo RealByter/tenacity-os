@@ -135,8 +135,6 @@ void irq_handler(registers_t* r)
   // if (r->int_no >= 40)
   //   outb(0xA0, 0x20); /* slave */
   // outb(0x20, 0x20);   /* master */
-  printf("here");
-  printf("\n%d\n", r->int_no);
   if (interrupt_handlers[r->int_no] != 0)
   {
     isr_t handler = interrupt_handlers[r->int_no];
