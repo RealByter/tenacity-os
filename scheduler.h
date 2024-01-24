@@ -30,11 +30,12 @@ typedef struct IPI_data {
   uint8 done;
 } __attribute__((packed)) IPI_data;
 
-extern thread_control_block_t* current_task_TCB;
+extern thread_control_block_t *current_tasks_TCB[NUM_OF_CORES];
 extern IPI_data ipi_buffer[NUM_OF_CORES];
 
 void initialize_multitasking();
 void create_kernel_task(uint8 priority, void (*start_function)(void), uint32 argc, ...);
 extern void switch_to_task(thread_control_block_t* next_thread);
 uint32 schedule();
+extern uint32 get_core_id();
 void wait_ticks(uint32 amount);

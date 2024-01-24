@@ -2,6 +2,8 @@
 [extern isr_handler]
 [extern irq_handler]
 [extern LAPIC_BASE_ADDRESS]
+[extern current_tasks_TCB]
+[extern get_core_id]
 
 ; Common ISR code
 isr_common_stub:
@@ -29,8 +31,6 @@ isr_common_stub:
 	sti
 	iret ; pops 5 things at once: CS, EIP, EFLAGS, SS, and ESP
 
-[extern current_task_TCB]
-
 ; Common IRQ code. Identical to ISR code except for the 'call' 
 ; and the 'pop ebx'
 irq_common_stub:
@@ -47,24 +47,26 @@ irq_common_stub:
     push esp
     call irq_handler ; Different than the ISR code
     ; mov esp, eax
-    pop ebx
-    ; cmp eax, 0
-    ; je skip
-    ; ; Switch task
-    ; ; Save previous task's state
-    ; mov edi, [current_task_TCB]
-    ; mov [edi], esp
+    pop ebx ; get rid of the esp value
+    cmp eax, 0
+    je skip
+    ; Switch task
+    
+    push eax
+    call get_core_id
+    mov ebx, eax
 
     ; Save previous task's state
-    mov edi, [current_task_TCB]
+    mov edi, [current_tasks_TCB + ebx * 4] 
     mov [edi], esp
 
     ; Load next task's state
+    pop eax
     mov esi, eax
-    mov [current_task_TCB], esi
+    mov [current_tasks_TCB + ebx * 4], esi
     mov esp, [esi]
     ; Load the page directory of the next task
-    mov eax, [esi + current_task_TCB]  ; eax = address of the page directory for the next task
+    mov eax, [esi + current_tasks_TCB + ebx * 4]  ; eax = address of the page directory for the next task
 
     ; Use the two-step process to load CR3
     mov ebx, eax
