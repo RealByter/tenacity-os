@@ -8,6 +8,7 @@
 #include "ext2.h"
 #include "scheduler.h"
 #include "lapic.h"
+#include "ioapic.h"
 
 /* The I/O ports */
 #define FB_COMMAND_PORT 0x3D4
@@ -38,11 +39,11 @@ int main()
   init();
   ata_init();
   memcpy((void *)0x8000, (void *)&ap_trampoline_start, 4096);
-  init_lapic();
+  // init_lapic();
 
   // ext2_firstInit();
   ext2_init();
-
+  init_ioapic();
   printf("one processor\n");
   while (!aprunning)
   {

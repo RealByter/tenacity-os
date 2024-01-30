@@ -24,7 +24,7 @@ void initialize_multitasking()
   current_task_TCB->virtual_address_space = NULL; // irrelavent for now
   current_task_TCB->next_task = NULL;
   current_task_TCB->status = RUNNING;
-  current_task_TCB->page_table = initialize_page_table();
+  // current_task_TCB->page_table = initialize_page_table();
 }
 
 void create_kernel_task(void (*start_function)(void))
@@ -36,7 +36,7 @@ void create_kernel_task(void (*start_function)(void))
   new_task->virtual_address_space = NULL; // irrelavent for now
   new_task->status = READY;
   new_task->next_task = NULL;
-  new_task->page_table = initialize_page_table();
+  // new_task->page_table = initialize_page_table();
   
   uint32 *stack_top = (uint32 *)(new_task->kernel_top_stack);
   *(--stack_top) = (uint32)start_function;

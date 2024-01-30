@@ -1,0 +1,65 @@
+#include "ioapic.h"
+#include "string.h"
+
+uint32 ioapic_ptr = 0;
+uint8 numcore = 0;
+uint32 lapic_ptr = 0;
+uint8 lapic_ids[256] = {0};
+
+RSDP *findRSDP()
+{
+  for (uint32 addr = 0xE0000; addr < 0x100000; addr += 16)
+  {
+    if (memcmp(addr, "RSD PTR ", 8)) // without the null terminator
+    {
+      RSDP *rsdp = (RSDP *)addr;
+
+      uint8 sum = 0;
+      for (uint32 i = 0; i < sizeof(RSDP); i++)
+      {
+        sum += ((uint8 *)rsdp)[i];
+      }
+
+      if (sum == 0)
+      {
+        return rsdp;
+      }
+    }
+  }
+
+  return 0;
+}
+
+void detect_ioapic(uint8 *rsdt)
+{
+  uint8 *ptr;
+  uint8 *ptr2;
+  uint32 len;
+
+  for(len = *((uint32*)(rsdt + 4)), ptr2 = rsdt + 36; ptr2 < rsdt + len; ptr2 += 4)
+  {
+    ptr = (uint8*)(*((uint32*)ptr2));
+    if(memcmp(ptr, "APIC", 4)) // without the null terminator
+    {
+      lapic_ptr = (uint32)(*((uint32*)(ptr+0x24)));
+      ptr2 = ptr + *((uint32*)(ptr + 4));
+
+      for(ptr += 44; ptr < ptr2; ptr += ptr[1])
+      {
+        switch(ptr[0])
+        {
+          case 0: if(ptr[4] & 1) lapic_ids[numcore++] = ptr[3]; break; // Processor Local APIC
+          case 1: ioapic_ptr = (uint32)*((uint32*)(ptr + 4)); break;
+          case 2: lapic_ptr = *((uint32*)(ptr + 4)); break;
+        }
+      }
+      break;
+    }
+  }
+}
+
+void init_ioapic()
+{
+  RSDP *rsdp = findRSDP();
+  detect_ioapic(rsdp->rsdt_address);
+}
