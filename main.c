@@ -44,14 +44,13 @@ int main()
   init();
   ata_init();
   memcpy((void *)0x8000, (void *)&ap_trampoline_start, 4096);
-  // init_lapic();
+  init_lapic();
 
   // ext2_firstInit();
   ext2_init();
   init_ioapic();
   register_interrupt_handler(IRQ1, check);
   ioapic_write(0x12, IRQ1, 0);
-
       printf("one processor\n");
   while (!aprunning)
   {
