@@ -60,7 +60,6 @@ void get_base_address()
   uint32 ecx = 0x1B;
   asm volatile("rdmsr" : "=a"(eax), "=d"(edx) : "c"(ecx));
   LAPIC_BASE_ADDRESS = eax & 0xfffff000;
-  printf("base address: %d\n", LAPIC_BASE_ADDRESS);
 }
 
 void activate_lapic()
@@ -88,6 +87,11 @@ void activate_timer()
   lapic_write_reg(LAPIC_TIMER_INITIAL_COUNT, 32768);
 
   asm volatile("sti");
+}
+
+void disable_timer()
+{
+  lapic_write_reg(LAPIC_TIMER_INITIAL_COUNT, 0);
 }
 
 void initialize_cores()
@@ -120,4 +124,5 @@ void init_lapic()
   activate_lapic();
   activate_timer();
   initialize_cores();
+  disable_timer();
 }

@@ -49,19 +49,22 @@ void main1(uint32 num, uint32 num1)
   }
 }
 
+void ipi_check()
+{
+  printf("Received the ipi!\n");
+}
+
 int main()
 {
   init_gdt();
-  // init_idt();
   clear_screen();
   isr_install();
   serial_configure(SERIAL_COM1_BASE, Baud_115200);
-  clear_screen();
   init();
   ata_init();
   memcpy((void *)0x8000, (void *)&ap_trampoline_start, 4096);
   init_lapic();
-
+  register_interrupt_handler(0xFF, ipi_check);
   // init_timer(50, actual_main);
   // uint32 checksum = 1234;
   // create_kernel_task(main1, 0);
@@ -82,7 +85,10 @@ int main()
   // {
   // };
   // printf("two processors\n");
-  while(!aprunning);
+  while(!aprunning)
+  {
+    printf("waiting");
+  }
   // while(!second_core_id);
   initialize_multitasking();
   // printf("second core id: %d\n", second_core_id);
@@ -95,21 +101,13 @@ int main()
 }
 
 extern void ap_startup();
-void ipi_check()
-{
-  printf("Received the ipi!\n");
-}
 
 void ap_startup()
 {
   set_idt();
   activate_lapic();
-  // activate_timer();
-  // printf("check");
-  // printf("core id: %d\n", get_core_id());
-  // printf("second core id: %d\n", get_core_id());
-
-  register_interrupt_handler(0xFE, ipi_check);
+  activate_timer();
+  
   aprunning++;
   while (1)
   {
