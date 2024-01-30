@@ -30,13 +30,8 @@ uint32 aprunning = 0;
 
 void check()
 {
-  
-  // while(!(inb(0x64) & 0x01));
-  // while (!(inb(0x64) & 0x01)) {
-  //       // Wait until bit 0 becomes set
-  //       inb(0x60);
-  //   }
   uint32 scan_code = inb(0x60);
+  printf("%d %x ", scan_code, scan_code);
   printf("");
 }
 

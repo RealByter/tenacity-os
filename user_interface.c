@@ -17,6 +17,9 @@ void printf(const char* str, ...)
       case 'd':
         printInt(*(uint32 *) arg++);
         break;
+      case 'x':
+        printHex(*(uint32 *) arg++);
+        break;
       case 's':
         printString(*(char **) arg++);
         break;
@@ -101,6 +104,35 @@ void printInt(uint32 number)
   {
     numInStr[currentDigit++] = number % 10 + '0';
     number /= 10;
+  }
+  for(int i = currentDigit - 1; i >= 0; i--)
+  {
+    serial_write_byte(SERIAL_COM1_BASE, numInStr[i]);
+    fb_write_char(numInStr[i]);
+  }
+}
+
+char DEC_TO_HEX[16] = {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F'};
+
+void printHex(uint32 number)
+{
+  char numInStr[MAX_INT_SIZE] = { 0 };
+  uint32 currentDigit = 0;
+  
+  serial_write_byte(SERIAL_COM1_BASE, '0');
+  serial_write_byte(SERIAL_COM1_BASE, 'x');
+  fb_write_char('0');
+  fb_write_char('x');
+
+  if(!number)
+  {
+    serial_write_byte(SERIAL_COM1_BASE, '0');
+    fb_write_char('0');
+  }
+  while(number)
+  {
+    numInStr[currentDigit++] = DEC_TO_HEX[number % 16];
+    number /= 16;
   }
   for(int i = currentDigit - 1; i >= 0; i--)
   {
