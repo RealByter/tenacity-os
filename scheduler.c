@@ -79,6 +79,9 @@ void create_kernel_task(uint8 priority, void (*start_function)(void), uint32 arg
   context->eflags = 0x202;
   new_task->kernel_top_stack = (uint32)context;
 
+  if(!ap_awaken)
+    return;
+
   if (priority == HIGH_PRIORITY)
   {
     if (first_high_priority_task_TCB == NULL)
@@ -87,6 +90,7 @@ void create_kernel_task(uint8 priority, void (*start_function)(void), uint32 arg
       {
         if (current_tasks_TCB[i]->priority == LOW_PRIORITY)
         {
+          // TODO: If i == core_id then yield otherwise IPI to the other core
           yield(new_task, i);
           break;
         }
@@ -228,7 +232,7 @@ thread_control_block_t *process_next_task(uint8 core_id)
   return next_task;
 }
 
-uint32 schedule()
+void schedule()
 {
   ticks++;
   printf("");
@@ -244,7 +248,7 @@ uint32 schedule()
   // icr_low |= (0x03 << 18);
   // while(1);
   lapic_write_reg(LAPIC_ICR_HIGH, 1 << 24);
-  lapic_write_reg(LAPIC_ICR_LOW, 0x000050FF);
+  lapic_write_reg(LAPIC_ICR_LOW, 0x000000FF);
   // clean terminated tasks
   // thread_control_block_t *temp;
   // while (terminated_task_list != NULL)
@@ -277,6 +281,7 @@ uint32 schedule()
   // }
 
   // return next_BSP_task;
+  return;
 }
 
 void yield(thread_control_block_t *task, uint8 core_id)

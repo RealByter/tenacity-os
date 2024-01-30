@@ -54,6 +54,7 @@ extern void irq13();
 extern void irq14();
 extern void irq15();
 /* APIC */
+extern void ipi1();
 extern void spurious_vector();
 
 #define IRQ0 32

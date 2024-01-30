@@ -2,6 +2,7 @@
 #include "idt.h"
 #include "user_interface.h"
 #include "lapic.h"
+#include "scheduler.h"
 
 isr_t interrupt_handlers[256];
 
@@ -71,6 +72,7 @@ void isr_install()
   set_idt_gate(47, (uint32)irq15);
 
   // APIC
+  set_idt_gate(254, (uint32)ipi1);
   set_idt_gate(255, (uint32)spurious_vector);
 
   set_idt(); // Load with ASM
@@ -116,7 +118,7 @@ char *exception_messages[] = {
 
 void isr_handler(registers_t* r)
 {
-  printf("received interrupt: %d\n", r->int_no);
+  printf("in %d, received interrupt: %d\n", get_core_id(), r->int_no);
   printf("%s\n", exception_messages[r->int_no]);
   printf("%d\n", r->err_code);
   while(1);
@@ -129,6 +131,7 @@ void register_interrupt_handler(uint8 n, isr_t handler)
 
 void irq_handler(registers_t* r)
 {
+  printf("%d,", r->int_no);
   /* After every interrupt we need to send an EOI to the PICs
    * or they will not send another interrupt again */
   // not anymore because we're using APIC
