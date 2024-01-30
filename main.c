@@ -30,7 +30,14 @@ uint32 aprunning = 0;
 
 void check()
 {
-  printf("lets goo");
+  
+  // while(!(inb(0x64) & 0x01));
+  // while (!(inb(0x64) & 0x01)) {
+  //       // Wait until bit 0 becomes set
+  //       inb(0x60);
+  //   }
+  uint32 scan_code = inb(0x60);
+  printf("");
 }
 
 int main()
@@ -51,6 +58,7 @@ int main()
   init_ioapic();
   register_interrupt_handler(IRQ1, check);
   ioapic_write(0x12, IRQ1, 0);
+  asm volatile("sti");
       printf("one processor\n");
   while (!aprunning)
   {

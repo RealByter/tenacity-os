@@ -6,18 +6,18 @@ volatile uint32 *ioregsel = 0;
 volatile uint32 *ioregwin = 0;
 uint8 numcore = 0;
 uint32 lapic_ptr = 0;
-uint8 lapic_ids[256] = {0};
+local_apic_entry_t* lapics[256] = {0};
 
-RSDP *findRSDP()
+rsdp_t *findRSDP()
 {
   for (uint32 addr = 0xE0000; addr < 0x100000; addr += 16)
   {
     if (memcmp(addr, "RSD PTR ", 8)) // without the null terminator
     {
-      RSDP *rsdp = (RSDP *)addr;
+      rsdp_t *rsdp = (rsdp_t *)addr;
 
       uint8 sum = 0;
-      for (uint32 i = 0; i < sizeof(RSDP); i++)
+      for (uint32 i = 0; i < sizeof(rsdp_t); i++)
       {
         sum += ((uint8 *)rsdp)[i];
       }
@@ -32,13 +32,13 @@ RSDP *findRSDP()
   return 0;
 }
 
-MADT *findMADT(uint32 rsdt)
+madt_t *findMADT(uint32 rsdt)
 {
-  uint8* entry_ptr = (uint8*)(rsdt + sizeof(APICSDTHeader));
+  uint8* entry_ptr = (uint8*)(rsdt + sizeof(apic_sdt_header_t));
 
-  for (; entry_ptr < rsdt + ((APICSDTHeader*)rsdt)->length; entry_ptr += sizeof(uint32))
+  for (; entry_ptr < rsdt + ((apic_sdt_header_t*)rsdt)->length; entry_ptr += sizeof(uint32))
   {
-    APICSDTHeader* table = *((APICSDTHeader**)entry_ptr);
+    apic_sdt_header_t* table = *((apic_sdt_header_t**)entry_ptr);
 
     if (memcmp(table->signature, "APIC", 4))
     {
@@ -47,44 +47,44 @@ MADT *findMADT(uint32 rsdt)
   }
 }
 
-void detect_ioapic(uint8 *rsdt)
+void parse_madt(uint32 madt_ptr)
 {
-  uint8 *ptr;
-  uint8 *ptr2;
-  uint32 len;
+  madt_t* madt = (madt_t*)madt_ptr;
+  uint32 current_entry_ptr = madt_ptr + sizeof(madt_t);
 
-  for (len = *((uint32 *)(rsdt + 4)), ptr2 = rsdt + 36; ptr2 < rsdt + len; ptr2 += 4)
+  while(current_entry_ptr < madt_ptr + madt->header.length) 
   {
-    ptr = (uint8 *)(*((uint32 *)ptr2));
-    if (memcmp(ptr, "APIC", 4)) // without the null terminator
-    {
-      lapic_ptr = (uint32)(*((uint32 *)(ptr + 0x24)));
-      ptr2 = ptr + *((uint32 *)(ptr + 4));
+    madt_entry_t* entry = (madt_entry_t*)current_entry_ptr;
 
-      for (ptr += 44; ptr < ptr2; ptr += ptr[1])
-      {
-        switch (ptr[0])
+    switch(entry->type)
+    {
+      case IO_APIC_TYPE:
+        io_apic_entry_t* io_apic_entry = (io_apic_entry_t*)entry;
+        ioapic_ptr = io_apic_entry->io_apic_address;
+        break;
+      case LOCAL_APIC_TYPE:
+        local_apic_entry_t* local_apic_entry = (local_apic_entry_t*)entry;
+        lapics[numcore++] = local_apic_entry;
+        break;
+      case INTERRUPT_SOURCE_OVERRIDE_TYPE:
+        interrupt_source_override_entry_t* interrupt_source_override_entry = (interrupt_source_override_entry_t*)entry;
+        if(interrupt_source_override_entry->source == 1)
         {
-        case 0:
-          if (ptr[4] & 1)
-            lapic_ids[numcore++] = ptr[3];
-          break; // Processor Local APIC
-        case 1:
-          ioapic_ptr = (uint32) * ((uint32 *)(ptr + 4));
-          break;
-          // case 2: lapic_ptr = *((uint32*)(ptr + 4)); break;
-        }
-      }
-      break;
+          printf("different source for the keyboard interrupt\n"); // if this gets printed, create a mechanism to use the override interrupt vector
+        } 
+        break;
     }
+
+    current_entry_ptr += entry->length;
   }
 }
 
 void init_ioapic()
 {
-  RSDP *rsdp = findRSDP();
-  MADT *madt = findMADT(rsdp->rsdt_addr);
-  printf("lapic address: %d",madt->lapic_addr);
+  rsdp_t *rsdp = findRSDP();
+  madt_t *madt = findMADT(rsdp->rsdt_addr);
+  parse_madt(madt);
+  printf("lapic address: %d, %d, %d ",madt->lapic_addr, madt->flags, ioapic_ptr);
   // detect_ioapic(rsdp->);
   // printf("%d, %d, %d;", ioapic_ptr, lapic_ptr, numcore);
   ioregsel = (volatile uint32 *)(ioapic_ptr + IOREGSEL);
