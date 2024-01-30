@@ -2,6 +2,8 @@
 #include "string.h"
 
 uint32 ioapic_ptr = 0;
+volatile uint32* ioregsel = 0;
+volatile uint32* ioregwin = 0;
 uint8 numcore = 0;
 uint32 lapic_ptr = 0;
 uint8 lapic_ids[256] = {0};
@@ -62,4 +64,14 @@ void init_ioapic()
 {
   RSDP *rsdp = findRSDP();
   detect_ioapic(rsdp->rsdt_address);
+  ioregsel = (volatile uint32*)(ioapic_ptr + IOREGSEL);
+  ioregwin = (volatile uint32*)(ioapic_ptr + IOREGWIN);
+}
+
+void ioapic_write(uint32 index, uint32 low, uint32 high)
+{
+  *ioregsel = index;
+  *ioregwin = low;
+  *ioregsel = index + 1;
+  *ioregsel = high;
 }

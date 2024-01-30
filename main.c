@@ -28,6 +28,11 @@ extern uint8 ap_trampoline_end;
 
 uint32 aprunning = 0;
 
+void check()
+{
+  printf("lets goo");
+}
+
 int main()
 {
   init_gdt();
@@ -44,12 +49,16 @@ int main()
   // ext2_firstInit();
   ext2_init();
   init_ioapic();
-  printf("one processor\n");
+  register_interrupt_handler(IRQ1, check);
+  ioapic_write(0x12, IRQ1, 0);
+
+      printf("one processor\n");
   while (!aprunning)
   {
   };
   printf("two processors\n");
-  while(1);
+  while (1)
+    ;
   // asm volatile ("int $33");
 
   return 0;
