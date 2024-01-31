@@ -13,7 +13,7 @@
 unsigned char keyboard_read_scan_code(void)
 {
   unsigned char input = inb(KEYBOARD_DATA_PORT);
-  outb(PIC1_PORT_A, PIC_ACK);
+  outb(2, 3);
   return input;
 }
 

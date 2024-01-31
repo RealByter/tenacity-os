@@ -13,9 +13,9 @@ isr_common_stub:
 	popad
 	add esp, 8 ; clears the interrupt number and error code
   ; set the interrupt flag
-	mov eax, dword [esp + 4] ; eflags
-  or eax, 1 << 9
-  mov dword [esp + 4], eax
+	; mov eax, dword [esp + 4] ; eflags
+  ; or eax, 1 << 9
+  ; mov dword [esp + 4], eax
 	iret 
 
 [extern current_task_TCB]
@@ -33,9 +33,9 @@ irq_common_stub:
     popad
     add esp, 8 ; clears the interrupt number and error code
     ; set the interrupt flag
-    mov eax, dword [esp + 4] ; eflags
-    or eax, 1 << 9
-    mov dword [esp + 4], eax
+    ; mov eax, dword [esp + 4] ; eflags
+    ; or eax, 1 << 9
+    ; mov dword [esp + 4], eax
     iret 
 	
 ; We don't get information about which interrupt was caller
