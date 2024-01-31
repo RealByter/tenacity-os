@@ -6,7 +6,7 @@
 #include "keyboard.h"
 #include "types.h"
 
-#define BUFFER_LEN 64
+#define BUFFER_LEN 128
 
 void printf(const char* str, ...);
 void printInt(uint32 number);

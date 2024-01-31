@@ -19,7 +19,7 @@
 #define KB_SHIFT_CODE 0x2A
 #define KB_CTRL_CODE 0x1D
 #define KB_ALT_CODE 0x38
-#define KB_CAPS_LOCK_CODE 0x3A
+#define KB_CAPS_LOCK_CODE 0x3A // maybe 0x1D
 
 
 typedef struct key_event_t
@@ -29,5 +29,7 @@ typedef struct key_event_t
 } key_event_t;
 
 void init_keyboard();
+uint8 is_buffer_empty();
+key_event_t pop_key();
 
 #endif /* INCLUDE_KEYBOARD_H */

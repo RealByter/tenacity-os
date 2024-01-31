@@ -3,6 +3,7 @@
 #include "ioapic.h"
 #include "isr.h"
 #include "user_interface.h"
+#include "heap.h"
 
 key_event_t keyboard_buffer[MAX_KB_BUFFER_SIZE];
 uint8 buf_position = 0;
@@ -37,6 +38,7 @@ void keyboard_driver()
       keyboard_buffer[buf_position].code = scan_code;
       keyboard_buffer[buf_position].status_mask = current_modifiers;
       buf_position = (buf_position + 1) % MAX_KB_BUFFER_SIZE;
+      printf("%x ", scan_code);
     }
   }
   else // BREAK CODE (release)
@@ -60,4 +62,19 @@ void init_keyboard()
 {
   register_interrupt_handler(IRQ1, keyboard_driver);
   ioapic_write(0x12, IRQ1, 0);
+}
+
+uint8 is_buffer_empty()
+{
+  return buf_position;
+}
+
+key_event_t pop_key()
+{
+  // It shouldn't even pop if the buffer is empty but just in case
+  if(buf_position == 0)
+  {
+    return keyboard_buffer[0];
+  }
+  return keyboard_buffer[--buf_position];
 }

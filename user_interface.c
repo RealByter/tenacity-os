@@ -1,84 +1,90 @@
 #include "user_interface.h"
 
-void printf(const char* str, ...)
+void printf(const char *str, ...)
 {
-  void **arg = (void **) &str + 1;
-  for (char *p = str; *p; p++) 
+  void **arg = (void **)&str + 1;
+  for (char *p = str; *p; p++)
   {
-    if (*p != '%') 
+    if (*p != '%')
     {
       fb_write_char(*p);
       serial_write_byte(SERIAL_COM1_BASE, *p);
       continue;
     }
 
-    switch (*++p) 
+    switch (*++p)
     {
-      case 'd':
-        printInt(*(uint32 *) arg++);
-        break;
-      case 'x':
-        printHex(*(uint32 *) arg++);
-        break;
-      case 's':
-        printString(*(char **) arg++);
-        break;
-      case 'c':
-        serial_write_byte(SERIAL_COM1_BASE, *(char*)arg);
-        fb_write_char(*(char *) arg++);
-        break;
-      case '%':
-        serial_write_byte(SERIAL_COM1_BASE, '%');
-        fb_write_char('%');
-        break;
-      default:
-        serial_write_byte(SERIAL_COM1_BASE, *p);
-        fb_write_char(*p);
-        break;
+    case 'd':
+      printInt(*(uint32 *)arg++);
+      break;
+    case 'x':
+      printHex(*(uint32 *)arg++);
+      break;
+    case 's':
+      printString(*(char **)arg++);
+      break;
+    case 'c':
+      serial_write_byte(SERIAL_COM1_BASE, *(char *)arg);
+      fb_write_char(*(char *)arg++);
+      break;
+    case '%':
+      serial_write_byte(SERIAL_COM1_BASE, '%');
+      fb_write_char('%');
+      break;
+    default:
+      serial_write_byte(SERIAL_COM1_BASE, *p);
+      fb_write_char(*p);
+      break;
     }
   }
 }
 
-void scanf(const char* str, ...)
+void scanf(const char *str, ...)
 {
-    void **arg = (void **)&str + 1;
+  void **arg = (void **)&str + 1;
 
-  while (*str != '\0') {
-    if (*str != '%') {
+  while (*str != '\0')
+  {
+    if (*str != '%')
+    {
       scanChar();
       str++;
       continue;
     }
 
     str++;
-    switch (*str) {
-      case 'd': {
-        int *value = (int *)*arg;
-        *value = scanInt();
-        arg = (void **)((int *)arg + 1);
-        break;
-      }
-      case 's': {
-        char *value = (char *)*arg;
-        scanString(value);
-        arg = (void **)((char *)arg + 1);
-        break;
-      }
-      case 'c': {
-        char *value = (char *)*arg;
-        *value = scanChar();
-        arg = (void **)((char *)arg + 1);
-        break;
-      }
+    switch (*str)
+    {
+    case 'd':
+    {
+      int *value = (int *)*arg;
+      *value = scanInt();
+      arg = (void **)((int *)arg + 1);
+      break;
+    }
+    case 's':
+    {
+      char *value = (char *)*arg;
+      scanString(value);
+      arg = (void **)((char *)arg + 1);
+      break;
+    }
+    case 'c':
+    {
+      char *value = (char *)*arg;
+      *value = scanChar();
+      arg = (void **)((char *)arg + 1);
+      break;
+    }
     }
     str++;
   }
 }
 
-void printString(const char* str)
+void printString(const char *str)
 {
   unsigned int currentPos = 0;
-  while(str[currentPos])
+  while (str[currentPos])
   {
     serial_write_byte(SERIAL_COM1_BASE, str[currentPos]);
     fb_write_char(str[currentPos++]);
@@ -87,25 +93,25 @@ void printString(const char* str)
 
 void printInt(uint32 number)
 {
-  char numInStr[MAX_INT_SIZE] = { 0 };
+  char numInStr[MAX_INT_SIZE] = {0};
   uint32 currentDigit = 0;
-  if(number < 0)
+  if (number < 0)
   {
     serial_write_byte(SERIAL_COM1_BASE, '-');
     fb_write_char('-');
     number *= -1;
   }
-  if(!number)
+  if (!number)
   {
     serial_write_byte(SERIAL_COM1_BASE, '0');
     fb_write_char('0');
   }
-  while(number)
+  while (number)
   {
     numInStr[currentDigit++] = number % 10 + '0';
     number /= 10;
   }
-  for(int i = currentDigit - 1; i >= 0; i--)
+  for (int i = currentDigit - 1; i >= 0; i--)
   {
     serial_write_byte(SERIAL_COM1_BASE, numInStr[i]);
     fb_write_char(numInStr[i]);
@@ -116,50 +122,87 @@ char DEC_TO_HEX[16] = {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B
 
 void printHex(uint32 number)
 {
-  char numInStr[MAX_INT_SIZE] = { 0 };
+  char numInStr[MAX_INT_SIZE] = {0};
   uint32 currentDigit = 0;
-  
+
   serial_write_byte(SERIAL_COM1_BASE, '0');
   serial_write_byte(SERIAL_COM1_BASE, 'x');
   fb_write_char('0');
   fb_write_char('x');
 
-  if(!number)
+  if (!number)
   {
     serial_write_byte(SERIAL_COM1_BASE, '0');
     fb_write_char('0');
   }
-  while(number)
+  while (number)
   {
     numInStr[currentDigit++] = DEC_TO_HEX[number % 16];
     number /= 16;
   }
-  for(int i = currentDigit - 1; i >= 0; i--)
+  for (int i = currentDigit - 1; i >= 0; i--)
   {
     serial_write_byte(SERIAL_COM1_BASE, numInStr[i]);
     fb_write_char(numInStr[i]);
   }
 }
 
+char unshifted_chars[] = {
+    0, 0, '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 0, 0, 'q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', '[', ']', '\n', 0, 'a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ';', '\'', '`', 0, '\\', 'z', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.', '/', 0, 0, 0, ' '};
 
-void scanString(char* str)
+char shifted_chars[] = {
+    0, 0, '!', '@', '#', '$', '%', '^', '&', '*', '(', ')', '_', '+', 0, 0, 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '{', '}', '\n', 0, 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ':', '"', '~', 0, '|', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', '<', '>', '?', 0, 0, 0, ' '};
+
+convert_key_event_to_ascii(key_event_t event)
 {
-  unsigned char current_ascii_char = 0;
-  unsigned int current_length = 0;
-
-  while (current_length < BUFFER_LEN)
+  char ascii = ' ';
+  if ((event.status_mask & (1 << KB_SHIFT_MASK))) // shift key pressed
   {
-    current_ascii_char = scanChar();
+    ascii = shifted_chars[event.code];
+    if ('A' >= ascii && ascii <= 'Z' && (event.status_mask & (1 << KB_CAPS_LOCK_MASK))) // caps lock on and letter pressed
+    {
+      ascii = unshifted_chars[event.code]; // lower case instead
+    }
+  }
+  else
+  {
+    ascii = unshifted_chars[event.code];
+    if ('a' >= ascii && ascii <= 'z' && (event.status_mask & (1 << KB_CAPS_LOCK_MASK))) // caps lock on and letter pressed
+    {
+      ascii = shifted_chars[event.code]; // upper case instead
+    }
+  }
+}
+
+void scanString(char *str)
+{
+  key_event_t cur_key_event;
+  char cur_ascii = ' ';
+  unsigned int cur_length = 0;
+
+  while (cur_length < BUFFER_LEN)
+  {
+    if (is_buffer_empty())
+      continue;
+
+    cur_key_event = pop_key();
+    if (cur_key_event.code == 0xE && cur_length > 0)
+    {
+      fb_delete_char();
+      cur_length--;
+      break;
+    }
+
+    cur_ascii = convert_key_event_to_ascii(cur_key_event);
     if (current_ascii_char == '\n')
     {
       break;
     }
-    str[current_length++] = current_ascii_char;
+    // str[current_length++] = current_ascii_char;
   }
-  str[current_length] = 0;
+  // str[current_length] = 0;
   return;
 }
-
 
 int scanInt()
 {
@@ -171,7 +214,7 @@ int scanInt()
   while (current_length <= MAX_INT_SIZE)
   {
     current_ascii_char = scanChar();
-    if(!current_length && current_ascii_char == '-')
+    if (!current_length && current_ascii_char == '-')
     {
       ++isNegative;
     }
@@ -187,21 +230,21 @@ int scanInt()
     }
   }
 
-  if(isNegative)
+  if (isNegative)
   {
     result *= -1;
-  }  
+  }
   return result;
 }
-
 
 unsigned char scanChar()
 {
   unsigned char scan_code = 0;
   unsigned char letter = 0;
-  while(letter == 0)
+  while (letter == 0)
   {
-    while (!(inb(0x64) & 0x01));
+    while (!(inb(0x64) & 0x01))
+      ;
     // scan_code = keyboard_read_scan_code();
     // letter = keyboard_scan_code_to_ascii(scan_code);
   }
