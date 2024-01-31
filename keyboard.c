@@ -1,38 +1,27 @@
 #include "io.h"
-#include "isr.h"
 #include "keyboard.h"
+#include "ioapic.h"
+#include "isr.h"
 
-#define KEYBOARD_DATA_PORT 0x60
+key_event_t keyboard_buffer[MAX_KB_BUFFER_SIZE];
+uint8 buf_position = 0;
 
-/** read_scan_code:
- *  Reads a scan code from the keyboard
- *
- *  @return The scan code (NOT an ASCII character!)
- */
-
-unsigned char keyboard_read_scan_code(void)
+void keyboard_driver()
 {
-  unsigned char input = inb(KEYBOARD_DATA_PORT);
-  outb(PIC1_PORT_A, PIC_ACK);
-  return input;
+  uint32 scan_code = inb(KB_DATA_PORT);
+  keyboard_buffer[buf_position].code = scan_code;
+  buf_position = (buf_position + 1) % MAX_KB_BUFFER_SIZE;
+  for(int i = 0; i < buf_position; i++)
+  {
+    printf("scan_code %d: %x ", i, keyboard_buffer[i].code);
+  }
+  printf("\n");
+  // uint32 scan_code = inb(0x60);
+  printf("");
 }
 
-unsigned char keyboard_scan_code_to_ascii(unsigned char scan_code)
+void init_keyboard()
 {
-  unsigned char ascii[256] =
-      {
-          0x0, 0x0, '1', '2', '3', '4', '5', '6',   // 0 - 7
-          '7', '8', '9', '0', '-', '=', 0x0, 0x0,   // 8 - 15
-          'q', 'w', 'e', 'r', 't', 'y', 'u', 'i',   // 16 - 23
-          'o', 'p', '[', ']', '\n', 0x0, 'a', 's',  // 24 - 31
-          'd', 'f', 'g', 'h', 'j', 'k', 'l', ';',   // 32 - 39
-          '\'', '`', 0x0, '\\', 'z', 'x', 'c', 'v', // 40 - 47
-          'b', 'n', 'm', ',', '.', '/', 0x0, '*',   // 48 - 55
-          0x0, ' ', 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,   // 56 - 63
-          0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, '7',   // 64 - 71
-          '8', '9', '-', '4', '5', '6', '+', '1',   // 72 - 79
-          '2', '3', '0', '.'                        // 80 - 83
-      };
-  
-  return ascii[scan_code];
+  register_interrupt_handler(IRQ1, keyboard_driver);
+  ioapic_write(0x12, IRQ1, 0);
 }

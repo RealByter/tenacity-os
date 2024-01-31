@@ -1,8 +1,20 @@
 #ifndef INCLUDE_KEYBOARD_H
 #define INCLUDE_KEYBOARD_H
+#pragma once
+
+#include "types.h"
 
 #define KB_DATA_PORT 0x60
 #define KB_COMMAND_PORT 0x64
 #define KB_STATUS_PORT 0x64
+#define MAX_KB_BUFFER_SIZE 256
+
+typedef struct key_event_t
+{
+  uint8 code;
+  uint8 status_mask;
+} key_event_t;
+
+void init_keyboard();
 
 #endif /* INCLUDE_KEYBOARD_H */

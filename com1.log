@@ -1,3 +1,9 @@
 end, new start: 16826528
 Filesystem is EXT2!
 lapic address: 4276092928, 1, 4273995776 one processor
+scan_code 0: 0x20 
+scan_code 0: 0x20 scan_code 1: 0xA0 
+scan_code 0: 0x20 scan_code 1: 0xA0 scan_code 2: 0x21 
+scan_code 0: 0x20 scan_code 1: 0xA0 scan_code 2: 0x21 scan_code 3: 0xA1 
+scan_code 0: 0x20 scan_code 1: 0xA0 scan_code 2: 0x21 scan_code 3: 0xA1 scan_code 4: 0x2E 
+scan_code 0: 0x20 scan_code 1: 0xA0 scan_code 2: 0x21 scan_code 3: 0xA1 scan_code 4: 0x2E scan_code 5: 0xAE 

@@ -9,6 +9,7 @@
 #include "scheduler.h"
 #include "lapic.h"
 #include "ioapic.h"
+#include "keyboard.h"
 
 /* The I/O ports */
 #define FB_COMMAND_PORT 0x3D4
@@ -51,8 +52,8 @@ int main()
   // ext2_firstInit();
   ext2_init();
   init_ioapic();
-  register_interrupt_handler(IRQ1, check);
-  ioapic_write(0x12, IRQ1, 0);
+  init_keyboard();
+  // register_interrupt_handler(IRQ1, check);
   asm volatile("sti");
       printf("one processor\n");
   while (!aprunning)

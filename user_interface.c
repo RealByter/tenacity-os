@@ -202,8 +202,8 @@ unsigned char scanChar()
   while(letter == 0)
   {
     while (!(inb(0x64) & 0x01));
-    scan_code = keyboard_read_scan_code();
-    letter = keyboard_scan_code_to_ascii(scan_code);
+    // scan_code = keyboard_read_scan_code();
+    // letter = keyboard_scan_code_to_ascii(scan_code);
   }
   fb_write_char(letter);
   return letter;
