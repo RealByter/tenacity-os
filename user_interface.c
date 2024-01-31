@@ -156,6 +156,7 @@ char shifted_chars[] = {
 convert_key_event_to_ascii(key_event_t event)
 {
   char ascii = ' ';
+  printf("scan code: %x, ", event.code);
   if ((event.status_mask & (1 << KB_SHIFT_MASK))) // shift key pressed
   {
     ascii = shifted_chars[event.code];
@@ -194,13 +195,14 @@ void scanString(char *str)
     }
 
     cur_ascii = convert_key_event_to_ascii(cur_key_event);
-    if (current_ascii_char == '\n')
+    fb_write_char(cur_ascii);
+    if (cur_ascii == '\n')
     {
       break;
     }
-    // str[current_length++] = current_ascii_char;
+    str[cur_length++] = cur_ascii;
   }
-  // str[current_length] = 0;
+  str[cur_length] = 0;
   return;
 }
 

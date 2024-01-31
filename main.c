@@ -53,8 +53,10 @@ int main()
   ext2_init();
   init_ioapic();
   init_keyboard();
-  // register_interrupt_handler(IRQ1, check);
   asm volatile("sti");
+  char str[BUFFER_LEN];
+  scanf("%s", str);
+  // register_interrupt_handler(IRQ1, check);
       printf("one processor\n");
   while (!aprunning)
   {

@@ -38,7 +38,7 @@ void keyboard_driver()
       keyboard_buffer[buf_position].code = scan_code;
       keyboard_buffer[buf_position].status_mask = current_modifiers;
       buf_position = (buf_position + 1) % MAX_KB_BUFFER_SIZE;
-      printf("%x ", scan_code);
+      // printf("%x ", scan_code);
     }
   }
   else // BREAK CODE (release)
@@ -66,7 +66,7 @@ void init_keyboard()
 
 uint8 is_buffer_empty()
 {
-  return buf_position;
+  return !buf_position;
 }
 
 key_event_t pop_key()
