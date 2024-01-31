@@ -2,23 +2,58 @@
 #include "keyboard.h"
 #include "ioapic.h"
 #include "isr.h"
-// #include "user_interface.h" // some reason when I include it doesn't work
+#include "user_interface.h"
 
 key_event_t keyboard_buffer[MAX_KB_BUFFER_SIZE];
 uint8 buf_position = 0;
+uint8 current_modifiers = 0;
 
 void keyboard_driver()
 {
   uint32 scan_code = inb(KB_DATA_PORT);
-  keyboard_buffer[buf_position].code = scan_code;
-  buf_position = (buf_position + 1) % MAX_KB_BUFFER_SIZE;
-  for(int i = 0; i < buf_position; i++)
+
+  if (scan_code == 0xE0) // prefix - right now doesn't matter to us
   {
-    printf("scan_code %d: %x ", i, keyboard_buffer[i].code);
+    return;
   }
-  printf("\n");
-  // uint32 scan_code = inb(0x60);
-  printf("");
+
+  if (!(scan_code & KB_BREAK_CODE)) // MAKE CODE (press)
+  {
+    switch (scan_code)
+    {
+    case KB_SHIFT_CODE:
+      current_modifiers |= 1 << KB_SHIFT_MASK;
+      break;
+    case KB_CTRL_CODE:
+      current_modifiers |= 1 << KB_CTRL_MASK;
+      break;
+    case KB_ALT_CODE:
+      current_modifiers |= 1 << KB_SHIFT_MASK;
+      break;
+    case KB_CAPS_LOCK_CODE:
+      current_modifiers ^= 1 << KB_CAPS_LOCK_MASK;
+      break;
+    default:
+      keyboard_buffer[buf_position].code = scan_code;
+      keyboard_buffer[buf_position].status_mask = current_modifiers;
+      buf_position = (buf_position + 1) % MAX_KB_BUFFER_SIZE;
+    }
+  }
+  else // BREAK CODE (release)
+  {
+    switch (scan_code ^ KB_BREAK_CODE) // without the break code
+    {
+    case KB_SHIFT_CODE:
+      current_modifiers &= ~(1 << KB_SHIFT_MASK);
+      break;
+    case KB_CTRL_CODE:
+      current_modifiers &= ~(1 << KB_CTRL_MASK);
+      break;
+    case KB_ALT_CODE:
+      current_modifiers &= ~(1 << KB_SHIFT_MASK);
+      break;
+    }
+  }
 }
 
 void init_keyboard()

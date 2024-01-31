@@ -1,13 +1,35 @@
 end, new start: 16826528
 Filesystem is EXT2!
 lapic address: 4276092928, 1, 4273995776 one processor
-scan_code 0: 0x20 
-scan_code 0: 0x20 scan_code 1: 0xA0 
-scan_code 0: 0x20 scan_code 1: 0xA0 scan_code 2: 0x21 
-scan_code 0: 0x20 scan_code 1: 0xA0 scan_code 2: 0x21 scan_code 3: 0xA1 
-scan_code 0: 0x20 scan_code 1: 0xA0 scan_code 2: 0x21 scan_code 3: 0xA1 scan_code 4: 0x2F 
-scan_code 0: 0x20 scan_code 1: 0xA0 scan_code 2: 0x21 scan_code 3: 0xA1 scan_code 4: 0x2F scan_code 5: 0x30 
-scan_code 0: 0x20 scan_code 1: 0xA0 scan_code 2: 0x21 scan_code 3: 0xA1 scan_code 4: 0x2F scan_code 5: 0x30 scan_code 6: 0xB0 
-scan_code 0: 0x20 scan_code 1: 0xA0 scan_code 2: 0x21 scan_code 3: 0xA1 scan_code 4: 0x2F scan_code 5: 0x30 scan_code 6: 0xB0 scan_code 7: 0xAF 
-scan_code 0: 0x20 scan_code 1: 0xA0 scan_code 2: 0x21 scan_code 3: 0xA1 scan_code 4: 0x2F scan_code 5: 0x30 scan_code 6: 0xB0 scan_code 7: 0xAF scan_code 8: 0x2F 
-scan_code 0: 0x20 scan_code 1: 0xA0 scan_code 2: 0x21 scan_code 3: 0xA1 scan_code 4: 0x2F scan_code 5: 0x30 scan_code 6: 0xB0 scan_code 7: 0xAF scan_code 8: 0x2F scan_code 9: 0xAF 
+scan_code 0: 0x1E, 
+scan_code 0: 0x1E, 
+scan_code 0: 0x1E, scan_code 1: 0x1F, 
+scan_code 0: 0x1E, scan_code 1: 0x1F, 
+scan_code 0: 0x1E, scan_code 1: 0x1F, scan_code 2: 0x20, 
+scan_code 0: 0x1E, scan_code 1: 0x1F, scan_code 2: 0x20, 
+
+
+scan_code 0: 0x1E, 
+scan_code 0: 0x1E, 
+scan_code 0: 0x1E, scan_code 1: 0x1F, 
+scan_code 0: 0x1E, scan_code 1: 0x1F, 
+scan_code 0: 0x1E, scan_code 1: 0x1F, scan_code 2: 0x20, 
+scan_code 0: 0x1E, scan_code 1: 0x1F, scan_code 2: 0x20, 
+
+
+scan_code 0: 0x24, 
+scan_code 0: 0x24, 
+scan_code 0: 0x24, scan_code 1: 0x25, 
+scan_code 0: 0x24, scan_code 1: 0x25, 
+scan_code 0: 0x24, scan_code 1: 0x25, scan_code 2: 0x26, 
+scan_code 0: 0x24, scan_code 1: 0x25, scan_code 2: 0x26, 
+
+
+scan_code 0: 0x1E, 
+scan_code 0: 0x1E, 
+scan_code 0: 0x1E, scan_code 1: 0x1F, 
+scan_code 0: 0x1E, scan_code 1: 0x1F, 
+scan_code 0: 0x1E, scan_code 1: 0x1F, scan_code 2: 0x20, 
+scan_code 0: 0x1E, scan_code 1: 0x1F, scan_code 2: 0x20, 
+
+

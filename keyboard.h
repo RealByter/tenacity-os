@@ -7,7 +7,20 @@
 #define KB_DATA_PORT 0x60
 #define KB_COMMAND_PORT 0x64
 #define KB_STATUS_PORT 0x64
+
 #define MAX_KB_BUFFER_SIZE 256
+#define KB_BREAK_CODE 0x80
+
+#define KB_SHIFT_MASK 1
+#define KB_CTRL_MASK 2
+#define KB_ALT_MASK 3
+#define KB_CAPS_LOCK_MASK 4
+
+#define KB_SHIFT_CODE 0x2A
+#define KB_CTRL_CODE 0x1D
+#define KB_ALT_CODE 0x38
+#define KB_CAPS_LOCK_CODE 0x3A
+
 
 typedef struct key_event_t
 {
