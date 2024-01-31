@@ -96,5 +96,5 @@ void ioapic_write(uint32 index, uint32 low, uint32 high)
   *ioregsel = index;
   *ioregwin = low;
   *ioregsel = index + 1;
-  *ioregsel = high;
+  *ioregwin = high;
 }

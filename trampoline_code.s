@@ -62,6 +62,6 @@ align 4
   ;shr ebx, 24
   ;mov edi, ebx
 
-  mov esp, ap_stack + AP_STACK_SIZE - ap_trampoline_start + 0x8000
+  mov esp, ap_stack + AP_STACK_SIZE - ap_trampoline_start + 0x8000 - 4
   jmp ap_startup
 ap_trampoline_end:

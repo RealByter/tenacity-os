@@ -31,8 +31,8 @@ uint32 aprunning = 0;
 void check()
 {
   uint32 scan_code = inb(0x60);
-  printf("%d %x ", scan_code, scan_code);
-  printf("");
+  printf("%x ", scan_code, scan_code);
+  // printf("");
 }
 
 int main()
