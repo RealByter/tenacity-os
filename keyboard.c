@@ -2,6 +2,7 @@
 #include "keyboard.h"
 #include "ioapic.h"
 #include "isr.h"
+// #include "user_interface.h" // some reason when I include it doesn't work
 
 key_event_t keyboard_buffer[MAX_KB_BUFFER_SIZE];
 uint8 buf_position = 0;
