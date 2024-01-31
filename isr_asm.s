@@ -5,29 +5,18 @@
 
 ; Common ISR code
 isr_common_stub:
-    ; 1. Save CPU state
-	pusha ; Pushes edi,esi,ebp,esp,ebx,edx,ecx,eax
-	mov ax, ds ; Lower 16-bits of eax = ds.
-	push eax ; save the data segment descriptor
-	mov ax, 0x10  ; kernel data segment descriptor
-	mov ds, ax
-	mov es, ax
-	mov fs, ax
-	mov gs, ax
-	push esp
-    ; 2. Call C handler
+	pushad
+  cld
+  push esp
 	call isr_handler
-	pop eax
-    ; 3. Restore state
-	pop eax 
-	mov ds, ax
-	mov es, ax
-	mov fs, ax
-	mov gs, ax
-	popa
-	add esp, 8 ; Cleans up the pushed error code and pushed ISR number
-	sti
-	iret ; pops 5 things at once: CS, EIP, EFLAGS, SS, and ESP
+  pop ebx
+	popad
+	add esp, 8 ; clears the interrupt number and error code
+  ; set the interrupt flag
+	; mov eax, dword [esp + 4] ; eflags
+  ; or eax, 1 << 9
+  ; mov dword [esp + 4], eax
+	iret 
 
 [extern current_task_TCB]
 
@@ -35,50 +24,18 @@ isr_common_stub:
 ; and the 'pop ebx'
 irq_common_stub:
     pushad
-    mov ebx, [LAPIC_BASE_ADDRESS]
-    mov [ebx+0xB0], dword 0
-    mov ax, ds
-    push eax
-    mov ax, 0x10
-    mov ds, ax
-    mov es, ax
-    mov fs, ax
-    mov gs, ax
+    cld
     push esp
     call irq_handler ; Different than the ISR code
-    ; mov esp, eax
     pop ebx
-    ; cmp eax, 0
-    ; je skip
-    ; ; Switch task
-    ; ; Save previous task's state
-    ; mov edi, [current_task_TCB]
-    ; mov [edi], esp
-
-    ; Save previous task's state
-    mov edi, [current_task_TCB]
-    mov [edi], esp
-
-    ; Load next task's state
-    mov esi, eax
-    mov [current_task_TCB], esi
-    mov esp, [esi]
-    ; Load the page directory of the next task
-    mov eax, [esi + current_task_TCB]  ; eax = address of the page directory for the next task
-
-    ; Use the two-step process to load CR3
-    mov ebx, eax
-    mov eax, ebx
-    mov cr3, eax  ; Load the new page table into CR3
-skip:
-    pop ebx  ; Different than the ISR code
-    mov ds, bx
-    mov es, bx
-    mov fs, bx
-    mov gs, bx
+    mov ebx, [LAPIC_BASE_ADDRESS]
+    mov [ebx+0xB0], dword 0
     popad
-    add esp, 8
-    sti
+    add esp, 8 ; clears the interrupt number and error code
+    ; set the interrupt flag
+    ; mov eax, dword [esp + 4] ; eflags
+    ; or eax, 1 << 9
+    ; mov dword [esp + 4], eax
     iret 
 	
 ; We don't get information about which interrupt was caller
