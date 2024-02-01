@@ -225,13 +225,17 @@ void scanString(char *str)
         break;
       }
 
+      // Update the console correctly when inserting
       fb_write(str + relative_cursor, cur_length - relative_cursor);
       for (uint16 i = 0; i < cur_length - relative_cursor; i++)
       {
         fb_cursor_back();
       }
 
-      memcpy(str + relative_cursor + 1, str + relative_cursor, cur_length - relative_cursor);
+      // Got to have a temp buffer in order to not duplicate one character when copying
+      memcpy(temp_for_insertion, str + relative_cursor, cur_length - relative_cursor);
+      memcpy(str + relative_cursor + 1, temp_for_insertion, cur_length - relative_cursor);
+
       cur_length++;
       str[relative_cursor++] = cur_ascii;
     }
