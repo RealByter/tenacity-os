@@ -148,16 +148,15 @@ void printHex(uint32 number)
 }
 
 char unshifted_chars[] = {
-    0, 0, '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 0, 0, 'q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', '[', ']', '\n', 0, 'a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ';', '\'', '`', 0, '\\', 'z', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.', '/', 0, 0, 0, ' '};
+    0, 0, '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 0, 0, 'q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', '[', ']', '\n', 'a', 'a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ';', '\'', '`', 0, '\\', 'z', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.', '/', 0, 0, 0, ' '};
 
 char shifted_chars[] = {
-    0, 0, '!', '@', '#', '$', '%', '^', '&', '*', '(', ')', '_', '+', 0, 0, 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '{', '}', '\n', 0, 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ':', '"', '~', 0, '|', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', '<', '>', '?', 0, 0, 0, ' '};
+    0, 0, '!', '@', '#', '$', '%', '^', '&', '*', '(', ')', '_', '+', 0, 0, 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '{', '}', '\n', 'A', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ':', '"', '~', 0, '|', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', '<', '>', '?', 0, 0, 0, ' '};
 
-convert_key_event_to_ascii(key_event_t event)
+char convert_key_event_to_ascii(key_event_t event)
 {
   char ascii = ' ';
-  printf("scan code: %x, ", event.code);
-  if ((event.status_mask & (1 << KB_SHIFT_MASK))) // shift key pressed
+  if ((event.status_mask & (1 << KB_SHIFT_MASK)) || (event.status_mask & (1 << KB_RSHIFT_MASK))) // shift key pressed
   {
     ascii = shifted_chars[event.code];
     if ('A' >= ascii && ascii <= 'Z' && (event.status_mask & (1 << KB_CAPS_LOCK_MASK))) // caps lock on and letter pressed
@@ -173,13 +172,16 @@ convert_key_event_to_ascii(key_event_t event)
       ascii = shifted_chars[event.code]; // upper case instead
     }
   }
+  return ascii;
 }
 
 void scanString(char *str)
 {
+  char temp_for_insertion[BUFFER_LEN];
   key_event_t cur_key_event;
   char cur_ascii = ' ';
-  unsigned int cur_length = 0;
+  uint32 relative_cursor = 0;
+  uint32 cur_length = 0;
 
   while (cur_length < BUFFER_LEN)
   {
@@ -187,20 +189,52 @@ void scanString(char *str)
       continue;
 
     cur_key_event = pop_key();
-    if (cur_key_event.code == 0xE && cur_length > 0)
-    {
-      fb_delete_char();
-      cur_length--;
-      break;
-    }
 
-    cur_ascii = convert_key_event_to_ascii(cur_key_event);
-    fb_write_char(cur_ascii);
-    if (cur_ascii == '\n')
+    if (cur_key_event.code == 0xE)
     {
-      break;
+      if (relative_cursor > 0)
+      {
+        cur_length--;
+        relative_cursor--;
+        fb_delete_char();
+      }
     }
-    str[cur_length++] = cur_ascii;
+    else if (cur_key_event.code == KB_LEFT_CODE)
+    {
+      if (relative_cursor > 0)
+      {
+        relative_cursor--;
+        fb_cursor_back();
+      }
+    }
+    else if (cur_key_event.code == KB_RIGHT_CODE)
+    {
+      if (relative_cursor < cur_length)
+      {
+        relative_cursor++;
+        fb_cursor_forward();
+      }
+    }
+    else // until now it has been special operations
+    {
+      cur_ascii = convert_key_event_to_ascii(cur_key_event);
+      fb_write_char(cur_ascii);
+
+      if (cur_ascii == '\n')
+      {
+        break;
+      }
+
+      fb_write(str + relative_cursor, cur_length - relative_cursor);
+      for (uint16 i = 0; i < cur_length - relative_cursor; i++)
+      {
+        fb_cursor_back();
+      }
+
+      memcpy(str + relative_cursor + 1, str + relative_cursor, cur_length - relative_cursor);
+      cur_length++;
+      str[relative_cursor++] = cur_ascii;
+    }
   }
   str[cur_length] = 0;
   return;

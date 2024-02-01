@@ -15,11 +15,15 @@
 #define KB_CTRL_MASK 2
 #define KB_ALT_MASK 3
 #define KB_CAPS_LOCK_MASK 4
+#define KB_RSHIFT_MASK 5
 
 #define KB_SHIFT_CODE 0x2A
 #define KB_CTRL_CODE 0x1D
 #define KB_ALT_CODE 0x38
-#define KB_CAPS_LOCK_CODE 0x3A // maybe 0x1D
+#define KB_CAPS_LOCK_CODE 0x3A
+#define KB_RSHIFT_CODE 0X36
+#define KB_LEFT_CODE 0x4B
+#define KB_RIGHT_CODE 0x4D
 
 
 typedef struct key_event_t

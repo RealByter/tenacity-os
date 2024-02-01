@@ -56,6 +56,7 @@ int main()
   asm volatile("sti");
   char str[BUFFER_LEN];
   scanf("%s", str);
+  printf(str);
   // register_interrupt_handler(IRQ1, check);
       printf("one processor\n");
   while (!aprunning)

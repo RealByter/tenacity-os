@@ -34,11 +34,13 @@ void keyboard_driver()
     case KB_CAPS_LOCK_CODE:
       current_modifiers ^= 1 << KB_CAPS_LOCK_MASK;
       break;
+    case KB_RSHIFT_CODE:
+      current_modifiers |= 1 << KB_RSHIFT_MASK;
+      break;
     default:
       keyboard_buffer[buf_position].code = scan_code;
       keyboard_buffer[buf_position].status_mask = current_modifiers;
       buf_position = (buf_position + 1) % MAX_KB_BUFFER_SIZE;
-      // printf("%x ", scan_code);
     }
   }
   else // BREAK CODE (release)
@@ -53,6 +55,9 @@ void keyboard_driver()
       break;
     case KB_ALT_CODE:
       current_modifiers &= ~(1 << KB_SHIFT_MASK);
+      break;
+    case KB_RSHIFT_CODE:
+      current_modifiers &= ~(1 << KB_RSHIFT_MASK);
       break;
     }
   }

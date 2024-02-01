@@ -66,3 +66,15 @@ void fb_delete_char()
   fb_write_cell(cursor, ' ', FB_BLACK, FB_GREEN);
   fb_move_cursor(cursor);
 }
+
+void fb_cursor_back()
+{
+  cursor--;
+  fb_move_cursor(cursor);
+}
+
+void fb_cursor_forward()
+{
+  cursor++;
+  fb_move_cursor(cursor);
+}
