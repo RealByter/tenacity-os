@@ -15,6 +15,7 @@ void printString(const char* str);
 void scanf(const char* str, ...);
 int scanInt();
 void scanString(char* str);
-unsigned char scanChar();
+char scanChar();
+
 
 #endif /* INCLUDE_USER_INTERFACE_H */

@@ -6,7 +6,7 @@
 #include "heap.h"
 
 key_event_t keyboard_buffer[MAX_KB_BUFFER_SIZE];
-uint8 buf_position = 0;
+uint8 buf_len = 0;
 uint8 current_modifiers = 0;
 
 void keyboard_driver()
@@ -38,9 +38,9 @@ void keyboard_driver()
       current_modifiers |= 1 << KB_RSHIFT_MASK;
       break;
     default:
-      keyboard_buffer[buf_position].code = scan_code;
-      keyboard_buffer[buf_position].status_mask = current_modifiers;
-      buf_position = (buf_position + 1) % MAX_KB_BUFFER_SIZE;
+      buf_len = (buf_len + 1) % MAX_KB_BUFFER_SIZE; // reset upon full
+      keyboard_buffer[buf_len - 1].code = scan_code;
+      keyboard_buffer[buf_len - 1].status_mask = current_modifiers;
     }
   }
   else // BREAK CODE (release)
@@ -71,15 +71,23 @@ void init_keyboard()
 
 uint8 is_buffer_empty()
 {
-  return !buf_position;
+  return !buf_len;
 }
 
 key_event_t pop_key()
 {
   // It shouldn't even pop if the buffer is empty but just in case
-  if(buf_position == 0)
+  if(buf_len == 0)
   {
     return keyboard_buffer[0];
   }
-  return keyboard_buffer[--buf_position];
+
+  return keyboard_buffer[--buf_len];
+}
+
+void clean_buffer()
+{
+  for(; buf_len > 0 && keyboard_buffer[buf_len - 1].code == KB_ENTER_CODE; buf_len--)
+  {
+  }
 }

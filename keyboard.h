@@ -24,6 +24,7 @@
 #define KB_RSHIFT_CODE 0X36
 #define KB_LEFT_CODE 0x4B
 #define KB_RIGHT_CODE 0x4D
+#define KB_ENTER_CODE 0x1C
 
 
 typedef struct key_event_t
@@ -35,5 +36,6 @@ typedef struct key_event_t
 void init_keyboard();
 uint8 is_buffer_empty();
 key_event_t pop_key();
+void clean_buffer();
 
 #endif /* INCLUDE_KEYBOARD_H */

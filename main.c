@@ -55,10 +55,14 @@ int main()
   init_keyboard();
   asm volatile("sti");
   char str[BUFFER_LEN];
+  sint32 number = 0;
+  char c = ' ';
   scanf("%s", str);
-  printf(str);
+  scanf("%c", &c);
+  scanf("%d", &number);
+  printf("%s, %c, %d", str, c, number);
   // register_interrupt_handler(IRQ1, check);
-      printf("one processor\n");
+      // printf("one processor\n");
   while (!aprunning)
   {
   };

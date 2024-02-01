@@ -241,33 +241,34 @@ void scanString(char *str)
     }
   }
   str[cur_length] = 0;
-  return;
 }
 
 int scanInt()
 {
-  unsigned char current_ascii_char = 0;
-  unsigned int current_length = 0;
-  unsigned char isNegative = 0;
+  char str[BUFFER_LEN];
+  char cur_char = ' ';
+  uint8 isNegative = 0;
   int result = 0;
+  uint32 i = 0;
 
-  while (current_length <= MAX_INT_SIZE)
+  scanString(str);
+
+  if(str[0] == '-')
   {
-    current_ascii_char = scanChar();
-    if (!current_length && current_ascii_char == '-')
-    {
-      ++isNegative;
-    }
-    else if (current_ascii_char < '0' || current_ascii_char > '9')
+    isNegative == 1;
+    i++;
+  }
+
+  for(; i <= MAX_INT_SIZE && str[i]; i++)
+  {
+    cur_char = str[i];
+    if(cur_char < '0' || cur_char > '9') // NaN
     {
       break;
     }
-    else
-    {
-      result *= 10;
-      result += current_ascii_char - '0';
-      ++current_length;
-    }
+
+    result *= 10;
+    result += cur_char - '0';
   }
 
   if (isNegative)
@@ -277,17 +278,14 @@ int scanInt()
   return result;
 }
 
-unsigned char scanChar()
+char scanChar()
 {
-  unsigned char scan_code = 0;
-  unsigned char letter = 0;
-  while (letter == 0)
+  char letter = 0;
+  while(letter == 0)
   {
-    while (!(inb(0x64) & 0x01))
-      ;
-    // scan_code = keyboard_read_scan_code();
-    // letter = keyboard_scan_code_to_ascii(scan_code);
+    while (is_buffer_empty()); // wait for key press
+    letter = convert_key_event_to_ascii(pop_key());
+    fb_write_char(letter);
   }
-  fb_write_char(letter);
   return letter;
 }
