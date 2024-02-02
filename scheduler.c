@@ -233,16 +233,8 @@ thread_control_block_t *process_next_task(uint8 core_id)
 
 void schedule()
 {
-  
   ticks++;
-  if(!get_core_id())
-    return;
-  printf("");
-  if (!ap_awaken)
-    return;
 
-  printf("here");
-  
   do
   {
     __asm__ __volatile__("pause" : : : "memory");
@@ -251,8 +243,8 @@ void schedule()
   uint32 icr_low = 0xFF;
   // icr_low |= (0x03 << 18);
   // while(1);
-  // lapic_write_reg(LAPIC_ICR_HIGH, 1 << 24);
-  lapic_write_reg(LAPIC_ICR_LOW, 0x000000FF);
+  lapic_write_reg(LAPIC_ICR_HIGH, 1 << 24);
+  lapic_write_reg(LAPIC_ICR_LOW, 0x00000022);
   // clean terminated tasks
   // thread_control_block_t *temp;
   // while (terminated_task_list != NULL)

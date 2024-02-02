@@ -68,6 +68,8 @@ void activate_lapic()
   uint32 spurious_vector = lapic_read_reg(LAPIC_SPURIOUS_VECTOR);
   spurious_vector |= 0x000001FF; // set the enable lapic flag and set the vector number for the spurious vector to be 255
   lapic_write_reg(LAPIC_SPURIOUS_VECTOR, spurious_vector);
+  lapic_write_reg(LAPIC_LINT0, 0x8700);
+  lapic_write_reg(LAPIC_LINT1, 0x8400);
 }
 
 void activate_timer()

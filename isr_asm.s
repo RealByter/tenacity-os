@@ -56,7 +56,6 @@ irq_common_stub:
     ; mov eax, ebx
     ; mov cr3, eax  ; Load the new page table into CR3
 skip:
-    pop ebx
     mov ebx, [LAPIC_BASE_ADDRESS]
     mov [ebx+0xB0], dword 0
     popad
