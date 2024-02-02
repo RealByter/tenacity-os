@@ -124,5 +124,5 @@ void init_lapic()
   activate_lapic();
   activate_timer();
   initialize_cores();
-  disable_timer();
+  // disable_timer();
 }

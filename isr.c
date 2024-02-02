@@ -119,6 +119,8 @@ char *exception_messages[] = {
 void isr_handler(registers_t *r)
 {
   printf("in %d, received interrupt: %d\n", get_core_id(), r->int_no);
+  printf("err: %x\n", r->err_code);
+  // printf("received interrupt: %d\n", r->int_no);
   printf("%s\n", exception_messages[r->int_no]);
   printf("%d\n", r->err_code);
   while (1)
@@ -132,18 +134,10 @@ void register_interrupt_handler(uint8 n, isr_t handler)
 
 void irq_handler(registers_t *r)
 {
-  printf("%d,", r->int_no);
-  /* After every interrupt we need to send an EOI to the PICs
-   * or they will not send another interrupt again */
-  // not anymore because we're using APIC
-  // if (r->int_no >= 40)
-  //   outb(0xA0, 0x20); /* slave */
-  // outb(0x20, 0x20);   /* master */
   printf("%d, %d;", get_core_id(), r->int_no);
   if (interrupt_handlers[r->int_no] != 0)
   {
     isr_t handler = interrupt_handlers[r->int_no];
     handler(r);
   }
-  // lapic_write_reg(LAPIC_EOI,0);
 }

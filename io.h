@@ -1,19 +1,16 @@
-#ifndef INCLUDE_IO_H
-#define INCLUDE_IO_H
+#pragma once
+#include "types.h"
 
-/** outb:
- *  Sends the given data to the given I/O port. Defined in io.s
- *
- *  @param port The I/O port to send the data to
- *  @param data The data to send to the I/O port
- */
-void outb(unsigned short port, unsigned char data);
-/** outb:
- *  Returns a byte from the given I/O port. Defined in io.s
- *
- *  @param port The I/O port to send the data to
- *  @return The byte from the port
- */
-unsigned char inb(unsigned short port);
-
-#endif /* INCLUDE_IO_H */
+void io_wait();
+void outb(uint16 port, uint8 value);
+uint8 inb(uint16 port);
+void outw(uint16 port, uint16 value);
+uint16 inw(uint16 port);
+void outl(uint16 port, uint32 value);
+uint32 inl(uint16 port);
+void outb_w(uint16 port, uint8 value);
+uint8 inb_w(uint16 port);
+void outw_w(uint16 port, uint16 value);
+uint16 inw_w(uint16 port);
+void outl_w(uint16 port, uint32 value);
+uint32 inl_w(uint16 port);

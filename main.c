@@ -7,6 +7,8 @@
 #include "ext2.h"
 #include "scheduler.h"
 #include "lapic.h"
+#include "ioapic.h"
+#include "keyboard.h"
 
 /* The I/O ports */
 #define FB_COMMAND_PORT 0x3D4
@@ -52,6 +54,13 @@ void main1(uint32 num, uint32 num1)
 void ipi_check()
 {
   printf("Received the ipi!\n");
+}
+
+void check()
+{
+  uint32 scan_code = inb(0x60);
+  // printf("%x ", scan_code, scan_code);
+  // printf("");
 }
 
 int main()
@@ -106,7 +115,7 @@ void ap_startup()
 {
   set_idt();
   activate_lapic();
-  activate_timer();
+  // activate_timer();
   
   aprunning++;
   while (1)

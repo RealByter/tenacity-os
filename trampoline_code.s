@@ -57,6 +57,6 @@ align 4
   mov fs, ax
   mov gs, ax
 
-  mov esp, ap_stack + AP_STACK_SIZE - ap_trampoline_start + 0x8000
+  mov esp, ap_stack + AP_STACK_SIZE - 4
   jmp ap_startup
 ap_trampoline_end:
