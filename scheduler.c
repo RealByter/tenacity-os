@@ -78,7 +78,7 @@ void create_kernel_task(uint8 priority, void (*start_function)(void), uint32 arg
   context->eflags = 0x202;
   new_task->kernel_top_stack = (uint32)context;
 
-  if(!ap_awaken)
+  if (!ap_awaken)
     return;
 
   if (priority == HIGH_PRIORITY)
@@ -90,7 +90,23 @@ void create_kernel_task(uint8 priority, void (*start_function)(void), uint32 arg
         if (current_tasks_TCB[i]->priority == LOW_PRIORITY)
         {
           // TODO: If i == core_id then yield otherwise IPI to the other core
-          yield(new_task, i);
+          if (i == get_core_id())
+          {
+            yield(new_task, i);
+          }
+          else
+          {
+            ipi_buffer[i].data = (void *)new_task;
+            ipi_buffer[i].type = IPI_SWITCH_TASK;
+            ipi_buffer[i].done = 0;
+
+            lapic_write_reg(LAPIC_ICR_HIGH, i << 24);
+            lapic_write_reg(LAPIC_ICR_LOW, 0xFF);
+            do
+            {
+              asm volatile("pause" : : : "memory");
+            } while (!(ipi_buffer[i].done));
+          }
           break;
         }
       }
@@ -261,19 +277,16 @@ void schedule()
   // for(uint8 i = BSP_ID + 1; i < NUM_OF_CORES; i++)
   // {
   //   thread_control_block_t* next_AP_task = process_next_task(i);
-  //   IPI_data* data = malloc(sizeof(IPI_data));
-  //   data->data = (void*)next_AP_task;
-  //   data->type = IPI_SWITCH_TASK;
-  //   data->done = 0;
+  //   ipi_buffer[i].data = (void*)next_AP_task;
+  //   ipi_buffer[i].type = IPI_SWITCH_TASK;
+  //   ipi_buffer[i].done = 0;
 
   //   lapic_write_reg(LAPIC_ICR_HIGH, i << 24);
   //   lapic_write_reg(LAPIC_ICR_LOW, 0xFF);
   //   do
   //   {
   //     asm volatile("pause" : : : "memory");
-  //   } while(!(data->done));
-
-  //   free(data);
+  //   } while(!(ipi_buffer[i].done));
   // }
 
   // return next_BSP_task;
