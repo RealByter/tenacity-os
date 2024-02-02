@@ -8,6 +8,8 @@
 #include "ext2.h"
 #include "scheduler.h"
 #include "lapic.h"
+#include "ioapic.h"
+#include "keyboard.h"
 
 /* The I/O ports */
 #define FB_COMMAND_PORT 0x3D4
@@ -27,6 +29,13 @@ extern uint8 ap_trampoline_end;
 
 uint32 aprunning = 0;
 
+void check()
+{
+  uint32 scan_code = inb(0x60);
+  // printf("%x ", scan_code, scan_code);
+  // printf("");
+}
+
 int main()
 {
   init_gdt();
@@ -42,13 +51,24 @@ int main()
 
   // ext2_firstInit();
   ext2_init();
-
-  printf("one processor\n");
+  init_ioapic();
+  init_keyboard();
+  asm volatile("sti");
+  char str[BUFFER_LEN];
+  sint32 number = 0;
+  char c = ' ';
+  scanf("%s", str);
+  scanf("%c", &c);
+  scanf("%d", &number);
+  printf("%s, %c, %d", str, c, number);
+  // register_interrupt_handler(IRQ1, check);
+      // printf("one processor\n");
   while (!aprunning)
   {
   };
   printf("two processors\n");
-  while(1);
+  while (1)
+    ;
   // asm volatile ("int $33");
 
   return 0;
