@@ -226,7 +226,6 @@ void push_task(thread_control_block_t **head, thread_control_block_t *task)
 }
 
 uint32 ticks = 0;
-uint8 waiting = 0;
 void wait_ticks(uint32 amount)
 {
   uint32 end_tick = ticks + amount;
@@ -234,7 +233,6 @@ void wait_ticks(uint32 amount)
   while (ticks <= end_tick)
   {
   }
-  waiting = 0;
 }
 
 uint32 get_core_id()
@@ -309,6 +307,7 @@ uint32 schedule()
 
   // clean terminated tasks
   thread_control_block_t *temp;
+  printf("cur:%d;", current_tasks_TCB[BSP_ID]->id);
   while (terminated_task_list != NULL)
   {
     temp = terminated_task_list;

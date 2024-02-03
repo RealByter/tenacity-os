@@ -116,11 +116,11 @@ void initialize_cores()
     {
       __asm__ __volatile__("pause" : : : "memory");
     } while (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) & (1 << 12)); // wait for delivery
-    printf("activatebe");
-    wait_ticks(2);                                                                                                          // wait 200 usec
-    printf("activateaf");
+    printf("before%d",j);
+    wait_ticks(2); // wait 200 usec
+    printf("after%d",j);
   }
-  printf("finish sequence");
+  printf("finished");
 }
 
 void init_lapic()

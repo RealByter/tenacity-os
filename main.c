@@ -110,7 +110,8 @@ int main()
   // create_kernel_task(HIGH_PRIORITY, main3, 0);
   // create_kernel_task(HIGH_PRIORITY, main4, 0);
   activate_timer();
-  // initialize_cores();
+  initialize_cores();
+  printf("passed");
   initialize_multitasking();
   while(1)
   {
