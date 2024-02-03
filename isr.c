@@ -141,6 +141,5 @@ uint32 irq_handler(registers_t *r)
     isr_t handler = interrupt_handlers[r->int_no];
     ret = handler(r);
   }
-  printf("ret%d-", ret);
   return ret;
 }

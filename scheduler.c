@@ -48,7 +48,6 @@ uint32 handle_ipi_schedule()
 
 void initialize_multitasking()
 {
-  printf("from:%d;",get_core_id());
   if(!scheduling_activated)
   {
     register_interrupt_handler(IRQ2, handle_ipi_schedule);
@@ -307,7 +306,7 @@ uint32 schedule()
 
   // clean terminated tasks
   thread_control_block_t *temp;
-  printf("cur:%d;", current_tasks_TCB[BSP_ID]->id);
+
   while (terminated_task_list != NULL)
   {
     temp = terminated_task_list;
