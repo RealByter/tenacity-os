@@ -11,6 +11,7 @@ thread_control_block_t *first_low_priority_task_TCB;
 // thread_control_block_t **current_low_task_TCB = 0;
 // thread_control_block_t **current_high_task_TCB = 0;
 thread_control_block_t *terminated_task_list = 0;
+IPI_data ipi_buffer[NUM_OF_CORES];
 uint8 ap_awaken = 0;
 uint32 id = 0;
 /*
@@ -42,13 +43,16 @@ void initialize_multitasking()
   thread_control_block_t *main_task_TCB = (thread_control_block_t *)malloc(sizeof(thread_control_block_t));
   current_tasks_TCB[get_core_id()] = main_task_TCB;
 
+  printf("-%x-", current_tasks_TCB);
+  // printf("-%x-", (*current_tasks_TCB);
+
   main_task_TCB->kernel_top_stack = NULL;
   main_task_TCB->virtual_address_space = NULL; // irrelavent for now
   main_task_TCB->next_task = NULL;
   main_task_TCB->status = RUNNING;
   main_task_TCB->page_table = initialize_page_table();
   main_task_TCB->id = id++;
-  main_task_TCB->priority = HIGH_PRIORITY;
+  main_task_TCB->priority = LOW_PRIORITY;
 }
 
 void create_kernel_task(uint8 priority, void (*start_function)(void), uint32 argc, ...)
@@ -62,6 +66,7 @@ void create_kernel_task(uint8 priority, void (*start_function)(void), uint32 arg
   new_task->status = READY;
   new_task->next_task = NULL;
   new_task->page_table = initialize_page_table();
+  printf("priority: %d;", priority);
   new_task->priority = priority;
   new_task->id = id++;
 
@@ -80,8 +85,6 @@ void create_kernel_task(uint8 priority, void (*start_function)(void), uint32 arg
   context->eflags = 0x202;
   new_task->kernel_top_stack = (uint32)context;
 
-  push_task(&first_high_priority_task_TCB, new_task);
-
   printf("tasksi1: ");
   thread_control_block_t *current_task_to_print = first_high_priority_task_TCB;
   while (current_task_to_print != NULL)
@@ -91,45 +94,47 @@ void create_kernel_task(uint8 priority, void (*start_function)(void), uint32 arg
   }
   printf("; ");
 
-  if (!ap_awaken)
-    return;
+  // if (!ap_awaken)
+  //   return;
 
-  // if (priority == HIGH_PRIORITY)
-  // {
-  //   if (first_high_priority_task_TCB == NULL)
-  //   {
-  //     for (uint8 i = BSP_ID; i < NUM_OF_CORES; i++)
-  //     {
-  //       if (current_tasks_TCB[i]->priority == LOW_PRIORITY)
-  //       {
-  //         // TODO: If i == core_id then yield otherwise IPI to the other core
-  //         if (i == get_core_id())
-  //         {
-  //           yield(new_task, i);
-  //         }
-  //         else
-  //         {
-  //           ipi_buffer[i].data = (void *)new_task;
-  //           ipi_buffer[i].type = IPI_SWITCH_TASK;
-  //           ipi_buffer[i].done = 0;
+  if (priority == HIGH_PRIORITY)
+  {
+    if (first_high_priority_task_TCB == NULL)
+    {
+      // for (uint8 i = BSP_ID; i < NUM_OF_CORES; i++)
+      for (uint8 i = BSP_ID; i < 1; i++)
+      {
+        if (current_tasks_TCB[i]->priority == LOW_PRIORITY)
+        {
+          // TODO: If i == core_id then yield otherwise IPI to the other core
+          if (i == get_core_id())
+          {
+            printf("reached");
+            yield(new_task, i);
+          }
+          else
+          {
+            ipi_buffer[i].data = (void *)new_task;
+            ipi_buffer[i].type = IPI_SWITCH_TASK;
+            ipi_buffer[i].done = 0;
 
-  //           lapic_write_reg(LAPIC_ICR_HIGH, i << 24);
-  //           lapic_write_reg(LAPIC_ICR_LOW, 0xFF);
-  //           do
-  //           {
-  //             asm volatile("pause" : : : "memory");
-  //           } while (!(ipi_buffer[i].done));
-  //         }
-  //         break;
-  //       }
-  //     }
-  //   }
-  //   push_task(&first_high_priority_task_TCB, new_task);
-  // }
-  // else if (priority == LOW_PRIORITY)
-  // {
-  //   push_task(&first_low_priority_task_TCB, new_task);
-  // } // there's no other option currently
+            lapic_write_reg(LAPIC_ICR_HIGH, i << 24);
+            lapic_write_reg(LAPIC_ICR_LOW, 0xFF);
+            do
+            {
+              asm volatile("pause" : : : "memory");
+            } while (!(ipi_buffer[i].done));
+          }
+          break;
+        }
+      }
+    }
+    push_task(&first_high_priority_task_TCB, new_task);
+  }
+  else if (priority == LOW_PRIORITY)
+  {
+    push_task(&first_low_priority_task_TCB, new_task);
+  } // there's no other option currently
 }
 
 thread_control_block_t *pop_task_from_beginning(thread_control_block_t **head)
@@ -235,14 +240,6 @@ uint32 get_core_id()
 
 thread_control_block_t *process_next_task(uint8 core_id)
 {
-  printf("tasks1: ");
-  thread_control_block_t *current_task_to_print = first_high_priority_task_TCB;
-  while (current_task_to_print != NULL)
-  {
-    printf("%d, ", current_task_to_print->id);
-    current_task_to_print = current_task_to_print->next_task;
-  }
-  printf("; ");
   thread_control_block_t *current_task = current_tasks_TCB[core_id];
   if (current_task->status == DEAD)
   {
@@ -260,31 +257,19 @@ thread_control_block_t *process_next_task(uint8 core_id)
       push_task(&first_low_priority_task_TCB, current_task);
     } // currently there's no other option
   }
-  printf("tasks2: ");
-  current_task_to_print = first_high_priority_task_TCB;
-  while (current_task_to_print != NULL)
-  {
-    printf("%d, ", current_task_to_print->id);
-    current_task_to_print = current_task_to_print->next_task;
-  }
-  printf("; ");
+  
   thread_control_block_t *next_task = NULL;
   if (first_high_priority_task_TCB != NULL)
   {
+    printf("here");
     next_task = pop_task_from_beginning(&first_high_priority_task_TCB);
   }
   else if (first_low_priority_task_TCB != NULL)
   {
+    printf("unfortunately");
     next_task = pop_task_from_beginning(&first_low_priority_task_TCB);
   } // handle else (idle task)
-  printf("tasks3: ");
-  current_task_to_print = first_high_priority_task_TCB;
-  while (current_task_to_print != NULL)
-  {
-    printf("%d, ", current_task_to_print->id);
-    current_task_to_print = current_task_to_print->next_task;
-  }
-  printf("; ");
+  
   return next_task;
 }
 
@@ -321,6 +306,15 @@ uint32 schedule()
 
   thread_control_block_t *next_BSP_task = process_next_task(BSP_ID);
   printf("id:%d;", next_BSP_task->id);
+
+  printf("taskss: ");
+  thread_control_block_t *current_task_to_print = first_high_priority_task_TCB;
+  while (current_task_to_print != NULL)
+  {
+    printf("%d,%d; ", current_task_to_print->id, current_task_to_print->kernel_top_stack);
+    current_task_to_print = current_task_to_print->next_task;
+  }
+  printf("; ");
   // for(uint8 i = BSP_ID + 1; i < NUM_OF_CORES; i++)
   // {
   //   thread_control_block_t* next_AP_task = process_next_task(i);

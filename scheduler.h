@@ -21,7 +21,7 @@ typedef struct thread_control_block_t
   uint32 stack_start;
   struct thread_control_block_t* next_task;
   PageTable* page_table;
-  uint8 priority;
+  uint32 priority;
   uint32 id;
 } __attribute__((packed)) thread_control_block_t;
 

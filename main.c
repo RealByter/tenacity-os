@@ -53,7 +53,21 @@ void main1()
   int i = 0;
   while(i < 20)
   {
+    if(i == 10)
+    {
+      create_kernel_task(HIGH_PRIORITY, main2, 0);
+    }
     printf("main1 %d-", i);
+    i++;
+  }
+}
+
+void main4()
+{
+  int i = 0;
+  while(i < 20)
+  {
+    printf("main4 %d-", i);
     i++;
   }
 }
@@ -70,6 +84,11 @@ void check()
   // printf("");
 }
 
+void actual_main()
+{
+  
+}
+
 int main()
 {
   init_gdt();
@@ -82,9 +101,10 @@ int main()
   init_lapic();
   // init_timer(50, actual_main);
   // uint32 checksum = 1234;
-  create_kernel_task(HIGH_PRIORITY, main1, 0);
-  create_kernel_task(HIGH_PRIORITY, main2, 0);
-  create_kernel_task(HIGH_PRIORITY, main3, 0);
+  create_kernel_task(LOW_PRIORITY, main1, 0);
+  // create_kernel_task(LOW_PRIORITY, main2, 0);
+  // create_kernel_task(HIGH_PRIORITY, main3, 0);
+  // create_kernel_task(HIGH_PRIORITY, main4, 0);
   initialize_multitasking();
   activate_timer();
   while(1)

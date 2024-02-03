@@ -14,7 +14,6 @@ switch_to_task:
 
   ; Save previous task's state
   pushad
-  push ds
 
   call get_core_id ; result is put onto eax
   mov ebx, eax 
@@ -28,11 +27,6 @@ switch_to_task:
 
   mov esp, [esi]     ; Load ESP for the next task's kernel stack from the thread's TCB
 
-  pop ebx ; ds
-  mov ds, bx
-  mov es, bx
-  mov fs, bx
-  mov gs, bx
   popad
 
   ret 4

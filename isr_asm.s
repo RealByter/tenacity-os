@@ -39,20 +39,22 @@ irq_common_stub:
     cld
     call get_core_id
     mov ebx, eax
-
+    pop eax
+    jmp save_previous_task
+save_previous_task:
     ; Save previous task's state
     mov edi, [current_tasks_TCB]
-    mov edi, [edi + ebx * 4] 
+    ; mov edi, [edi] ; 0 is the offset of kernel_top_stack 
     mov [edi], esp
 
+change_to_next_text:
     ; Load next task's state
-    pop eax
     mov esi, eax
     mov [current_tasks_TCB + ebx * 4], esi
     mov esp, [esi]
     
     ; Load the page directory of the next task
-    mov eax, [esi + current_tasks_TCB + ebx * 4]  ; eax = address of the page directory for the next task
+    ; mov eax, [esi + current_tasks_TCB + ebx * 4]  ; eax = address of the page directory for the next task
     ; ; Use the two-step process to load CR3
     ; mov ebx, eax
     ; mov eax, ebx
