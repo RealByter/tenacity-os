@@ -12,7 +12,7 @@ thread_control_block_t *first_low_priority_task_TCB;
 // thread_control_block_t **current_high_task_TCB = 0;
 thread_control_block_t *terminated_task_list = 0;
 IPI_data ipi_buffer[NUM_OF_CORES];
-uint8 ap_awaken = 0;
+uint8 scheduling_activated = 0;
 uint32 id = 0;
 /*
 TODO:
@@ -37,14 +37,25 @@ void task_start_up_function(void (*function)(void), uint32 argc, ...)
     ;
 }
 
+uint32 handle_ipi_schedule()
+{
+  if(ipi_buffer[get_core_id()].type == IPI_SWITCH_TASK)
+  {
+    ipi_buffer[get_core_id()].done = 1;
+    return ipi_buffer[get_core_id()].data;
+  }
+}
+
 void initialize_multitasking()
 {
-  ap_awaken = 1;
+  printf("from:%d;",get_core_id());
+  if(!scheduling_activated)
+  {
+    register_interrupt_handler(IRQ2, handle_ipi_schedule);
+  }
+
   thread_control_block_t *main_task_TCB = (thread_control_block_t *)malloc(sizeof(thread_control_block_t));
   current_tasks_TCB[get_core_id()] = main_task_TCB;
-
-  printf("-%x-", current_tasks_TCB);
-  // printf("-%x-", (*current_tasks_TCB);
 
   main_task_TCB->kernel_top_stack = NULL;
   main_task_TCB->virtual_address_space = NULL; // irrelavent for now
@@ -53,6 +64,7 @@ void initialize_multitasking()
   main_task_TCB->page_table = initialize_page_table();
   main_task_TCB->id = id++;
   main_task_TCB->priority = LOW_PRIORITY;
+  scheduling_activated++;
 }
 
 void create_kernel_task(uint8 priority, void (*start_function)(void), uint32 argc, ...)
@@ -66,7 +78,6 @@ void create_kernel_task(uint8 priority, void (*start_function)(void), uint32 arg
   new_task->status = READY;
   new_task->next_task = NULL;
   new_task->page_table = initialize_page_table();
-  printf("priority: %d;", priority);
   new_task->priority = priority;
   new_task->id = id++;
 
@@ -85,17 +96,18 @@ void create_kernel_task(uint8 priority, void (*start_function)(void), uint32 arg
   context->eflags = 0x202;
   new_task->kernel_top_stack = (uint32)context;
 
-  printf("tasksi1: ");
-  thread_control_block_t *current_task_to_print = first_high_priority_task_TCB;
-  while (current_task_to_print != NULL)
-  {
-    printf("%d, ", current_task_to_print->id);
-    current_task_to_print = current_task_to_print->next_task;
-  }
-  printf("; ");
-
   // if (!ap_awaken)
   //   return;
+
+  // if(priority == HIGH_PRIORITY)
+  // {
+  //   push_task(&first_high_priority_task_TCB, new_task);
+  // }
+  // else
+  // {
+  //   push_task(&first_low_priority_task_TCB, new_task);
+  // }
+  // return;
 
   if (priority == HIGH_PRIORITY)
   {
@@ -106,11 +118,13 @@ void create_kernel_task(uint8 priority, void (*start_function)(void), uint32 arg
       {
         if (current_tasks_TCB[i]->priority == LOW_PRIORITY)
         {
-          // TODO: If i == core_id then yield otherwise IPI to the other core
           if (i == get_core_id())
           {
-            printf("reached");
-            yield(new_task, i);
+            push_task(&first_low_priority_task_TCB, current_tasks_TCB[i]);
+            ipi_buffer[i].data = (void *)new_task;
+            ipi_buffer[i].type = IPI_SWITCH_TASK;
+            ipi_buffer[i].done = 0;
+            asm volatile("int $34"); // the ipi that changes tasks
           }
           else
           {
@@ -215,7 +229,8 @@ uint32 ticks = 0;
 uint8 waiting = 0;
 void wait_ticks(uint32 amount)
 {
-  const end_tick = ticks + amount;
+  uint32 end_tick = ticks + amount;
+  uint32 start_tick = ticks;
   while (ticks <= end_tick)
   {
   }
@@ -261,12 +276,10 @@ thread_control_block_t *process_next_task(uint8 core_id)
   thread_control_block_t *next_task = NULL;
   if (first_high_priority_task_TCB != NULL)
   {
-    printf("here");
     next_task = pop_task_from_beginning(&first_high_priority_task_TCB);
   }
   else if (first_low_priority_task_TCB != NULL)
   {
-    printf("unfortunately");
     next_task = pop_task_from_beginning(&first_low_priority_task_TCB);
   } // handle else (idle task)
   
@@ -276,6 +289,8 @@ thread_control_block_t *process_next_task(uint8 core_id)
 uint32 schedule()
 {
   ticks++;
+  if(!scheduling_activated)
+    return 0;
   // printf("rtasks: ");
   // thread_control_block_t* current_task_to_print = first_high_priority_task_TCB;
   // while (current_task_to_print != NULL)
@@ -297,7 +312,6 @@ uint32 schedule()
   while (terminated_task_list != NULL)
   {
     temp = terminated_task_list;
-    printf("deleted:%d;", temp->id);
     terminated_task_list = terminated_task_list->next_task;
     delete_task(&terminated_task_list, temp);
     free(temp->stack_start);
@@ -305,16 +319,11 @@ uint32 schedule()
   }
 
   thread_control_block_t *next_BSP_task = process_next_task(BSP_ID);
-  printf("id:%d;", next_BSP_task->id);
 
-  printf("taskss: ");
-  thread_control_block_t *current_task_to_print = first_high_priority_task_TCB;
-  while (current_task_to_print != NULL)
+  if(scheduling_activated != NUM_OF_CORES)
   {
-    printf("%d,%d; ", current_task_to_print->id, current_task_to_print->kernel_top_stack);
-    current_task_to_print = current_task_to_print->next_task;
+    return next_BSP_task;
   }
-  printf("; ");
   // for(uint8 i = BSP_ID + 1; i < NUM_OF_CORES; i++)
   // {
   //   thread_control_block_t* next_AP_task = process_next_task(i);

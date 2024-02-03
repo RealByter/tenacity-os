@@ -18,7 +18,7 @@ switch_to_task:
   call get_core_id ; result is put onto eax
   mov ebx, eax 
 
-  mov edi, [current_tasks_TCB + ebx * 4]    ; edi = address of the previous task's TCB
+  mov edi, [current_tasks_TCB]    ; edi = address of the previous task's TCB
   mov [edi], esp                 ; Save ESP for the previous task's kernel stack in the TCB 
 
   ; Load next task's state
@@ -28,8 +28,8 @@ switch_to_task:
   mov esp, [esi]     ; Load ESP for the next task's kernel stack from the thread's TCB
 
   popad
-
-  ret 4
+  add esp, 8
+  ret 
 
 
 ; global get_core_id

@@ -43,7 +43,7 @@ irq_common_stub:
     jmp save_previous_task
 save_previous_task:
     ; Save previous task's state
-    mov edi, [current_tasks_TCB]
+    mov edi, [current_tasks_TCB + ebx * 4]
     ; mov edi, [edi] ; 0 is the offset of kernel_top_stack 
     mov [edi], esp
 

@@ -64,6 +64,7 @@ void get_base_address()
 
 void activate_lapic()
 {
+  printf("got activated");
   lapic_write_reg(LAPIC_ERROR_STATUS, 0);
   uint32 spurious_vector = lapic_read_reg(LAPIC_SPURIOUS_VECTOR);
   spurious_vector |= 0x000001FF; // set the enable lapic flag and set the vector number for the spurious vector to be 255
@@ -104,19 +105,22 @@ void initialize_cores()
   {
     __asm__ __volatile__("pause" : : : "memory");
   } while (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) & (1 << 12)); // wait for delivery
-  
   wait_ticks(10);
   // send STARTUP IPI (twice)
   for (uint32 j = 0; j < 2; j++)
   {
+    printf("start sequence");
     lapic_write_reg(LAPIC_ERROR_STATUS, 0);
     lapic_write_reg(LAPIC_ICR_LOW, 0xC0608); // SIPI
     do
     {
       __asm__ __volatile__("pause" : : : "memory");
     } while (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) & (1 << 12)); // wait for delivery
+    printf("activatebe");
     wait_ticks(2);                                                                                                          // wait 200 usec
+    printf("activateaf");
   }
+  printf("finish sequence");
 }
 
 void init_lapic()

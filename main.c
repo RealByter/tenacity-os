@@ -43,6 +43,10 @@ void main2()
   int i = 0;
   while(i < 20)
   {
+    if(i == 10)
+    {
+      create_kernel_task(HIGH_PRIORITY, main3, 0);
+    }
     printf("main2 %d-", i);
     i++;
   }
@@ -72,10 +76,10 @@ void main4()
   }
 }
 
-void ipi_check()
-{
-  printf("Received the ipi in %d!\n", get_core_id());
-}
+// void ipi_check()
+// {
+//   printf("Received the ipi in %d!\n", get_core_id());
+// }
 
 void check()
 {
@@ -105,8 +109,9 @@ int main()
   // create_kernel_task(LOW_PRIORITY, main2, 0);
   // create_kernel_task(HIGH_PRIORITY, main3, 0);
   // create_kernel_task(HIGH_PRIORITY, main4, 0);
-  initialize_multitasking();
   activate_timer();
+  // initialize_cores();
+  initialize_multitasking();
   while(1)
   {
     printf("main");
@@ -147,7 +152,9 @@ void ap_startup()
 {
   set_idt();
   activate_lapic();
-  register_interrupt_handler(IRQ2, ipi_check);
+  printf("woke up");
+  initialize_multitasking();
+  printf("woke up1");
   asm volatile("sti");
   aprunning++;
   while (1)
