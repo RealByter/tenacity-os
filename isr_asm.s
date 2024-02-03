@@ -30,27 +30,29 @@ irq_common_stub:
     call irq_handler ; Different than the ISR code
     ; mov esp, eax
     pop ebx ; get rid of the esp value
-    jmp skip
-    ; cmp eax, 0
-    ; je skip
-    ; ; Switch task
+    cmp eax, 0
+    je skip
 
-    ; push eax
-    ; call get_core_id
-    ; mov ebx, eax
+    ; Switch task
+    
+    push eax ; save eax since the return value is put in it
+    cld
+    call get_core_id
+    mov ebx, eax
 
-    ; ; Save previous task's state
-    ; mov edi, [current_tasks_TCB + ebx * 4] 
-    ; mov [edi], esp
+    ; Save previous task's state
+    mov edi, [current_tasks_TCB]
+    mov edi, [edi + ebx * 4] 
+    mov [edi], esp
 
-    ; ; Load next task's state
-    ; pop eax
-    ; mov esi, eax
-    ; mov [current_tasks_TCB + ebx * 4], esi
-    ; mov esp, [esi]
-    ; ; Load the page directory of the next task
-    ; mov eax, [esi + current_tasks_TCB + ebx * 4]  ; eax = address of the page directory for the next task
-
+    ; Load next task's state
+    pop eax
+    mov esi, eax
+    mov [current_tasks_TCB + ebx * 4], esi
+    mov esp, [esi]
+    
+    ; Load the page directory of the next task
+    mov eax, [esi + current_tasks_TCB + ebx * 4]  ; eax = address of the page directory for the next task
     ; ; Use the two-step process to load CR3
     ; mov ebx, eax
     ; mov eax, ebx

@@ -28,11 +28,18 @@ extern uint8 ap_trampoline_end;
 uint32 second_core_id = 0;
 
 uint32 aprunning = 0;
-void main2(uint32 num, uint32 num1)
+void main3()
 {
-  // uint32 checksum = *((uint32*)parameter);
-  printf("Checksum: %d", num);
-  printf("Second checksum: %d", num1);
+  int i = 0;
+  while(i < 20)
+  {
+    printf("main3 %d-", i);
+    i++;
+  }
+}
+
+void main2()
+{
   int i = 0;
   while(i < 20)
   {
@@ -41,7 +48,7 @@ void main2(uint32 num, uint32 num1)
   }
 }
 
-void main1(uint32 num, uint32 num1)
+void main1()
 {
   int i = 0;
   while(i < 20)
@@ -75,8 +82,15 @@ int main()
   init_lapic();
   // init_timer(50, actual_main);
   // uint32 checksum = 1234;
-  // create_kernel_task(main1, 0);
-  // create_kernel_task(main2, 2, checksum, checksum + 1234);
+  create_kernel_task(HIGH_PRIORITY, main1, 0);
+  create_kernel_task(HIGH_PRIORITY, main2, 0);
+  create_kernel_task(HIGH_PRIORITY, main3, 0);
+  initialize_multitasking();
+  activate_timer();
+  while(1)
+  {
+    printf("main");
+  }
   // init_timer(50);
   // int i = 0;
   // while(i < 20)
@@ -95,10 +109,9 @@ int main()
   // printf("two processors\n");
   while(!aprunning)
   {
-    printf("waiting");
+    // printf("waiting");
   }
   // while(!second_core_id);
-  initialize_multitasking();
   // printf("second core id: %d\n", second_core_id);
   // printf("first core id: %d\n", get_core_id());
   // printf("hello");

@@ -132,11 +132,15 @@ void register_interrupt_handler(uint8 n, isr_t handler)
   interrupt_handlers[n] = handler;
 }
 
-void irq_handler(registers_t *r)
+uint32 irq_handler(registers_t *r)
 {
+  uint32 ret = 0;
+
   if (interrupt_handlers[r->int_no] != 0)
   {
     isr_t handler = interrupt_handlers[r->int_no];
-    handler(r);
+    ret = handler(r);
   }
+
+  return ret;
 }

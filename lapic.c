@@ -124,7 +124,7 @@ void init_lapic()
   get_base_address();
   disable_pic();
   activate_lapic();
-  activate_timer();
-  initialize_cores();
+  // activate_timer();
+  // initialize_cores();
   // disable_timer();
 }

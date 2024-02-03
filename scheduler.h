@@ -22,6 +22,7 @@ typedef struct thread_control_block_t
   struct thread_control_block_t* next_task;
   PageTable* page_table;
   uint8 priority;
+  uint32 id;
 } __attribute__((packed)) thread_control_block_t;
 
 typedef struct IPI_data {
@@ -36,6 +37,6 @@ extern IPI_data ipi_buffer[NUM_OF_CORES];
 void initialize_multitasking();
 void create_kernel_task(uint8 priority, void (*start_function)(void), uint32 argc, ...);
 extern void switch_to_task(thread_control_block_t* next_thread);
-void schedule();
+uint32 schedule();
 extern uint32 get_core_id();
 void wait_ticks(uint32 amount);
