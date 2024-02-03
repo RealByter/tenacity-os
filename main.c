@@ -5,10 +5,10 @@
 #include "user_interface.h"
 #include "isr.h"
 #include "ext2.h"
-#include "scheduler.h"
 #include "lapic.h"
 #include "ioapic.h"
 #include "keyboard.h"
+#include "semaphore.h"
 
 /* The I/O ports */
 #define FB_COMMAND_PORT 0x3D4
@@ -25,15 +25,18 @@
 
 extern uint8 ap_trampoline_start;
 extern uint8 ap_trampoline_end;
-uint32 second_core_id = 0;
-
+semaphore* print_semaphore = NULL;
 uint32 aprunning = 0;
+
 void main3()
 {
   int i = 0;
   while(i < 20)
   {
+    fb_write("starting to wait", 16);
+    semaphore_wait(print_semaphore, current_tasks_TCB[get_core_id()]);
     printf("main3 %d-", i);
+    semaphore_signal(print_semaphore);
     i++;
   }
 }
@@ -41,29 +44,43 @@ void main3()
 void main2()
 {
   int i = 0;
-  while(i < 20)
+  semaphore_wait(print_semaphore, current_tasks_TCB[BSP_ID]);
+  while(i < 100)
   {
-    if(i == 10)
-    {
-      create_kernel_task(HIGH_PRIORITY, main3, 0);
-    }
+    // if(i == 10)
+    // {
+    //   create_kernel_task(HIGH_PRIORITY, main3, 0);
+    // }
+    // if(i == 11)
+    // {
+    //   semaphore_wait(print_semaphore, current_tasks_TCB[get_core_id()]);
+    //   printf("waiting losers");
+    //   wait_ticks(1);
+    //   printf("you're free to go");
+    //   semaphore_signal(print_semaphore);
+    // }
     printf("main2 %d-", i);
+    
     i++;
   }
+  semaphore_signal(print_semaphore);
 }
 
 void main1()
 {
   int i = 0;
-  while(i < 20)
+  semaphore_wait(print_semaphore, current_tasks_TCB[BSP_ID]);
+  while(i < 100)
   {
-    if(i == 10)
-    {
-      create_kernel_task(HIGH_PRIORITY, main2, 0);
-    }
+    // if(i == 10)
+    // {
+    //   create_kernel_task(LOW_PRIORITY, main2, 0);
+    // }
+  
     printf("main1 %d-", i);
     i++;
   }
+  semaphore_signal(print_semaphore);
 }
 
 void main4()
@@ -103,19 +120,23 @@ int main()
   ata_init();
   memcpy((void *)0x8000, (void *)&ap_trampoline_start, 4096);
   init_lapic();
+  print_semaphore = malloc(sizeof(semaphore));
+  semaphore_init(print_semaphore, 1);
   // init_timer(50, actual_main);
   // uint32 checksum = 1234;
   create_kernel_task(LOW_PRIORITY, main1, 0);
-  // create_kernel_task(LOW_PRIORITY, main2, 0);
+  create_kernel_task(LOW_PRIORITY, main2, 0);
   // create_kernel_task(HIGH_PRIORITY, main3, 0);
   // create_kernel_task(HIGH_PRIORITY, main4, 0);
   activate_timer();
   // initialize_cores();
+  // semaphore_wait(print_semaphore, current_tasks_TCB[get_core_id()]);
   printf("passed");
+  // semaphore_signal(print_semaphore);
   initialize_multitasking();
   while(1)
   {
-    printf("main");
+    // printf("main");
   }
   // init_timer(50);
   // int i = 0;

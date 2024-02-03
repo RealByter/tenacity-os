@@ -288,6 +288,8 @@ uint32 schedule()
   ticks++;
   if(!scheduling_activated)
     return 0;
+
+  // printf("id:%d;", current_tasks_TCB[BSP_ID]->id);
   // printf("rtasks: ");
   // thread_control_block_t* current_task_to_print = first_high_priority_task_TCB;
   // while (current_task_to_print != NULL)

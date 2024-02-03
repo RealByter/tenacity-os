@@ -9,6 +9,7 @@
       "type_traits": "c",
       "user_interface.h": "c",
       "keyboard.h": "c",
-      "serial_port.h": "c"
+      "serial_port.h": "c",
+      "semaphore.h": "c"
     },
 }

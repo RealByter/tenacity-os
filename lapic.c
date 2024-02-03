@@ -64,7 +64,6 @@ void get_base_address()
 
 void activate_lapic()
 {
-  printf("got activated");
   lapic_write_reg(LAPIC_ERROR_STATUS, 0);
   uint32 spurious_vector = lapic_read_reg(LAPIC_SPURIOUS_VECTOR);
   spurious_vector |= 0x000001FF; // set the enable lapic flag and set the vector number for the spurious vector to be 255
