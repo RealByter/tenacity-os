@@ -23,5 +23,6 @@ void itoa(char *buf, int base, int d);
 char *strchr(const char *str, int character);
 char *strrchr(const char* str, int character);
 char *strtok(char *str, const char *delim);
+uint8 strcont(const char* src, const char* chars);
 
 #endif

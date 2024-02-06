@@ -42,15 +42,22 @@ void print_menu()
 
 char *remove_quotes(char *str)
 {
+  char quotes = '\0';
   if (str[0] == '\'')
   {
     str++;
+    quotes = '\'';
+  }
+  else if(str[0] == '"')
+  {
+    str++;
+    quotes = '"';
   }
 
   uint32 i = 0;
   while (str[i])
   {
-    if (str[i] == '\'')
+    if (str[i] == quotes)
     {
       str[i] = 0;
     }
@@ -62,9 +69,7 @@ char *remove_quotes(char *str)
 
 char *get_next_part(char *str)
 {
-  char *next_part = str + strlen(str) + 1;
-  next_part = remove_quotes(next_part);
-  return next_part;
+  return str + strlen(str) + 1;
 }
 
 void process_command(char *command)
@@ -81,6 +86,7 @@ void process_command(char *command)
   if (!strcmp(command, "touch"))
   {
     char *file_name = strrchr(arg1, '/');
+    arg1 = remove_quotes(arg1);
     sint32 error_code = 0;
     if (file_name == NULL) // meaning the path was only the file name so the actual part of the name is arg1
     {
@@ -91,6 +97,7 @@ void process_command(char *command)
       // to discard the '/'
       file_name[0] = 0;
       file_name++;
+      file_name = remove_quotes(file_name);
       if (!strlen(arg1)) // meaning it was originally '/file_name' - from the root
       {
         error_code = create_file("/", file_name);
@@ -105,10 +112,19 @@ void process_command(char *command)
     {
       printf("Path to file doesn't exist\n");
     }
+    else if(error_code == INVALID_NAME)
+    {
+      printf("File name cannot contain /, ', or \"\n");
+    }
+    else if(error_code == ALREADY_EXISTS)
+    {
+      printf("A file or folder with this name already exists in the specified directory\n");
+    }
   }
   else if (!strcmp(command, "mkdir"))
   {
     char *folder_name = strrchr(arg1, '/');
+    arg1 = remove_quotes(arg1);
     sint32 error_code = 0;
     if (folder_name == NULL) // meaning the path was only the folder name so the actual part of the name is arg1
     {
@@ -119,6 +135,7 @@ void process_command(char *command)
       // to discard the '/'
       folder_name[0] = 0;
       folder_name++;
+      folder_name = remove_quotes(folder_name);
       if (!strlen(arg1)) // meaning it was originally '/file_name' - relative to the root
       {
         error_code = create_directory("/", folder_name);
@@ -133,6 +150,14 @@ void process_command(char *command)
     {
       printf("Path to folder doesn't exist\n");
     }
+    else if(error_code == INVALID_NAME)
+    {
+      printf("Folder name cannot contain /, ', or \"\n");
+    }
+    else if(error_code == ALREADY_EXISTS)
+    {
+      printf("A file or folder with this name already exists in the specified directory\n");
+    }
   }
   else if (!strcmp(command, "write"))
   {
@@ -143,7 +168,7 @@ void process_command(char *command)
       return;
     }
 
-    sint32 error_code = write_to_file(arg1, arg2, strlen(arg2));
+    sint32 error_code = write_to_file(remove_quotes(arg1), remove_quotes(arg2), strlen(arg2));
     if (error_code == INCORRECT_TYPE)
     {
       printf("You can't write to a folder\n");
@@ -155,7 +180,7 @@ void process_command(char *command)
   }
   else if (!strcmp(command, "print"))
   {
-    sint32 data = get_file_content(arg1);
+    sint32 data = get_file_content(remove_quotes(arg1));
 
     if (data == INCORRECT_TYPE)
     {
@@ -182,6 +207,7 @@ void process_command(char *command)
   else if (!strcmp(command, "rm"))
   {
     char *inode_name = strrchr(arg1, '/');
+    arg1 = remove_quotes(arg1);
     sint32 error_code = 0;
     if (inode_name == NULL) // meaning the path was only the folder name so the actual part of the name is arg1
     {
@@ -192,6 +218,7 @@ void process_command(char *command)
       // to discard the '/'
       inode_name[0] = 0;
       inode_name++;
+      inode_name = remove_quotes(inode_name);
       if (!strlen(arg1)) // meaning it was originally '/file_name' - relative to the root
       {
         error_code = delete_from_folder("/", inode_name);
@@ -218,6 +245,8 @@ void process_command(char *command)
 
     sint32 error_code = 0;
     char* destination_inode_name = strrchr(arg2, '/');
+    arg1 = remove_quotes(arg1);
+    arg2 = remove_quotes(arg2);
     if(destination_inode_name == NULL) // meaning the path was only the new file name so the actual part of the name is arg2
     {
       error_code = copy_file(arg1, "", arg2); // "" indicates the active dir
@@ -227,12 +256,15 @@ void process_command(char *command)
       // to discard the '/'
       destination_inode_name[0] = 0;
       destination_inode_name++;
+      destination_inode_name = remove_quotes(destination_inode_name);
       if (!strlen(arg2)) // meaning it was originally '/file_name' - relative to the root
       {
+        printf("here2");
         error_code = copy_file(arg1, "/", destination_inode_name);
       }
       else
       {
+        printf("here");
         error_code = copy_file(arg1, arg2, destination_inode_name);
       }
     }
@@ -245,10 +277,18 @@ void process_command(char *command)
     {
       printf("File doesn't exist\n");
     }
+    else if(error_code == INVALID_NAME)
+    {
+      printf("Destination file name cannot contain /, ', or \"\n");
+    }
+    else if(error_code == ALREADY_EXISTS)
+    {
+      printf("A file or folder with this name already exists in the specified directory\n");
+    }
   }
   else if (!strcmp(command, "cd"))
   {
-    sint32 error_code = change_directory(arg1);
+    sint32 error_code = change_directory(remove_quotes(arg1));
     if(error_code == INCORRECT_TYPE)
     {
       printf("You can't change directory to a file\n");
@@ -283,7 +323,6 @@ void check()
 int main()
 {
   init_gdt();
-  clear_screen();
   isr_install();
   serial_configure(SERIAL_COM1_BASE, Baud_115200);
   clear_screen();
@@ -296,6 +335,7 @@ int main()
 
   ext2_firstInit();
   // ext2_init();
+  asm volatile("sti");
 
   // char* str = "../folder1/folder2/file";
   // char* file = strrchr(str, '/');
@@ -308,7 +348,8 @@ int main()
   while (1)
   {
     printf("Enter your command: ");
-  scanf("%s", input);
+    memset(input, 0, BUFFER_LEN);
+    scanf("%s", input);
     process_command(input);
   }
 

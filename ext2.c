@@ -497,12 +497,22 @@ uint32 search_directory_entry(const inode_t *directory_inode, const char *name)
 sint32 create_directory(const char *parent_path, const char *folder_name)
 {
   sint32 parent_inode_number = 0;
-  if (strcmp(folder_name, "/"))
+  if (strcmp(folder_name, "/'\""))
   {
+    if(strcont(folder_name, "/"))
+    {
+      return INVALID_NAME;
+    }
+
     parent_inode_number = get_inode_number_by_path(parent_path);
     if (parent_inode_number == INODE_NOT_FOUND || parent_inode_number == NOT_FULL_PATH)
     { // later we can can add not full path
       return DIRECTORY_NOT_CREATED;
+    }
+
+    if(search_directory_entry(get_inode(parent_inode_number), folder_name) != INODE_NOT_FOUND)
+    {
+      return ALREADY_EXISTS;
     }
   }
 
@@ -561,11 +571,21 @@ void printDirectories(uint32 inode_number)
 
 sint32 create_file(const char *parent_path, const char *file_name)
 {
+  if(strcont(file_name, "/'\""))
+  {
+    return INVALID_NAME;
+  }
+
   sint32 parent_inode_number = 0;
   parent_inode_number = get_inode_number_by_path(parent_path);
   if (parent_inode_number == INODE_NOT_FOUND || parent_inode_number == NOT_FULL_PATH)
   {
     return DIRECTORY_NOT_CREATED;
+  }
+
+  if(search_directory_entry(get_inode(parent_inode_number), file_name) != INODE_NOT_FOUND)
+  {
+    return ALREADY_EXISTS;
   }
 
   uint32 file_number = create_file_inode();
@@ -812,6 +832,11 @@ void print_current_directory()
 
 sint32 copy_file(const char *source_file_path, const char *destination_parent_path, const char *destination_file_name)
 {
+  if(strcont(destination_file_name, "/'\""))
+  {
+    return INVALID_NAME;
+  }
+
   sint32 source_inode_number = get_inode_number_by_path(source_file_path);
   if (source_inode_number < 0)
   {
@@ -829,6 +854,11 @@ sint32 copy_file(const char *source_file_path, const char *destination_parent_pa
   if (parent_inode_number == INODE_NOT_FOUND || parent_inode_number == NOT_FULL_PATH)
   {
     return DIRECTORY_NOT_CREATED;
+  }
+
+  if(search_directory_entry(get_inode(parent_inode_number), destination_file_name) != INODE_NOT_FOUND)
+  {
+    return ALREADY_EXISTS;
   }
 
   uint32 destination_inode_number = create_inode(source_inode);
