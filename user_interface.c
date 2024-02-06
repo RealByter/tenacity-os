@@ -177,7 +177,7 @@ char convert_key_event_to_ascii(key_event_t event)
 
 void scanString(char *str)
 {
-  char temp_for_insertion[BUFFER_LEN];
+  char temp[BUFFER_LEN];
   key_event_t cur_key_event;
   char cur_ascii = ' ';
   uint32 relative_cursor = 0;
@@ -194,9 +194,23 @@ void scanString(char *str)
     {
       if (relative_cursor > 0)
       {
+        // delete the current char
         cur_length--;
         relative_cursor--;
         fb_delete_char();
+        uint16 length_after = cur_length - relative_cursor;
+        // moving the rest of the string backwards
+        memcpy(temp, str + relative_cursor + 1, length_after);
+        memcpy(str + relative_cursor, temp, length_after);
+        fb_write(temp, length_after);
+        // delete remaining char
+        fb_cursor_forward();
+        fb_delete_char();
+        // bringing the cursor back to the point of deletion
+        for(uint16 i = 0; i < length_after; i++)
+        {
+          fb_cursor_back();
+        }
       }
     }
     else if (cur_key_event.code == KB_LEFT_CODE)
@@ -233,8 +247,8 @@ void scanString(char *str)
       }
 
       // Got to have a temp buffer in order to not duplicate one character when copying
-      memcpy(temp_for_insertion, str + relative_cursor, cur_length - relative_cursor);
-      memcpy(str + relative_cursor + 1, temp_for_insertion, cur_length - relative_cursor);
+      memcpy(temp, str + relative_cursor, cur_length - relative_cursor);
+      memcpy(str + relative_cursor + 1, temp, cur_length - relative_cursor);
 
       cur_length++;
       str[relative_cursor++] = cur_ascii;
