@@ -45,7 +45,6 @@ void create_kernel_task(void (*start_function)(void))
   context->eip = (uint32)task_start_up_function;
   context->esp = (uint32) & (context->esp);
   context->cs = KERNEL_CS;
-  context->ds = KERNEL_DS;
   context->eflags = 0x202;
   new_task->kernel_top_stack = (uint32)context;
 
