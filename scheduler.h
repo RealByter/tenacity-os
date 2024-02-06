@@ -1,18 +1,26 @@
 #include "types.h"
-#include "isr.h"
-#include "isr.h"
+#include "paging.h"
 
 typedef enum {
-  READY, 
-  RUNNING,
-  DEAD
+    READY,
+    RUNNING,
+    DEAD
 } status_t;
 
-typedef struct process_t {
+typedef struct thread_control_block_t
+{
+  uint32 kernel_top_stack;
+  uint32 virtual_address_space;
   status_t status;
-  cpu_state_t context;
-  struct process_t* next;
-} process_t;
+  uint32 stack_start;
+  struct thread_control_block_t* next_task;
+  PageTable* page_table;
+} __attribute__((packed)) thread_control_block_t;
 
-void schedule(cpu_state_t* context);
-process_t* create_process(void (*function)(void*), void* arg);
+extern thread_control_block_t* current_task_TCB;
+
+void initialize_multitasking();
+void create_kernel_task(void (*start_function)(void));
+extern void switch_to_task(thread_control_block_t* next_thread);
+uint32 schedule();
+void yield();

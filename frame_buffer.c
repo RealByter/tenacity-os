@@ -59,3 +59,22 @@ void fb_write_char(char character)
     fb_move_cursor(cursor); // a length of a vga line is 80 
   }
 }
+
+void fb_delete_char()
+{
+  cursor--;
+  fb_write_cell(cursor, ' ', FB_BLACK, FB_GREEN);
+  fb_move_cursor(cursor);
+}
+
+void fb_cursor_back()
+{
+  cursor--;
+  fb_move_cursor(cursor);
+}
+
+void fb_cursor_forward()
+{
+  cursor++;
+  fb_move_cursor(cursor);
+}

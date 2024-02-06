@@ -1,113 +1,23 @@
 #include "idt.h"
-#include "io.h"
 
 extern void idt_flush(uint32);
 
-struct interrupt_descriptor_t idt[256];
+idt_gate_t idt[IDT_ENTRIES];
+idt_register_t idt_reg;
 
-void init_pic()
+void set_idt_gate(uint32 n, uint32 handler)
 {
-  outb(PIC1, INITIALISE_COMMAND);
-  outb(PIC2, INITIALISE_COMMAND);
-
-  outb(PIC1_DATA, PIC1_VECTOR_OFFSET);
-  outb(PIC2_DATA, PIC2_VECTOR_OFFSET);
-
-  outb(PIC1_DATA, PIC2_PORT_IN_PIC1);
-
-  outb(PIC2_DATA, PIC2_CASCADED_IDEN);
-
-  outb(PIC1_DATA, ICW4_8086);
-  outb(PIC2_DATA, ICW4_8086);
-
-  outb(PIC1_DATA, 0x0);
-  outb(PIC2_DATA, 0x0);
+  idt[n].low_offset = handler & 0xFFFF;
+  idt[n].sel = KERNEL_CS;
+  idt[n].always0 = 0;
+  idt[n].flags = 0x8E;
+  idt[n].high_offset = (handler >> 16) & 0xFFFF;
 }
 
-// void init_idt()
-// {
-//   idt_ptr_t idt_ptr;
-//   idt_ptr.limit = sizeof(idt_entry_t) * 256 - 1;
-//   idt_ptr.base = (uint32)&idt_entries;
-
-//   init_pic();
-
-//   idt_set_gate(0, (uint32)isr0, 0x08, 0x8E);   // ISR 0
-//   idt_set_gate(1, (uint32)isr1, 0x08, 0x8E);   // ISR 1
-//   idt_set_gate(2, (uint32)isr2, 0x08, 0x8E);   // ISR 2
-//   idt_set_gate(3, (uint32)isr3, 0x08, 0x8E);   // ISR 3
-//   idt_set_gate(4, (uint32)isr4, 0x08, 0x8E);   // ISR 4
-//   idt_set_gate(5, (uint32)isr5, 0x08, 0x8E);   // ISR 5
-//   idt_set_gate(6, (uint32)isr6, 0x08, 0x8E);   // ISR 6
-//   idt_set_gate(7, (uint32)isr7, 0x08, 0x8E);   // ISR 7
-//   idt_set_gate(8, (uint32)isr8, 0x08, 0x8E);   // ISR 8
-//   idt_set_gate(9, (uint32)isr9, 0x08, 0x8E);   // ISR 9
-//   idt_set_gate(10, (uint32)isr10, 0x08, 0x8E); // ISR 10
-//   idt_set_gate(11, (uint32)isr11, 0x08, 0x8E); // ISR 11
-//   idt_set_gate(12, (uint32)isr12, 0x08, 0x8E); // ISR 12
-//   idt_set_gate(13, (uint32)isr13, 0x08, 0x8E); // ISR 13
-//   idt_set_gate(14, (uint32)isr14, 0x08, 0x8E); // ISR 14
-//   idt_set_gate(15, (uint32)isr15, 0x08, 0x8E); // ISR 15
-//   idt_set_gate(16, (uint32)isr16, 0x08, 0x8E); // ISR 16
-//   idt_set_gate(17, (uint32)isr17, 0x08, 0x8E); // ISR 17
-//   idt_set_gate(18, (uint32)isr18, 0x08, 0x8E); // ISR 18
-//   idt_set_gate(19, (uint32)isr19, 0x08, 0x8E); // ISR 19
-//   idt_set_gate(20, (uint32)isr20, 0x08, 0x8E); // ISR 20
-//   idt_set_gate(21, (uint32)isr21, 0x08, 0x8E); // ISR 21
-//   idt_set_gate(22, (uint32)isr22, 0x08, 0x8E); // ISR 22
-//   idt_set_gate(23, (uint32)isr23, 0x08, 0x8E); // ISR 23
-//   idt_set_gate(24, (uint32)isr24, 0x08, 0x8E); // ISR 24
-//   idt_set_gate(25, (uint32)isr25, 0x08, 0x8E); // ISR 25
-//   idt_set_gate(26, (uint32)isr26, 0x08, 0x8E); // ISR 26
-//   idt_set_gate(27, (uint32)isr27, 0x08, 0x8E); // ISR 27
-//   idt_set_gate(28, (uint32)isr28, 0x08, 0x8E); // ISR 28
-//   idt_set_gate(29, (uint32)isr29, 0x08, 0x8E); // ISR 29
-//   idt_set_gate(30, (uint32)isr30, 0x08, 0x8E); // ISR 30
-//   idt_set_gate(31, (uint32)isr31, 0x08, 0x8E); // ISR 31
-
-//   idt_set_gate(32, (uint32)irq0, 0x08, 0x8E);  // IRQ 0
-//   idt_set_gate(33, (uint32)irq1, 0x08, 0x8E);  // IRQ 1
-//   idt_set_gate(34, (uint32)irq2, 0x08, 0x8E);  // IRQ 2
-//   idt_set_gate(35, (uint32)irq3, 0x08, 0x8E);  // IRQ 3
-//   idt_set_gate(36, (uint32)irq4, 0x08, 0x8E);  // IRQ 4
-//   idt_set_gate(37, (uint32)irq5, 0x08, 0x8E);  // IRQ 5
-//   idt_set_gate(38, (uint32)irq6, 0x08, 0x8E);  // IRQ 6
-//   idt_set_gate(39, (uint32)irq7, 0x08, 0x8E);  // IRQ 7
-//   idt_set_gate(40, (uint32)irq8, 0x08, 0x8E);  // IRQ 8
-//   idt_set_gate(41, (uint32)irq9, 0x08, 0x8E);  // IRQ 9
-//   idt_set_gate(42, (uint32)irq10, 0x08, 0x8E); // IRQ 10
-//   idt_set_gate(43, (uint32)irq11, 0x08, 0x8E); // IRQ 11
-//   idt_set_gate(44, (uint32)irq12, 0x08, 0x8E); // IRQ 12
-//   idt_set_gate(45, (uint32)irq13, 0x08, 0x8E); // IRQ 13
-//   idt_set_gate(46, (uint32)irq14, 0x08, 0x8E); // IRQ 14
-//   idt_set_gate(47, (uint32)irq15, 0x08, 0x8E); // IRQ 15
-
-//   idt_flush((uint32)&idt_ptr);
-// }
-
-void set_idt_entry(uint8 vector, void* handler, uint8 dpl)
+void set_idt()
 {
-  uint32 handler_addr = (uint32)handler;
-
-  struct interrupt_descriptor_t* entry = &idt[vector];
-  entry->address_low = handler_addr & 0xFFFF;
-  entry->address_high = (handler_addr >> 16) & 0xFFFF;
-  entry->selector = 0x08;
-  entry->flags = 0b1110 | ((dpl & 0b11) << 5) | (1 << 7);
-  entry->ist = 0;
-}
-
-void init_idt() 
-{
-  init_pic();
-
-  for(uint8 i = 0; i < NUM_OF_INTERRUPTS; i++)
-  {
-    set_idt_entry(i, (uint32)vector_0_handler + (i * 16), 0);
-  }
-
-  struct idtr_t idt_reg;
-  idt_reg.limit = 0xFFF;
-  idt_reg.base = (uint32)idt;
+  idt_reg.base = (uint32)&idt;
+  idt_reg.limit = IDT_ENTRIES * sizeof(idt_gate_t) - 1;
+  /* Don't make the mistake of loading &idt -- always load &idt_reg */
   idt_flush((uint32)&idt_reg);
 }

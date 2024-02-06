@@ -6,7 +6,7 @@ char *int_to_string(int num, char *str, int base);
 void reverse_string(char str[], int length);
 uint32 strsplit(char *str, char delim);
 void *memset(void *dst, char c, uint32 n);
-void *memcpy(void *dst, const void *src, uint32 n);
+void *memcpy(void *dest, const void *src, uint32 count);
 void *memmove(void *dest, const void *src, uint32 n);
 uint8 strncmp(char *a, char *b, uint32 n);
 uint8 memcmp(uint8 *s1, uint8 *s2, uint32 n);

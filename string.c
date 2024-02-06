@@ -87,14 +87,10 @@ void *memset(void *dst, char c, uint32 n)
   return dst;
 }
 
-void *memcpy(void *dst, const void *src, uint32 n)
-{
-  char *ret = dst;
-  char *p = dst;
-  const char *q = src;
-  while (n--)
-    *p++ = *q++;
-  return ret;
+void *memcpy(void *dest, const void *src, uint32 count) {
+    asm volatile("cld");
+    asm volatile("rep movsb" : "+D"(dest), "+S"(src), "+c"(count) : : "memory");
+    return dest;
 }
 
 void *memmove(void *dest, const void *src, uint32 n)

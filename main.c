@@ -1,13 +1,16 @@
 #include "frame_buffer.h"
 #include "serial_port.h"
 #include "gdt.h"
-#include "idt.h"
 #include "keyboard.h"
 #include "user_interface.h"
 #include "isr.h"
 #include "timer.h"
 #include "ext2.h"
 #include "string.h"
+#include "scheduler.h"
+#include "lapic.h"
+#include "ioapic.h"
+#include "keyboard.h"
 
 /* The I/O ports */
 #define FB_COMMAND_PORT 0x3D4
@@ -265,15 +268,31 @@ void process_command(char *command)
   }
 }
 
+extern uint8 ap_trampoline_start;
+extern uint8 ap_trampoline_end;
+
+uint32 aprunning = 0;
+
+void check()
+{
+  uint32 scan_code = inb(0x60);
+  // printf("%x ", scan_code, scan_code);
+  // printf("");
+}
+
 int main()
 {
   init_gdt();
-  init_idt();
-  serial_configure(SERIAL_COM1_BASE, Baud_115200);
-  ata_init();
-  init_timer(50);
-  init((void *)0x001012000, (void *)0x001020000);
   clear_screen();
+  isr_install();
+  serial_configure(SERIAL_COM1_BASE, Baud_115200);
+  clear_screen();
+  init();
+  ata_init();
+  memcpy((void *)0x8000, (void *)&ap_trampoline_start, 4096);
+  init_lapic();
+  init_ioapic();
+  init_keyboard();
 
   ext2_firstInit();
   // ext2_init();
@@ -289,40 +308,39 @@ int main()
   while (1)
   {
     printf("Enter your command: ");
-    scanf("%s", input);
+  scanf("%s", input);
     process_command(input);
   }
 
-  // Create directories
-  // uint32 folder1 = create_directory("/", "home");
-  // uint32 folder4 = create_directory("/", "folder4");
-  // uint32 folder5 = create_directory("/", "folder5");
-  // uint32 folder6 = create_directory("/", "folder6");
-  // uint32 folder2 = create_directory("/folder1", "folder2");
-  // uint32 folder3 = create_directory("/folder1/folder2", "folder3");
-
-  // Print created directories
-  // printf("Created directories:\n");
-  // printf("Folder1: %d\n", folder1);
-  // printf("Folder2: %d\n", folder2);
-  // printf("Folder3: %d\n", folder3);
-  // printDirectories(0);
-  // delete_from_folder("/", "folder1");
-  // printDirectories(0);
-  // Get inode number by path
-  // const char* path = "/folder1/folder2/folder3";
-  // uint32 target_inode_number = get_inode_number_by_path(path);
-
-  // // Print the result
-  // if (target_inode_number == INODE_NOT_FOUND) {
-  //   printf("Path not found: %s\n", path);
-  // } else if (target_inode_number == NOT_FULL_PATH) {
-  //   printf("Invalid path: %s\n", path);
-  // } else {
-  //   printf("Inode number for %s: %d\n", path, target_inode_number);
-  // }
-
+  // ext2_firstInit();
+  ext2_init();
+  asm volatile("sti");
+  char str[BUFFER_LEN];
+  sint32 number = 0;
+  char c = ' ';
+  scanf("%s", str);
+  scanf("%c", &c);
+  scanf("%d", &number);
+  printf("%s, %c, %d", str, c, number);
+  // register_interrupt_handler(IRQ1, check);
+      // printf("one processor\n");
+  while (!aprunning)
+  {
+  };
+  printf("two processors\n");
+  while (1)
+    ;
   // asm volatile ("int $33");
 
   return 0;
+}
+
+extern void ap_startup();
+void ap_startup()
+{
+  aprunning++;
+  set_idt();
+  while (1)
+  {
+  }
 }

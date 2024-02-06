@@ -1,26 +1,27 @@
-ENTRY(loader)                /* the name of the entry label */
+ENTRY(loader)               
 
 SECTIONS {
-  . = 0x001000000;          /* the code should be loaded at 1 MB */
-
-  .text ALIGN (0x4000) :   /* align at 4 KB */
+  . = 0x001000000;         
+_KERNEL_START_ = .;
+  .text ALIGN (0x4000) : 
   {
-      *(.text)             /* all text sections from all files */
+      *(.text)           
   }
 
-  .rodata ALIGN (0x8000) : /* align at 4 KB */
+  .rodata ALIGN (0x4000) : 
   {
-      *(.rodata*)          /* all read-only data sections from all files */
+      *(.rodata*)         
   }
 
-  .data ALIGN (0x12000) :   /* align at 4 KB */
+  .data ALIGN (0x4000) :  
   {
-      *(.data)             /* all data sections from all files */
+      *(.data)             
   }
 
-  .bss ALIGN (0x20000) :    /* align at 4 KB */
+  .bss ALIGN (0x4000) :   
   {
-      *(COMMON)            /* all COMMON sections from all files */
-      *(.bss)              /* all bss sections from all files */
+      *(COMMON)            
+      *(.bss)             
   }
+_KERNEL_END_ = .;
 }
