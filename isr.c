@@ -2,6 +2,7 @@
 #include "idt.h"
 #include "user_interface.h"
 #include "lapic.h"
+#include "scheduler.h"
 
 isr_t interrupt_handlers[256];
 
@@ -71,6 +72,7 @@ void isr_install()
   set_idt_gate(47, (uint32)irq15);
 
   // APIC
+  set_idt_gate(254, (uint32)ipi1);
   set_idt_gate(255, (uint32)spurious_vector);
 
   set_idt(); // Load with ASM
@@ -114,11 +116,15 @@ char *exception_messages[] = {
     "Reserved",
     "Reserved"};
 
-void isr_handler(registers_t* r)
+void isr_handler(registers_t *r)
 {
+  printf("in %d, received interrupt: %d\n", get_core_id(), r->int_no);
   printf("err: %x\n", r->err_code);
-  printf("received interrupt: %d\n", r->int_no);
+  // printf("received interrupt: %d\n", r->int_no);
   printf("%s\n", exception_messages[r->int_no]);
+  printf("%d\n", r->err_code);
+  while (1)
+    ;
 }
 
 void register_interrupt_handler(uint8 n, isr_t handler)
@@ -126,11 +132,14 @@ void register_interrupt_handler(uint8 n, isr_t handler)
   interrupt_handlers[n] = handler;
 }
 
-void irq_handler(registers_t* r)
+uint32 irq_handler(registers_t *r)
 {
+  uint32 ret = 0;
+
   if (interrupt_handlers[r->int_no] != 0)
   {
     isr_t handler = interrupt_handlers[r->int_no];
-    handler(r);
+    ret = handler(r);
   }
+  return ret;
 }

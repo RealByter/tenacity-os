@@ -6,11 +6,10 @@ unsigned long gTotalUsedSize = 0;
 HEAP_BLOCK* gHead = NULL;
 
 extern uint32 _KERNEL_END_; // from the linker file
-#define HEAP_SIZE 0x8000
+#define HEAP_SIZE 0x16000
 
 int init() {
     gHeapStartAddr = _KERNEL_END_;
-    printf("end, new start: %d\n", _KERNEL_END_);
     gHeapEndAddr = _KERNEL_END_ + HEAP_SIZE;
     gTotalSize = HEAP_SIZE;
     gTotalUsedSize = 0;
