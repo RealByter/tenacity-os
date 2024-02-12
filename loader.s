@@ -20,10 +20,12 @@ align 16                         ; the code must be 4 byte aligned
     dd CHECKSUM                 ; and the checksum
 
 loader:                         ; the loader label (defined as entry point in linker script)
-    mov eax, 0xCAFEBABE         ; place the number 0xCAFEBABE in the register eax
+    ; mov eax, 0xCAFEBABE         ; place the number 0xCAFEBABE in the register eax
 
     mov esp, kernel_stack + KERNEL_STACK_SIZE - 4
 
+    push eax
+    push ebx
     cld
     call main
 .loop:
