@@ -124,7 +124,7 @@ int main(multiboot_info_t *mbd, uint32 magic)
   semaphore_init(print_semaphore, 1);
   // init_timer(50, actual_main);
   // uint32 checksum = 1234;
-  printf("%x, %x, %x", mbd, magic, (mbd->flags >> 6 & 0x1));
+  printf("%d, %x, %x, %x", mbd, magic, (mbd->flags >> 6 & 0x1));
 
   int i;
   for (i = 0; i < mbd->mmap_length;
