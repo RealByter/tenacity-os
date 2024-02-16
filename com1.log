@@ -1,13 +1,2 @@
-lapic address: 4276092928, 1, 4273995776 Filesystem is EXT2!
-Enter your command: Welcome to our file system!
-Here are your possible commands:
-touch <file_path> - creates a file
-mkdir <folder_path> - creates a folder
-write <file_path> <data> - writes to a file
-print <file_path> - print the file
-rm <path> - deletes a file or a folder
-cp <source_file_path> <destination_file_path> - copies the file
-cd <folder_path> - change directory
-ls - print current directory
-help - print this menu
+lapic address: 4276092928, 1, 4273995776 Filesystem is EXT2!
 Enter your command: 

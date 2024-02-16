@@ -154,6 +154,9 @@ void ext2_init()
   ide_read(gd->inodeBitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap);
 	if(sb->magic != 0xEF53){
     printf("Error! Filesystem is NOT EXT2!\n");
+    printf("Initializing EXT2 Filesystem\n");
+    ext2_firstInit();
+    ext2_init();
   }
   else
   {
