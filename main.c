@@ -11,8 +11,10 @@
 #include "keyboard.h"
 #include "semaphore.h"
 #include "filesystem_menu.h"
+#include "pmm.h"
 
-
+extern uint32 _KERNEL_START_;
+extern uint32 _KERNEL_END_;
 extern uint8 ap_trampoline_start;
 extern uint8 ap_trampoline_end;
 uint32 aprunning = 0;
@@ -32,31 +34,52 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // initialize_multitasking();
   init_ioapic();
   init_keyboard();
+  printf("kend: %d\n", &_KERNEL_END_);
+  init_pmm(0xFFFFFFFF, &_KERNEL_END_);
   ext2_init();
   asm volatile("sti");
-  run_filesystem_menu();
-  printf("%d, %x, %x, %x", mbd, magic, (mbd->flags >> 6 & 0x1));
+  // run_filesystem_menu();
 
-  int i;
-  for (i = 0; i < mbd->mmap_length;
-       i += sizeof(multiboot_memory_map_t))
+  for (uint8 i = sizeof(multiboot_memory_map_t); i < mbd->mmap_length - 1; i += sizeof(multiboot_memory_map_t))
   {
-    multiboot_memory_map_t *mmmt =
-        (multiboot_memory_map_t *)(mbd->mmap_addr + i);
-
-    printf("Start Addr Low: %x | Start Addr High: %x | Length Low: %x | Length High: %x | Size: %x | Type: %d\n",
-           mmmt->addr_low, mmmt->addr_high, mmmt->len_low, mmmt->len_high, mmmt->size, mmmt->type);
-
+    multiboot_memory_map_t *mmmt = (multiboot_memory_map_t *)(mbd->mmap_addr + i);
     if (mmmt->type == MULTIBOOT_MEMORY_AVAILABLE)
     {
-      /*
-       * Do something with this memory block!
-       * BE WARNED that some of memory shown as availiable is actually
-       * actively being used by the kernel! You'll need to take that
-       * into account before writing to memory!
-       */
+      pmm_init_region(mmmt->addr_low, mmmt->size);
     }
   }
+
+  pmm_deinit_region(&_KERNEL_START_, &_KERNEL_END_ - &_KERNEL_START_);
+
+  // uint32 p1 = allocate_block();
+  // printf("alloc1: %d\n",p1);
+
+  // uint32 p2 = allocate_block();
+  // printf("alloc2: %d\n", p2);
+
+  
+  // printf("free p2");
+
+  // int i;
+  // for (i = 0; i < mbd->mmap_length;
+  //      i += sizeof(multiboot_memory_map_t))
+  // {
+  //   multiboot_memory_map_t *mmmt =
+  //       (multiboot_memory_map_t *)(mbd->mmap_addr + i);
+
+  //   printf("Start Addr Low: %x | Start Addr High: %x | Length Low: %x | Length High: %x | Size: %x | Type: %d\n",
+  //          mmmt->addr_low, mmmt->addr_high, mmmt->len_low, mmmt->len_high, mmmt->size, mmmt->type);
+
+  //   if (mmmt->type == MULTIBOOT_MEMORY_AVAILABLE)
+  //   {
+  //     /*
+  //      * Do something with this memory block!
+  //      * BE WARNED that some of memory shown as availiable is actually
+  //      * actively being used by the kernel! You'll need to take that
+  //      * into account before writing to memory!
+  //      */
+  //   }
+  // }
 
   return 0;
 }
