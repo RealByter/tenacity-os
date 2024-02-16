@@ -50,6 +50,7 @@ int main(multiboot_info_t *mbd, uint32 magic)
   }
 
   pmm_deinit_region(&_KERNEL_START_, &_KERNEL_END_ - &_KERNEL_START_);
+  pmm_print_info();
 
   uint32* p1 = pmm_alloc_block();
   printf("alloc1: %d\n",p1);

@@ -208,3 +208,8 @@ void pmm_free_blocks(void* ptr, uint32 num)
 
   used_blocks -= num;
 }
+
+void pmm_print_info()
+{
+  printf("max blocks: %d; used or reserved blocks: %d;\n", max_blocks, used_blocks);
+}
