@@ -55,6 +55,8 @@ uint32 first_free_bit()
       }
     }
   }
+
+  return -1;
 }
 
 void init_pmm(uint32 size, phsyical_addr bitmap)
@@ -70,7 +72,7 @@ void init_pmm(uint32 size, phsyical_addr bitmap)
 void pmm_init_region(phsyical_addr base, uint32 size)
 {
   uint32 align = base / BLOCK_SIZE;
-  uint32 blocks = size / BLOCK_SIZE;
+  uint32 blocks = block_align(size) / BLOCK_SIZE;
 
   for (; blocks > 0; blocks--)
   {
@@ -94,4 +96,35 @@ void pmm_deinit_region(phsyical_addr base, uint32 size)
   {
     set_bit(align++);
   }
+}
+
+void* pmm_alloc_block()
+{
+  if(max_blocks - used_blocks <= 0)
+  {
+    return 0;
+  }
+
+  uint32 frame = first_free_bit();
+
+  if(frame == -1)
+  {
+    return 0;
+  }
+
+  set_bit(frame);
+
+  phsyical_addr addr = frame * BLOCK_SIZE;
+  used_blocks++;
+  
+  return (void*)addr;
+}
+
+void pmm_free_block(void* p)
+{
+  phsyical_addr addr = (phsyical_addr)p;
+  uint32 frame = addr / BLOCK_SIZE;
+
+  unset_bit(frame);
+  used_blocks--;
 }

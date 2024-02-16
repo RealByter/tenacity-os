@@ -1,4 +1,6 @@
 lapic address: 4276092928, 1, 4273995776 kend: 1129156
 Filesystem is EXT2!
-starting block: 276
-ending block: 308
+alloc1: 1069056
+alloc2: 1073152
+free2
+alloc2: 1073152

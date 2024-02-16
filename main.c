@@ -45,17 +45,26 @@ int main(multiboot_info_t *mbd, uint32 magic)
     multiboot_memory_map_t *mmmt = (multiboot_memory_map_t *)(mbd->mmap_addr + i);
     if (mmmt->type == MULTIBOOT_MEMORY_AVAILABLE)
     {
-      pmm_init_region(mmmt->addr_low, mmmt->size);
+      pmm_init_region(mmmt->addr_low, mmmt->len_low);
     }
   }
 
   pmm_deinit_region(&_KERNEL_START_, &_KERNEL_END_ - &_KERNEL_START_);
 
-  // uint32 p1 = allocate_block();
-  // printf("alloc1: %d\n",p1);
+  uint32 p1 = pmm_alloc_block();
+  printf("alloc1: %d\n",p1);
 
-  // uint32 p2 = allocate_block();
-  // printf("alloc2: %d\n", p2);
+  uint32 p2 = pmm_alloc_block();
+  printf("alloc2: %d\n", p2);
+
+  pmm_free_block(p2);
+  printf("free2\n");
+
+  p2 = pmm_alloc_block();
+  printf("alloc2: %d\n", p2);
+
+  pmm_free_block(p1);
+  pmm_free_block(p2);
 
   
   // printf("free p2");
