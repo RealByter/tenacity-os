@@ -40,7 +40,7 @@ uint32 block_align(uint32 num)
   return num;
 }
 
-uint32 first_free_bit()
+sint32 first_free_bit()
 {
   for (uint32 i = 0; i < max_blocks / 32; i++)
   {
@@ -51,6 +51,49 @@ uint32 first_free_bit()
         if (!(memory_bitmap[i] & (1 << j)))
         {
           return i * BLOCKS_PER_BIT + j;
+        }
+      }
+    }
+  }
+
+  return -1;
+}
+
+sint32 first_free_bits(uint32 num)
+{
+  if(num == 0)
+  {
+    return -1;
+  }
+
+  if(num == 1)
+  {
+    return first_free_bit();
+  }
+
+  for(uint32 i = 0; i < max_blocks; i++)
+  {
+    if(memory_bitmap[i] != 0xffffffff)
+    {
+      for(uint8 j =0; j < BLOCKS_PER_BIT; j++)
+      {
+        uint8 bit = 1 << j;
+        if(!(memory_bitmap[i] & bit))
+        {
+          uint32 starting_bit = i * BLOCKS_PER_BIT;
+          starting_bit += bit;
+
+          uint32 free = 0;
+          for(uint32 count = 0; i <= num; count++)
+          {
+            if(!test_bit(starting_bit + count))
+              free++;
+            
+            if(free == num)
+            {
+              return i * BLOCKS_PER_BIT + j;
+            }
+          }
         }
       }
     }
@@ -105,8 +148,7 @@ void* pmm_alloc_block()
     return 0;
   }
 
-  uint32 frame = first_free_bit();
-
+  sint32 frame = first_free_bit();
   if(frame == -1)
   {
     return 0;
@@ -120,11 +162,49 @@ void* pmm_alloc_block()
   return (void*)addr;
 }
 
-void pmm_free_block(void* p)
+void pmm_free_block(void* ptr)
 {
-  phsyical_addr addr = (phsyical_addr)p;
+  phsyical_addr addr = (phsyical_addr)ptr;
   uint32 frame = addr / BLOCK_SIZE;
 
   unset_bit(frame);
   used_blocks--;
+}
+
+void* pmm_alloc_blocks(uint32 num)
+{
+  if(max_blocks - used_blocks <= num)
+  {
+    return 0;
+  }
+
+  sint32 frame = first_free_bits(num);
+  if(frame == -1)
+  {
+    return 0;
+  }
+
+  for(uint32 i = 0; i < num; i++)
+  {
+    set_bit(frame + i);
+
+  }
+
+  phsyical_addr addr = frame * BLOCK_SIZE;
+  used_blocks += num;
+
+  return (void*)addr;
+}
+
+void pmm_free_blocks(void* ptr, uint32 num)
+{
+  phsyical_addr addr = (phsyical_addr)ptr;
+  sint32 frame = addr / BLOCK_SIZE;
+
+  for(uint32 i = 0; i < num; i++)
+  {
+    unset_bit(frame + i);
+  }
+
+  used_blocks -= num;
 }
