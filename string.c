@@ -61,13 +61,29 @@ uint32 strsplit(char *str, char delim)
 {
   uint32 n = 0;
   uint32 i = 0;
+  uint8 shouldSplit = 1; // makes it so when we split the command from the user, if he types in parameters with "" then we will consider everything in it as a single parameter
+  char quotes = ' ';
   while (str[i])
   {
-    if (str[i] == delim)
+    if (shouldSplit && str[i] == delim)
     {
-      printf(".");
       str[i] = 0;
       n++;
+    }
+    else if (str[i] == '\'' || str[i] == '"')
+    {
+      if(!shouldSplit)
+      {
+        if(str[i] == quotes)
+        {
+          shouldSplit = 1;
+        }
+      }
+      else
+      {
+        shouldSplit = 0;
+        quotes = str[i];
+      }
     }
     i++;
   }
@@ -83,10 +99,39 @@ void *memset(void *dst, char c, uint32 n)
   return dst;
 }
 
-void *memcpy(void *dest, const void *src, uint32 count) {
-    asm volatile("cld");
-    asm volatile("rep movsb" : "+D"(dest), "+S"(src), "+c"(count) : : "memory");
-    return dest;
+void *memcpy(void *dest, const void *src, uint32 count)
+{
+  asm volatile("cld");
+  asm volatile("rep movsb" : "+D"(dest), "+S"(src), "+c"(count) : : "memory");
+  return dest;
+}
+
+void *memmove(void *dest, const void *src, uint32 n)
+{
+  unsigned char isCopyRequire = 0; // flag bit
+  char *pcSource = (char *)src;
+  char *pcDstn = (char *)dest;
+  // return if pcDstn and pcSource is NULL
+  if ((pcSource == 0) || (pcDstn == 0))
+  {
+    return 0;
+  }
+  // overlap buffer
+  if ((pcSource < pcDstn) && (pcDstn < pcSource + n))
+  {
+    for (pcDstn += n, pcSource += n; n--;)
+    {
+      *--pcDstn = *--pcSource;
+    }
+  }
+  else
+  {
+    while (n--)
+    {
+      *pcDstn++ = *pcSource++;
+    }
+  }
+  return dest;
 }
 
 uint8 strncmp(char *a, char *b, uint32 n)
@@ -239,6 +284,37 @@ char *strchr(const char *str, int character)
   return NULL;
 }
 
+char *strrchr(const char *str, int character)
+{
+  sint32 len = strlen(str);
+  uint8 shouldSplit = 1;
+  char quotes = ' ';
+  while (--len >= 0)
+  {
+    if (shouldSplit && str[len] == character)
+    {
+      return (char *)(str + len);
+    }
+    else if (str[len] == '\'' || str[len] == '"')
+    {
+      if (!shouldSplit)
+      {
+        if (str[len] == quotes)
+        {
+          shouldSplit = 1;
+        }
+      }
+      else
+      {
+        shouldSplit = 0;
+        quotes = str[len];
+      }
+    }
+  }
+
+  return NULL;
+}
+
 char *strtok(char *str, const char *delim)
 {
   static char *saved_ptr = NULL;
@@ -290,4 +366,25 @@ char *strtok(char *str, const char *delim)
 
   saved_ptr = NULL;
   return NULL;
+}
+
+uint8 strcont(const char* src, const char* chars)
+{
+  uint32 i = 0;
+  uint32 j = 0;
+  while(src[i])
+  {
+    while(chars[j])
+    {
+      if(src[i] == chars[j])
+      {
+        return 1;
+      }
+      j++;
+    }
+    j = 0;
+    i++;
+  }
+
+  return 0;
 }
