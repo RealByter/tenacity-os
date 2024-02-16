@@ -79,7 +79,7 @@ void pmm_init_region(phsyical_addr base, uint32 size)
 
   set_bit(0); // the first block will always be considered taken
   // the place where the memory map resides also will always be considered taken
-  for (uint32 i = (uint32)memory_bitmap / BLOCK_SIZE; i < ((uint32)memory_bitmap / BLOCK_SIZE) + (max_blocks / BLOCKS_PER_BIT) / BLOCK_SIZE; i++)
+  for (uint32 i = (uint32)memory_bitmap / BLOCK_SIZE; i < ((uint32)memory_bitmap / BLOCK_SIZE) + (max_blocks / BLOCKS_PER_BYTE) / BLOCK_SIZE; i++)
   {
     set_bit(i);
   }
