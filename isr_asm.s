@@ -2,6 +2,9 @@
 [extern isr_handler]
 [extern irq_handler]
 [extern LAPIC_BASE_ADDRESS]
+[extern current_tasks_TCB]
+[extern get_core_id]
+[extern fb_write_char]
 
 ; Common ISR code
 isr_common_stub:
@@ -18,24 +21,50 @@ isr_common_stub:
   ; mov dword [esp + 4], eax
 	iret 
 
-[extern current_task_TCB]
-
 ; Common IRQ code. Identical to ISR code except for the 'call' 
 ; and the 'pop ebx'
 irq_common_stub:
     pushad
-    cld
     push esp
+    cld
     call irq_handler ; Different than the ISR code
-    pop ebx
+    ; mov esp, eax
+    pop ebx ; get rid of the esp value
+    ; cmp eax, 0
+    ; je skip
+    jmp skip
+
+    ; Switch task
+    
+    push eax ; save eax since the return value is put in it
+    cld
+    call get_core_id
+    mov ebx, eax
+    pop eax
+    jmp save_previous_task
+save_previous_task:
+    ; Save previous task's state
+    mov edi, [current_tasks_TCB + ebx * 4]
+    ; mov edi, [edi] ; 0 is the offset of kernel_top_stack 
+    mov [edi], esp
+
+change_to_next_text:
+    ; Load next task's state
+    mov esi, eax
+    mov [current_tasks_TCB + ebx * 4], esi
+    mov esp, [esi]
+    
+    ; Load the page directory of the next task
+    ; mov eax, [esi + current_tasks_TCB + ebx * 4]  ; eax = address of the page directory for the next task
+    ; ; Use the two-step process to load CR3
+    ; mov ebx, eax
+    ; mov eax, ebx
+    ; mov cr3, eax  ; Load the new page table into CR3
+skip:
     mov ebx, [LAPIC_BASE_ADDRESS]
     mov [ebx+0xB0], dword 0
     popad
     add esp, 8 ; clears the interrupt number and error code
-    ; set the interrupt flag
-    ; mov eax, dword [esp + 4] ; eflags
-    ; or eax, 1 << 9
-    ; mov dword [esp + 4], eax
     iret 
 	
 ; We don't get information about which interrupt was caller
@@ -96,6 +125,7 @@ global irq13
 global irq14
 global irq15
 ; APIC
+global ipi1
 global spurious_vector
 
 ; 0: Divide By Zero Exception
@@ -411,6 +441,12 @@ irq15:
 	
 	push byte 15
 	push byte 47
+	jmp irq_common_stub
+
+ipi1:
+	cli
+	push byte 222
+	push byte 254
 	jmp irq_common_stub
 
 spurious_vector:

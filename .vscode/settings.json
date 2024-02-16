@@ -6,6 +6,10 @@
       "frame_buffer.h": "c",
       "heap.h": "c",
       "scheduler.h": "c",
-      "type_traits": "c"
+      "type_traits": "c",
+      "user_interface.h": "c",
+      "keyboard.h": "c",
+      "serial_port.h": "c",
+      "semaphore.h": "c"
     },
 }

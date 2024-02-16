@@ -54,6 +54,7 @@ extern void irq13();
 extern void irq14();
 extern void irq15();
 /* APIC */
+extern void ipi1();
 extern void spurious_vector();
 
 #define IRQ0 32
@@ -75,7 +76,6 @@ extern void spurious_vector();
 
 /* Struct which aggregates many registers */
 struct registers_t {
-  //  uint32 ds; /* Data segment selector */
    uint32 edi, esi, ebp, esp, ebx, edx, ecx, eax; /* Pushed by pushad. */
    uint32 int_no, err_code; /* Interrupt number and error code (if applicable) */
    uint32 eip, cs, eflags; /* Pushed by the processor automatically */
@@ -86,7 +86,7 @@ typedef struct registers_t registers_t;
 void isr_install();
 void isr_handler(registers_t* r);
 
-typedef void (*isr_t)(registers_t*);
+typedef uint32 (*isr_t)(registers_t*);
 void register_interrupt_handler(uint8 n, isr_t handler);
 
 #endif

@@ -28,7 +28,7 @@ void fb_move_cursor(unsigned short pos);
 void clear_screen();
 void fb_write_cell(unsigned int i, char c, unsigned char fg, unsigned char bg);
 void fb_write(char *buf, unsigned int len);
-void fb_write_char(char character);
+extern void fb_write_char(char character);
 void fb_delete_char();
 void fb_cursor_back();
 void fb_cursor_forward();

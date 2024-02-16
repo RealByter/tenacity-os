@@ -2,6 +2,7 @@
 #include "user_interface.h"
 #include "serial_port.h"
 #include "isr.h"
+#include "scheduler.h"
 
 uint32 LAPIC_BASE_ADDRESS = 0;
 extern uint32 LAPIC_BASE_ADDRESS;
@@ -67,17 +68,13 @@ void activate_lapic()
   uint32 spurious_vector = lapic_read_reg(LAPIC_SPURIOUS_VECTOR);
   spurious_vector |= 0x000001FF; // set the enable lapic flag and set the vector number for the spurious vector to be 255
   lapic_write_reg(LAPIC_SPURIOUS_VECTOR, spurious_vector);
-}
-
-uint32 ticks = 0;
-void timer()
-{
-  ticks++;
+  lapic_write_reg(LAPIC_LINT0, 0x8700);
+  lapic_write_reg(LAPIC_LINT1, 0x8400);
 }
 
 void activate_timer()
 {
-  register_interrupt_handler(IRQ0, timer);
+  register_interrupt_handler(IRQ0, schedule);
   // Configure timer register
   uint32 timer_register = 32; // vector number
   timer_register |= 0x20000;  // periodic timer
@@ -94,12 +91,9 @@ void activate_timer()
   asm volatile("sti");
 }
 
-void wait_ticks(uint32 amount)
+void disable_timer()
 {
-  uint32 starting_tick = ticks;
-  while (starting_tick + amount > ticks)
-  {
-  }
+  lapic_write_reg(LAPIC_TIMER_INITIAL_COUNT, 0);
 }
 
 void initialize_cores()
@@ -110,19 +104,22 @@ void initialize_cores()
   {
     __asm__ __volatile__("pause" : : : "memory");
   } while (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) & (1 << 12)); // wait for delivery
-  
   wait_ticks(10);
   // send STARTUP IPI (twice)
   for (uint32 j = 0; j < 2; j++)
   {
+    printf("start sequence");
     lapic_write_reg(LAPIC_ERROR_STATUS, 0);
     lapic_write_reg(LAPIC_ICR_LOW, 0xC0608); // SIPI
     do
     {
       __asm__ __volatile__("pause" : : : "memory");
     } while (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) & (1 << 12)); // wait for delivery
-    wait_ticks(2);                                                                                                          // wait 200 usec
+    printf("before%d",j);
+    wait_ticks(2); // wait 200 usec
+    printf("after%d",j);
   }
+  printf("finished");
 }
 
 void init_lapic()
@@ -132,4 +129,5 @@ void init_lapic()
   activate_lapic();
   // activate_timer();
   // initialize_cores();
+  // disable_timer();
 }
