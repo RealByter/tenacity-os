@@ -30,8 +30,9 @@ irq_common_stub:
     call irq_handler ; Different than the ISR code
     ; mov esp, eax
     pop ebx ; get rid of the esp value
-    cmp eax, 0
-    je skip
+    ; cmp eax, 0
+    ; je skip
+    jmp skip
 
     ; Switch task
     
