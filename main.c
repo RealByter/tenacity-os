@@ -1,3 +1,4 @@
+#include "multiboot.h"
 #include "frame_buffer.h"
 #include "serial_port.h"
 #include "gdt.h"
@@ -308,13 +309,13 @@ void process_command(char *command)
 
 extern uint8 ap_trampoline_start;
 extern uint8 ap_trampoline_end;
-semaphore* print_semaphore = NULL;
+semaphore *print_semaphore = NULL;
 uint32 aprunning = 0;
 
 void main3()
 {
   int i = 0;
-  while(i < 20)
+  while (i < 20)
   {
     fb_write("starting to wait", 16);
     semaphore_wait(print_semaphore, current_tasks_TCB[get_core_id()]);
@@ -328,7 +329,7 @@ void main2()
 {
   int i = 0;
   semaphore_wait(print_semaphore, current_tasks_TCB[BSP_ID]);
-  while(i < 100)
+  while (i < 100)
   {
     // if(i == 10)
     // {
@@ -343,7 +344,7 @@ void main2()
     //   semaphore_signal(print_semaphore);
     // }
     printf("main2 %d-", i);
-    
+
     i++;
   }
   semaphore_signal(print_semaphore);
@@ -353,13 +354,13 @@ void main1()
 {
   int i = 0;
   semaphore_wait(print_semaphore, current_tasks_TCB[BSP_ID]);
-  while(i < 100)
+  while (i < 100)
   {
     // if(i == 10)
     // {
     //   create_kernel_task(LOW_PRIORITY, main2, 0);
     // }
-  
+
     printf("main1 %d-", i);
     i++;
   }
@@ -369,7 +370,7 @@ void main1()
 void main4()
 {
   int i = 0;
-  while(i < 20)
+  while (i < 20)
   {
     printf("main4 %d-", i);
     i++;
@@ -390,10 +391,9 @@ void check()
 
 void actual_main()
 {
-  
 }
 
-int main()
+int main(multiboot_info_t *mbd, uint32 magic)
 {
   init_gdt();
   clear_screen();
@@ -443,6 +443,29 @@ int main()
   semaphore_init(print_semaphore, 1);
   // init_timer(50, actual_main);
   // uint32 checksum = 1234;
+  printf("%d, %x, %x, %x", mbd, magic, (mbd->flags >> 6 & 0x1));
+
+  int i;
+  for (i = 0; i < mbd->mmap_length;
+       i += sizeof(multiboot_memory_map_t))
+  {
+    multiboot_memory_map_t *mmmt =
+        (multiboot_memory_map_t *)(mbd->mmap_addr + i);
+
+    printf("Start Addr Low: %x | Start Addr High: %x | Length Low: %x | Length High: %x | Size: %x | Type: %d\n",
+           mmmt->addr_low, mmmt->addr_high, mmmt->len_low, mmmt->len_high, mmmt->size, mmmt->type);
+
+    if (mmmt->type == MULTIBOOT_MEMORY_AVAILABLE)
+    {
+      /*
+       * Do something with this memory block!
+       * BE WARNED that some of memory shown as availiable is actually
+       * actively being used by the kernel! You'll need to take that
+       * into account before writing to memory!
+       */
+    }
+  }
+
   create_kernel_task(LOW_PRIORITY, main1, 0);
   create_kernel_task(LOW_PRIORITY, main2, 0);
   // create_kernel_task(HIGH_PRIORITY, main3, 0);
@@ -453,7 +476,7 @@ int main()
   printf("passed");
   // semaphore_signal(print_semaphore);
   initialize_multitasking();
-  while(1)
+  while (1)
   {
     // printf("main");
   }
@@ -461,9 +484,9 @@ int main()
   // int i = 0;
   // while(i < 20)
   // {
-    // printf("main0 %d-", i);
-    // i++;
-    // yield();
+  // printf("main0 %d-", i);
+  // i++;
+  // yield();
   // }
   // ext2_firstInit();
   // ext2_init();
@@ -473,7 +496,7 @@ int main()
   // {
   // };
   // printf("two processors\n");
-  while(!aprunning)
+  while (!aprunning)
   {
     // printf("waiting");
   }
@@ -481,7 +504,8 @@ int main()
   // printf("second core id: %d\n", second_core_id);
   // printf("first core id: %d\n", get_core_id());
   // printf("hello");
-  while(1);
+  while (1)
+    ;
   // asm volatile ("int $33");
 
   return 0;
