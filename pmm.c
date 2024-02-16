@@ -75,20 +75,21 @@ sint32 first_free_bits(uint32 num)
   {
     if(memory_bitmap[i] != 0xffffffff)
     {
-      for(uint8 j =0; j < BLOCKS_PER_BIT; j++)
+      for(uint8 j = 0; j < BLOCKS_PER_BIT; j++)
       {
-        uint8 bit = 1 << j;
+        uint32 bit = 1 << j;
         if(!(memory_bitmap[i] & bit))
         {
-          uint32 starting_bit = i * BLOCKS_PER_BIT;
-          starting_bit += bit;
-
+          uint32 starting_bit = i * BLOCKS_PER_BIT + j;
           uint32 free = 0;
-          for(uint32 count = 0; i <= num; count++)
+
+          for(uint32 count = 0; count < num; count++)
           {
             if(!test_bit(starting_bit + count))
-              free++;
-            
+            {
+              free++; 
+            }
+
             if(free == num)
             {
               return i * BLOCKS_PER_BIT + j;
@@ -187,7 +188,6 @@ void* pmm_alloc_blocks(uint32 num)
   for(uint32 i = 0; i < num; i++)
   {
     set_bit(frame + i);
-
   }
 
   phsyical_addr addr = frame * BLOCK_SIZE;

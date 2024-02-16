@@ -51,11 +51,14 @@ int main(multiboot_info_t *mbd, uint32 magic)
 
   pmm_deinit_region(&_KERNEL_START_, &_KERNEL_END_ - &_KERNEL_START_);
 
-  uint32 p1 = pmm_alloc_block();
+  uint32* p1 = pmm_alloc_block();
   printf("alloc1: %d\n",p1);
 
-  uint32 p2 = pmm_alloc_block();
+  uint32* p2 = pmm_alloc_block();
   printf("alloc2: %d\n", p2);
+
+  uint32* p3 = pmm_alloc_block();
+  printf("alloc3: %d\n", p3);
 
   pmm_free_block(p2);
   printf("free2\n");
@@ -63,8 +66,22 @@ int main(multiboot_info_t *mbd, uint32 magic)
   p2 = pmm_alloc_block();
   printf("alloc2: %d\n", p2);
 
-  pmm_free_block(p1);
   pmm_free_block(p2);
+  printf("free2\n");
+
+  uint32* p4 = pmm_alloc_blocks(2);
+  printf("alloc4: %d\n", p4);
+  uint32* p5 = pmm_alloc_block();
+  printf("alloc5: %d\n", p5);
+  uint32* p6 = pmm_alloc_block();
+  printf("alloc6: %d\n", p6);
+
+
+  pmm_free_block(p1);
+  pmm_free_blocks(p4, 2);
+  pmm_free_block(p3);
+  pmm_free_block(p5);
+  pmm_free_block(p6);
 
   
   // printf("free p2");
