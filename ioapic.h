@@ -73,3 +73,4 @@ rsdp_t *findRSDP();
 void detect_ioapic(uint8 *rsdt);
 void init_ioapic();
 void ioapic_write(uint32 index, uint32 low, uint32 high);
+void ioapic_map_to_virtual();

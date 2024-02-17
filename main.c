@@ -33,16 +33,14 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // activate_timer();
   // initialize_multitasking();
   init_ioapic();
-  init_keyboard();
-  printf("kend: %d\n", &_KERNEL_END_);
-  init_pmm(0xFFFFFFFF, &_KERNEL_END_);
   ext2_init();
+  init_pmm(0xFFFFFFFF, &_KERNEL_END_);
   asm volatile("sti");
-  // run_filesystem_menu();
 
-  for (uint8 i = sizeof(multiboot_memory_map_t); i < mbd->mmap_length - 1; i += sizeof(multiboot_memory_map_t))
+  for (uint8 i = sizeof(multiboot_memory_map_t); i < mbd->mmap_length - sizeof(multiboot_memory_map_t); i += sizeof(multiboot_memory_map_t))
   {
     multiboot_memory_map_t *mmmt = (multiboot_memory_map_t *)(mbd->mmap_addr + i);
+    printf("addr:%x,size:%x\n", mmmt->addr_low, mmmt->len_low);
     if (mmmt->type == MULTIBOOT_MEMORY_AVAILABLE)
     {
       pmm_init_region(mmmt->addr_low, mmmt->len_low);
@@ -52,13 +50,18 @@ int main(multiboot_info_t *mbd, uint32 magic)
   pmm_deinit_region(&_KERNEL_START_, &_KERNEL_END_ - &_KERNEL_START_);
   pmm_print_info();
 
-  uint32* p1 = pmm_alloc_block();
-  printf("alloc1: %d\n",p1);
+  init_vmm();
+  ioapic_map_to_virtual();
+  lapic_map_to_virtual();
+  init_keyboard();
 
-  uint32* p2 = pmm_alloc_block();
+  uint32 *p1 = pmm_alloc_block();
+  printf("alloc1: %d\n", p1);
+
+  uint32 *p2 = pmm_alloc_block();
   printf("alloc2: %d\n", p2);
 
-  uint32* p3 = pmm_alloc_block();
+  uint32 *p3 = pmm_alloc_block();
   printf("alloc3: %d\n", p3);
 
   pmm_free_block(p2);
@@ -70,13 +73,12 @@ int main(multiboot_info_t *mbd, uint32 magic)
   pmm_free_block(p2);
   printf("free2\n");
 
-  uint32* p4 = pmm_alloc_blocks(2);
+  uint32 *p4 = pmm_alloc_blocks(2);
   printf("alloc4: %d\n", p4);
-  uint32* p5 = pmm_alloc_block();
+  uint32 *p5 = pmm_alloc_block();
   printf("alloc5: %d\n", p5);
-  uint32* p6 = pmm_alloc_block();
+  uint32 *p6 = pmm_alloc_block();
   printf("alloc6: %d\n", p6);
-
 
   pmm_free_block(p1);
   pmm_free_blocks(p4, 2);
@@ -84,29 +86,9 @@ int main(multiboot_info_t *mbd, uint32 magic)
   pmm_free_block(p5);
   pmm_free_block(p6);
 
-  
   // printf("free p2");
 
-  // int i;
-  // for (i = 0; i < mbd->mmap_length;
-  //      i += sizeof(multiboot_memory_map_t))
-  // {
-  //   multiboot_memory_map_t *mmmt =
-  //       (multiboot_memory_map_t *)(mbd->mmap_addr + i);
-
-  //   printf("Start Addr Low: %x | Start Addr High: %x | Length Low: %x | Length High: %x | Size: %x | Type: %d\n",
-  //          mmmt->addr_low, mmmt->addr_high, mmmt->len_low, mmmt->len_high, mmmt->size, mmmt->type);
-
-  //   if (mmmt->type == MULTIBOOT_MEMORY_AVAILABLE)
-  //   {
-  //     /*
-  //      * Do something with this memory block!
-  //      * BE WARNED that some of memory shown as availiable is actually
-  //      * actively being used by the kernel! You'll need to take that
-  //      * into account before writing to memory!
-  //      */
-  //   }
-  // }
+  
 
   return 0;
 }

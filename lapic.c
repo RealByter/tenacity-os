@@ -3,6 +3,7 @@
 #include "serial_port.h"
 #include "isr.h"
 #include "scheduler.h"
+#include "vmm.h"
 
 uint32 LAPIC_BASE_ADDRESS = 0;
 extern uint32 LAPIC_BASE_ADDRESS;
@@ -60,6 +61,7 @@ void get_base_address()
   uint32 ecx = 0x1B;
   asm volatile("rdmsr" : "=a"(eax), "=d"(edx) : "c"(ecx));
   LAPIC_BASE_ADDRESS = eax & 0xfffff000;
+  printf("addr: %x\n", LAPIC_BASE_ADDRESS);
 }
 
 void activate_lapic()
@@ -130,4 +132,9 @@ void init_lapic()
   // activate_timer();
   // initialize_cores();
   // disable_timer();
+}
+
+void lapic_map_to_virtual()
+{
+  vmm_map_page(LAPIC_BASE_ADDRESS, LAPIC_BASE_ADDRESS);
 }

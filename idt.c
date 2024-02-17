@@ -19,5 +19,6 @@ void set_idt()
   idt_reg.base = (uint32)&idt;
   idt_reg.limit = IDT_ENTRIES * sizeof(idt_gate_t) - 1;
   /* Don't make the mistake of loading &idt -- always load &idt_reg */
+  printf("reg: %x, addr: %x", idt_reg, &idt_reg);
   idt_flush((uint32)&idt_reg);
 }

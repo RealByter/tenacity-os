@@ -1,5 +1,6 @@
 #include "ioapic.h"
 #include "string.h"
+#include "vmm.h"
 
 uint32 ioapic_ptr = 0;
 volatile uint32 *ioregsel = 0;
@@ -84,7 +85,6 @@ void init_ioapic()
   rsdp_t *rsdp = findRSDP();
   madt_t *madt = findMADT(rsdp->rsdt_addr);
   parse_madt(madt);
-  printf("lapic address: %d, %d, %d ",madt->lapic_addr, madt->flags, ioapic_ptr);
   // detect_ioapic(rsdp->);
   // printf("%d, %d, %d;", ioapic_ptr, lapic_ptr, numcore);
   ioregsel = (volatile uint32 *)(ioapic_ptr + IOREGSEL);
@@ -93,8 +93,14 @@ void init_ioapic()
 
 void ioapic_write(uint32 index, uint32 low, uint32 high)
 {
+  printf("ptr:%x\n", ioregsel);
   *ioregsel = index;
   *ioregwin = low;
   *ioregsel = index + 1;
   *ioregwin = high;
+}
+
+void ioapic_map_to_virtual()
+{
+  vmm_map_page(ioregsel, ioregsel); // no need to map ioregwin since it's coming after ioregsel within the next 4096 bytes
 }
