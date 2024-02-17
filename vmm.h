@@ -33,3 +33,4 @@ pde* vmm_pde_lookup(page_directory_t* pd, virtual_addr addr);
 uint8 vmm_switch_page_directory(page_directory_t* directory);
 void vmm_flush_tlb_entry(virtual_addr addr);
 void vmm_map_page(void* physical, void* virtual);
+void init_vmm();

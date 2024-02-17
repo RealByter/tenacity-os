@@ -12,6 +12,7 @@
 #include "semaphore.h"
 #include "filesystem_menu.h"
 #include "pmm.h"
+#include "vmm.h"
 
 extern uint32 _KERNEL_START_;
 extern uint32 _KERNEL_END_;
@@ -49,8 +50,10 @@ int main(multiboot_info_t *mbd, uint32 magic)
     }
   }
 
-  pmm_deinit_region(&_KERNEL_START_, &_KERNEL_END_ - &_KERNEL_START_);
+  pmm_deinit_region(&_KERNEL_START_, ((uint32)&_KERNEL_END_) - ((uint32)&_KERNEL_START_));
   pmm_print_info();
+
+  init_vmm();
 
   uint32* p1 = pmm_alloc_block();
   printf("alloc1: %d\n",p1);

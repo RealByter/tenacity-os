@@ -1,5 +1,6 @@
 #include "pmm.h"
 #include "string.h"
+#include "user_interface.h"
 
 #define BLOCKS_PER_BYTE 8
 #define BLOCKS_PER_BIT 32
@@ -138,6 +139,7 @@ void pmm_deinit_region(phsyical_addr base, uint32 size)
 
   for (; blocks > 0; blocks--)
   {
+    printf("align:%d\n", align);
     set_bit(align++);
   }
 }
@@ -221,5 +223,34 @@ void pmm_load_PDBR(phsyical_addr addr)
       "mov %%eax, %%cr3\n\t"
       :
       : [addr] "m"(addr)
+      : "%eax");
+}
+
+void pmm_enable_paging()
+{
+  // for some reason it always jumps to disable even though enable is 1 so i changed this method from being a toggle to an activate
+  // asm volatile(
+  //     "mov %%cr0, %%eax\n\t"
+  //     "cmp $1, %[enable]\n\t"
+  //     "je enable\n\t"
+  //     "jmp disable\n\t"
+  //     "enable:\n\t"
+  //     "or $0x80000000, %%eax\n\t"
+  //     "mov %%eax, %%cr0\n\t"
+  //     "jmp done\n\t"
+  //     "disable:\n\t"
+  //     "and $0x7FFFFFFF, %%eax\n\t"
+  //     "mov %%eax, %%cr0\n\t"
+  //     "done:\n\t"
+  //     :
+  //     : [enable] "m"(enable)
+  //     : "%eax");
+
+  asm volatile(
+      "mov %%cr0, %%eax\n\t"
+      "or $0x80000000, %%eax\n\t"
+      "mov %%eax, %%cr0\n\t"
+      :
+      :
       : "%eax");
 }

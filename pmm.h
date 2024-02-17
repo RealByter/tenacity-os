@@ -12,3 +12,4 @@ void *pmm_alloc_blocks(uint32 num);
 void pmm_free_blocks(void *ptr, uint32 num);
 void pmm_print_info();
 void pmm_load_PDBR(phsyical_addr addr); // PDBR (Page Directory Base Register)
+void pmm_enable_paging();
