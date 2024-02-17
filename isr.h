@@ -57,6 +57,8 @@ extern void irq15();
 extern void ipi1();
 extern void spurious_vector();
 
+#define PAGE_FAULT_VECTOR 14
+
 #define IRQ0 32
 #define IRQ1 33
 #define IRQ2 34
