@@ -16,19 +16,20 @@ typedef uint32 virtual_addr;
 #define DIRECTORY_TABLE_ADDR_SPACE_SIZE 0x100000000
 #define PAGE_SIZE 4096
 
-typedef struct page_table
+typedef struct page_table_t
 {
   pte entries[PAGES_PER_TABLE];
-} page_table;
+} page_table_t;
 
-typedef struct page_directory
+typedef struct page_directory_t
 {
   pde entries[PAGES_PER_DIRECTORY];
-} page_directory;
+} page_directory_t;
 
 uint8 vmm_alloc_page(pte* entry);
 void vmm_free_page(pte* entry);
-pte* vmm_page_table_lookup_entry(page_table* pt, virtual_addr addr);
-pde* vmm_page_directory_lookup_entry(page_directory* pd, virtual_addr addr);
-uint8 vmm_switch_page_directory(page_directory* directory);
+pte* vmm_pte_lookup(page_table_t* pt, virtual_addr addr);
+pde* vmm_pde_lookup(page_directory_t* pd, virtual_addr addr);
+uint8 vmm_switch_page_directory(page_directory_t* directory);
 void vmm_flush_tlb_entry(virtual_addr addr);
+void vmm_map_page(void* physical, void* virtual);

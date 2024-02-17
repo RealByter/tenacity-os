@@ -1,0 +1,12 @@
+lapic address: 4276092928, 1, 4273995776 kend: 1129156
+Filesystem is EXT2!
+max blocks: 1048576; used or reserved blocks: 262470;
+alloc1: 1069056
+alloc2: 1073152
+alloc3: 1077248
+free2
+alloc2: 1073152
+free2
+alloc4: 1081344
+alloc5: 1073152
+alloc6: 1089536
