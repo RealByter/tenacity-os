@@ -18,6 +18,7 @@ align 16                         ; the code must be 4 byte aligned
     dd MAGIC_NUMBER             ; write the magic number to the machine code,
     dd FLAGS                    ; the flags,
     dd CHECKSUM                 ; and the checksum
+    dd 0x80000000
 
 loader:                         ; the loader label (defined as entry point in linker script)
     ; mov eax, 0xCAFEBABE         ; place the number 0xCAFEBABE in the register eax

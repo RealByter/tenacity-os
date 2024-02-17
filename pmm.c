@@ -139,7 +139,6 @@ void pmm_deinit_region(phsyical_addr base, uint32 size)
 
   for (; blocks > 0; blocks--)
   {
-    printf("align:%d\n", align);
     set_bit(align++);
   }
 }

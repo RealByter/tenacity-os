@@ -21,3 +21,4 @@ void lapic_send_ipi(uint32 dest_id, uint8 vector);
 void activate_timer();
 void initialize_cores();
 void activate_lapic();
+void lapic_map_to_virtual();

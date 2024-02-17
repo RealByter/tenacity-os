@@ -1,5 +1,6 @@
 #include "vmm.h"
 #include "string.h"
+#include "frame_buffer.h"
 
 page_directory_t *current_directory = (void *)0;
 phsyical_addr current_pdbr = 0;
@@ -108,14 +109,15 @@ void init_vmm()
   page_table_t *kernel_page_table = (page_table_t *)pmm_alloc_block();
   if (!kernel_page_table)
   {
+    pmm_free_block(default_page_table);
     return;
   }
 
   memset(default_page_table, 0, sizeof(page_table_t));
   memset(kernel_page_table, 0, sizeof(page_table_t));
 
-  // identity map first 1mb
-  for (uint32 i = 0, frame = 0x0, virtual = 0x00000000; i < PAGES_PER_TABLE; i++, frame += PAGE_SIZE, virtual += PAGE_SIZE)
+  // identity map first 4mb
+  for (uint32 i = 0, frame = 0x00000000, virtual = 0x00000000; i < PAGES_PER_TABLE; i++, frame += PAGE_SIZE, virtual += PAGE_SIZE)
   {
     pte page;
     pte_add_attribute(&page, PTE_PRESENT);
@@ -123,17 +125,21 @@ void init_vmm()
     default_page_table->entries[PAGE_TABLE_INDEX(virtual)] = page;
   }
 
-  // map kernel to higher half
-  for (uint32 i = 0, frame = 0x100000, virtual = 0x80000000; i < PAGES_PER_TABLE; i++, frame += PAGE_SIZE, virtual += PAGE_SIZE)
+  // identity map higher half kernel
+  for (uint32 i = 0, frame = 0x80000000, virtual = 0x80000000; i < PAGES_PER_TABLE; i++, frame += PAGE_SIZE, virtual += PAGE_SIZE)
   {
     pte page;
     pte_add_attribute(&page, PTE_PRESENT);
     pte_set_frame(&page, frame);
     kernel_page_table->entries[PAGE_TABLE_INDEX(virtual)] = page;
   }
+
+
   page_directory_t *page_directory = (page_directory_t *)pmm_alloc_block();
   if (!page_directory)
   {
+    pmm_free_block(default_page_table);
+    pmm_free_block(kernel_page_table);
     return;
   }
 
@@ -152,4 +158,14 @@ void init_vmm()
   current_pdbr = (phsyical_addr) & (page_directory->entries);
   vmm_switch_page_directory(page_directory);
   pmm_enable_paging();
+
+  // NO IDEA WHY BUT IF I DON'T TO THESE, THE OS CRASHES
+  printf(" ");
+  fb_delete_char();
+
+  pte framebuffer_page;
+  pte_set_frame(&framebuffer_page, 0xb8000);
+  default_page_table->entries[184] = framebuffer_page;
+
+  pte fb_check = default_page_table->entries[184];
 }
