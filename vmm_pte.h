@@ -1,12 +1,13 @@
+#pragma once
 #include "types.h"
 #include "pmm.h"
 
 enum PTE_FLAGS
 {
-  PTE_PRESENT = 1,
-  PTE_WRITABLE = 2,
-  PTE_USER = 4,
-  PTE_WRITETHOUGH = 8,
+  PTE_PRESENT = 0x1,
+  PTE_WRITABLE = 0x2,
+  PTE_USER = 0x4,
+  PTE_WRITETHROUGH = 0x8,
   PTE_NOT_CACHEABLE = 0x10,
   PTE_ACCESSED = 0x20,
   PTE_DIRTY = 0x40,
