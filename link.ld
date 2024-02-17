@@ -2,7 +2,7 @@ ENTRY(loader)
 
 SECTIONS {
   . = 0x100000;         
-_KERNEL_START_ = .;
+  _KERNEL_START_ = .;
   .text ALIGN (0x4000) : 
   {
       *(.text)           
@@ -23,5 +23,5 @@ _KERNEL_START_ = .;
       *(COMMON)            
       *(.bss)             
   }
-_KERNEL_END_ = .;
+  _KERNEL_END_ = .;
 }
