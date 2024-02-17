@@ -1,0 +1,155 @@
+#include "vmm.h"
+#include "string.h"
+
+page_directory_t *current_directory = (void *)0;
+phsyical_addr current_pdbr = 0;
+
+uint8 vmm_alloc_page(pte *entry)
+{
+  void *ptr = pmm_alloc_block();
+  if (!ptr)
+  {
+    return 0;
+  }
+
+  pte_set_frame(entry, (phsyical_addr)ptr);
+  pte_add_attribute(entry, PTE_PRESENT);
+
+  return 1;
+}
+
+void vmm_free_page(pte *entry)
+{
+  void *ptr = (void *)pte_get_frame(*entry);
+
+  if (ptr)
+  {
+    pmm_free_block(ptr);
+  }
+
+  pte_delete_attribute(entry, PTE_PRESENT);
+}
+
+pte *vmm_pte_lookup(page_table_t *page_table, virtual_addr addr)
+{
+  if (page_table)
+  {
+    return &(page_table->entries[PAGE_TABLE_INDEX(addr)]);
+  }
+  return 0;
+}
+
+pde *vmm_pde_lookup(page_directory_t *page_directory, virtual_addr addr)
+{
+  if (page_directory)
+  {
+    return &(page_directory->entries[PAGE_DIRECTORY_INDEX(addr)]);
+  }
+  return 0;
+}
+
+uint8 vmm_switch_page_directory(page_directory_t *directory)
+{
+  if (!directory)
+  {
+    return 0;
+  }
+
+  current_directory = directory;
+  pmm_load_PDBR(directory);
+  return 1;
+}
+
+void vmm_flush_tlb_entry(virtual_addr addr)
+{
+  asm volatile(
+      "cli\n\t"
+      "invlpg %[addr]\n\t"
+      "sti\n\t"
+      :
+      : [addr] "m"(addr));
+}
+
+void vmm_map_page(void *physical, void *virtual)
+{
+  page_directory_t *page_directory = current_directory;
+  pde *entry = vmm_pde_lookup(page_directory, virtual);
+
+  if ((*entry & PTE_PRESENT) != PTE_PRESENT)
+  {
+    page_table_t *page_table = (page_table_t *)pmm_alloc_block();
+    if (!page_table)
+    {
+      return;
+    }
+
+    memset(page_table, 0, sizeof(page_table_t));
+
+    pde_add_attribute(entry, PDE_PRESENT);
+    pde_add_attribute(entry, PDE_WRITABLE);
+    pde_set_frame(entry, (phsyical_addr)page_table);
+  }
+
+  page_table_t *page_table = (page_table_t *)PAGE_GET_PHYSICAL_ADDRESS(entry);
+  pte *page = &(page_table->entries[PAGE_TABLE_INDEX((uint32) virtual)]);
+
+  pte_set_frame(page, (phsyical_addr)physical);
+  pte_add_attribute(page, PTE_PRESENT);
+}
+
+void init_vmm()
+{
+  page_table_t *default_page_table = (page_table_t *)pmm_alloc_block();
+  if (!default_page_table)
+  {
+    return;
+  }
+
+  page_table_t *kernel_page_table = (page_table_t *)pmm_alloc_block();
+  if (!kernel_page_table)
+  {
+    return;
+  }
+
+  memset(default_page_table, 0, sizeof(page_table_t));
+  memset(kernel_page_table, 0, sizeof(page_table_t));
+
+  // identity map first 1mb
+  for (uint32 i = 0, frame = 0x0, virtual = 0x00000000; i < PAGES_PER_TABLE; i++, frame += PAGE_SIZE, virtual += PAGE_SIZE)
+  {
+    pte page;
+    pte_add_attribute(&page, PTE_PRESENT);
+    pte_set_frame(&page, frame);
+    default_page_table->entries[PAGE_TABLE_INDEX(virtual)] = page;
+  }
+
+  // map kernel to higher half
+  for (uint32 i = 0, frame = 0x100000, virtual = 0x80000000; i < PAGES_PER_TABLE; i++, frame += PAGE_SIZE, virtual += PAGE_SIZE)
+  {
+    pte page;
+    pte_add_attribute(&page, PTE_PRESENT);
+    pte_set_frame(&page, frame);
+    kernel_page_table->entries[PAGE_TABLE_INDEX(virtual)] = page;
+  }
+  page_directory_t *page_directory = (page_directory_t *)pmm_alloc_block();
+  if (!page_directory)
+  {
+    return;
+  }
+
+  memset(page_directory, 0, sizeof(page_directory_t));
+
+  pde *kernel_entry = &(page_directory->entries[PAGE_DIRECTORY_INDEX(0x80000000)]);
+  pde_add_attribute(kernel_entry, PDE_PRESENT);
+  pde_add_attribute(kernel_entry, PDE_WRITABLE);
+  pde_set_frame(kernel_entry, (phsyical_addr)kernel_page_table);
+
+  pde *default_entry = &(page_directory->entries[PAGE_DIRECTORY_INDEX(0x00000000)]);
+  pde_add_attribute(default_entry, PDE_PRESENT);
+  pde_add_attribute(default_entry, PDE_PRESENT);
+  pde_add_attribute(default_entry, (phsyical_addr)default_page_table);
+
+  current_pdbr = (phsyical_addr) & (page_directory->entries);
+  vmm_switch_page_directory(page_directory);
+  pmm_enable_paging();
+}
