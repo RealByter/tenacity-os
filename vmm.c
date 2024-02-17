@@ -8,7 +8,7 @@ phsyical_addr current_pdbr = 0;
 
 uint32 page_fault_handler(registers_t* r)
 {
-  phsyical_addr fault_addr = 0;
+  virtual_addr fault_addr = 0;
   asm volatile("mov %%cr2, %0" : "=r" (fault_addr));
 }
 
