@@ -12,6 +12,7 @@
 #include "semaphore.h"
 #include "filesystem_menu.h"
 #include "pmm.h"
+#include "vmm.h"
 
 extern uint32 _KERNEL_START_;
 extern uint32 _KERNEL_END_;
@@ -25,7 +26,7 @@ int main(multiboot_info_t *mbd, uint32 magic)
   clear_screen();
   isr_install();
   serial_configure(SERIAL_COM1_BASE, Baud_115200);
-  init();
+  init_heap();
   ata_init();
   // memcpy((void *)0x8000, (void *)&ap_trampoline_start, 4096);
   init_lapic();
@@ -40,14 +41,13 @@ int main(multiboot_info_t *mbd, uint32 magic)
   for (uint8 i = sizeof(multiboot_memory_map_t); i < mbd->mmap_length - sizeof(multiboot_memory_map_t); i += sizeof(multiboot_memory_map_t))
   {
     multiboot_memory_map_t *mmmt = (multiboot_memory_map_t *)(mbd->mmap_addr + i);
-    printf("addr:%x,size:%x\n", mmmt->addr_low, mmmt->len_low);
-    if (mmmt->type == MULTIBOOT_MEMORY_AVAILABLE)
+  if (mmmt->type == MULTIBOOT_MEMORY_AVAILABLE)
     {
       pmm_init_region(mmmt->addr_low, mmmt->len_low);
     }
   }
 
-  pmm_deinit_region(&_KERNEL_START_, &_KERNEL_END_ - &_KERNEL_START_);
+  pmm_deinit_region(&_KERNEL_START_, ((uint32)&_KERNEL_END_) - ((uint32)&_KERNEL_START_));
   pmm_print_info();
 
   init_vmm();

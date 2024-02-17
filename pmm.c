@@ -1,5 +1,6 @@
 #include "pmm.h"
 #include "string.h"
+#include "user_interface.h"
 
 #define BLOCKS_PER_BYTE 8
 #define BLOCKS_PER_BIT 32
@@ -61,36 +62,36 @@ sint32 first_free_bit()
 
 sint32 first_free_bits(uint32 num)
 {
-  if(num == 0)
+  if (num == 0)
   {
     return -1;
   }
 
-  if(num == 1)
+  if (num == 1)
   {
     return first_free_bit();
   }
 
-  for(uint32 i = 0; i < max_blocks; i++)
+  for (uint32 i = 0; i < max_blocks; i++)
   {
-    if(memory_bitmap[i] != 0xffffffff)
+    if (memory_bitmap[i] != 0xffffffff)
     {
-      for(uint8 j = 0; j < BLOCKS_PER_BIT; j++)
+      for (uint8 j = 0; j < BLOCKS_PER_BIT; j++)
       {
         uint32 bit = 1 << j;
-        if(!(memory_bitmap[i] & bit))
+        if (!(memory_bitmap[i] & bit))
         {
           uint32 starting_bit = i * BLOCKS_PER_BIT + j;
           uint32 free = 0;
 
-          for(uint32 count = 0; count < num; count++)
+          for (uint32 count = 0; count < num; count++)
           {
-            if(!test_bit(starting_bit + count))
+            if (!test_bit(starting_bit + count))
             {
-              free++; 
+              free++;
             }
 
-            if(free == num)
+            if (free == num)
             {
               return i * BLOCKS_PER_BIT + j;
             }
@@ -108,9 +109,8 @@ void init_pmm(uint32 size, phsyical_addr bitmap)
   memory_size = size;
   memory_bitmap = (uint32 *)block_align(bitmap);
   max_blocks = size / BLOCK_SIZE + 1; // to be sure
-  used_blocks = max_blocks; // by default everything is taken
+  used_blocks = max_blocks;           // by default everything is taken
 
-  printf("bitmap:%d,%x;\n", memory_bitmap, memory_bitmap);
   memset(memory_bitmap, 0xFF, max_blocks / BLOCKS_PER_BYTE);
 }
 
@@ -143,15 +143,15 @@ void pmm_deinit_region(phsyical_addr base, uint32 size)
   }
 }
 
-void* pmm_alloc_block()
+void *pmm_alloc_block()
 {
-  if(max_blocks - used_blocks <= 0)
+  if (max_blocks - used_blocks <= 0)
   {
     return 0;
   }
 
   sint32 frame = first_free_bit();
-  if(frame == -1)
+  if (frame == -1)
   {
     return 0;
   }
@@ -160,11 +160,11 @@ void* pmm_alloc_block()
 
   phsyical_addr addr = frame * BLOCK_SIZE;
   used_blocks++;
-  
-  return (void*)addr;
+
+  return (void *)addr;
 }
 
-void pmm_free_block(void* ptr)
+void pmm_free_block(void *ptr)
 {
   phsyical_addr addr = (phsyical_addr)ptr;
   uint32 frame = addr / BLOCK_SIZE;
@@ -173,20 +173,20 @@ void pmm_free_block(void* ptr)
   used_blocks--;
 }
 
-void* pmm_alloc_blocks(uint32 num)
+void *pmm_alloc_blocks(uint32 num)
 {
-  if(max_blocks - used_blocks <= num)
+  if (max_blocks - used_blocks <= num)
   {
     return 0;
   }
 
   sint32 frame = first_free_bits(num);
-  if(frame == -1)
+  if (frame == -1)
   {
     return 0;
   }
 
-  for(uint32 i = 0; i < num; i++)
+  for (uint32 i = 0; i < num; i++)
   {
     set_bit(frame + i);
   }
@@ -194,15 +194,15 @@ void* pmm_alloc_blocks(uint32 num)
   phsyical_addr addr = frame * BLOCK_SIZE;
   used_blocks += num;
 
-  return (void*)addr;
+  return (void *)addr;
 }
 
-void pmm_free_blocks(void* ptr, uint32 num)
+void pmm_free_blocks(void *ptr, uint32 num)
 {
   phsyical_addr addr = (phsyical_addr)ptr;
   sint32 frame = addr / BLOCK_SIZE;
 
-  for(uint32 i = 0; i < num; i++)
+  for (uint32 i = 0; i < num; i++)
   {
     unset_bit(frame + i);
   }
@@ -213,4 +213,43 @@ void pmm_free_blocks(void* ptr, uint32 num)
 void pmm_print_info()
 {
   printf("max blocks: %d; used or reserved blocks: %d;\n", max_blocks, used_blocks);
+}
+
+void pmm_load_PDBR(phsyical_addr addr)
+{
+  asm volatile(
+      "mov %[addr], %%eax\n\t"
+      "mov %%eax, %%cr3\n\t"
+      :
+      : [addr] "m"(addr)
+      : "%eax");
+}
+
+void pmm_enable_paging()
+{
+  // for some reason it always jumps to disable even though enable is 1 so i changed this method from being a toggle to an activate
+  // asm volatile(
+  //     "mov %%cr0, %%eax\n\t"
+  //     "cmp $1, %[enable]\n\t"
+  //     "je enable\n\t"
+  //     "jmp disable\n\t"
+  //     "enable:\n\t"
+  //     "or $0x80000000, %%eax\n\t"
+  //     "mov %%eax, %%cr0\n\t"
+  //     "jmp done\n\t"
+  //     "disable:\n\t"
+  //     "and $0x7FFFFFFF, %%eax\n\t"
+  //     "mov %%eax, %%cr0\n\t"
+  //     "done:\n\t"
+  //     :
+  //     : [enable] "m"(enable)
+  //     : "%eax");
+
+  asm volatile(
+      "mov %%cr0, %%eax\n\t"
+      "or $0x80000000, %%eax\n\t"
+      "mov %%eax, %%cr0\n\t"
+      :
+      :
+      : "%eax");
 }

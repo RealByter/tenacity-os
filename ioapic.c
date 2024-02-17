@@ -93,7 +93,6 @@ void init_ioapic()
 
 void ioapic_write(uint32 index, uint32 low, uint32 high)
 {
-  printf("ptr:%x\n", ioregsel);
   *ioregsel = index;
   *ioregwin = low;
   *ioregsel = index + 1;

@@ -1,5 +1,6 @@
 #include "vmm.h"
 #include "string.h"
+#include "frame_buffer.h"
 
 page_directory_t *current_directory = (void *)0;
 phsyical_addr current_pdbr = 0;
@@ -160,6 +161,7 @@ void init_vmm()
 
   // NO IDEA WHY BUT IF I DON'T TO THESE, THE OS CRASHES
   printf(" ");
+  fb_delete_char();
 
   pte framebuffer_page;
   pte_set_frame(&framebuffer_page, 0xb8000);

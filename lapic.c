@@ -61,7 +61,6 @@ void get_base_address()
   uint32 ecx = 0x1B;
   asm volatile("rdmsr" : "=a"(eax), "=d"(edx) : "c"(ecx));
   LAPIC_BASE_ADDRESS = eax & 0xfffff000;
-  printf("addr: %x\n", LAPIC_BASE_ADDRESS);
 }
 
 void activate_lapic()
