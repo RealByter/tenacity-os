@@ -25,3 +25,8 @@ typedef struct page_directory
 {
   pde entries[PAGES_PER_DIRECTORY];
 } page_directory;
+
+uint8 vmm_alloc_page(pte* entry);
+void vmm_free_page(pte* entry);
+pte* vmm_page_table_lookup_entry(page_table* pt, virtual_addr addr);
+pde* vmm_page_directory_lookup_entry(page_directory* pd, virtual_addr addr);
