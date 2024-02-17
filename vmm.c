@@ -1,9 +1,16 @@
 #include "vmm.h"
 #include "string.h"
 #include "frame_buffer.h"
+#include "isr.h"
 
 page_directory_t *current_directory = (void *)0;
 phsyical_addr current_pdbr = 0;
+
+uint32 page_fault_handler(registers_t* r)
+{
+  phsyical_addr fault_addr = 0;
+  asm volatile("mov %%cr2, %0" : "=r" (fault_addr));
+}
 
 uint8 vmm_alloc_page(pte *entry)
 {
@@ -155,6 +162,7 @@ void init_vmm()
   pde_add_attribute(default_entry, PDE_PRESENT);
   pde_add_attribute(default_entry, (phsyical_addr)default_page_table);
 
+  register_interrupt_handler(PAGE_FAULT_VECTOR, page_fault_handler);
   current_pdbr = (phsyical_addr) & (page_directory->entries);
   vmm_switch_page_directory(page_directory);
   pmm_enable_paging();
