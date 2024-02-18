@@ -93,9 +93,7 @@ int main(multiboot_info_t *mbd, uint32 magic)
   printf("ptr: %x, value: %x\n", ptr, *ptr);
   printf("virt after: %x\n", vmm_virtual_to_physical(ptr));
 
-  // printf("free p2");
-
-  
+  install_tss(5, 0x10, 0);
 
   return 0;
 }

@@ -125,7 +125,7 @@ void isr_handler(registers_t *r)
   }
   else
   {
-    printf("in %d, received interrupt: %d\n", get_core_id(), r->int_no);
+    printf("in %d, received interrupt: %d, %s\n", get_core_id(), r->int_no, exception_messages[r->int_no]);
     printf("err: %x\n", r->err_code);
     while (1)
       ;

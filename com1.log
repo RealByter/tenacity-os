@@ -11,6 +11,5 @@ alloc5: 1069056
 alloc6: 1085440
 virt prev: 0x0
 allocating a page in page fault handler
-entry: 0x104003
 ptr: 0x70000005, value: 0xCAFEBABE
 virt after: 0x105005
