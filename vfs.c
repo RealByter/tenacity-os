@@ -1,6 +1,6 @@
 #include "vfs.h"
 
-#define DEFAULT_DEVICE 'a'
+#define DEFAULT_DEVICE 0
 
 #define MAX_DEVICES 26
 PFILESYSTEM file_systems[MAX_DEVICES];
@@ -25,18 +25,18 @@ sint32 vfs_open_file(const char *path)
 {
   if (path)
   {
-    char device = DEFAULT_DEVICE;
+    char device_id = DEFAULT_DEVICE;
 
     char *filepath = (char *)path;
 
     // if it's true then the first character must be device letter
     if (filepath[1] == ':')
     {
-      device = filepath[0];
+      device_id = filepath[0] - 'a';
       filepath += 2; // skip the device letter
     }
 
-    if (file_systems[device - 'a'])
+    if (file_systems[device_id])
     {
       sint32 fd = vfs_fd_get(0); // a free file descriptor
       if (fd == -1)
@@ -46,12 +46,12 @@ sint32 vfs_open_file(const char *path)
 
       PFILE file = &file_descriptors[fd];
 
-      sint32 error = file_systems[device - 'a']->Open(filepath, file);
+      sint32 error = file_systems[device_id]->Open(filepath, file);
       if(error)
       {
         return error;
       }
-      file_descriptors[fd].device_id = device - 'a';
+      file_descriptors[fd].device_id = device_id;
       file_descriptors[fd].id = fd_id++;
       return fd;
     }
