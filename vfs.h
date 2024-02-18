@@ -16,7 +16,6 @@ typedef struct FILE
   uint32 size;
   uint32 id;
   uint32 device_id;
-  uint32 offset;
   void* fs_priv;
 } FILE, *PFILE;
 
@@ -25,10 +24,10 @@ typedef struct FILESYSTEM
   char name[8];
   FILE (*Directory)(const char* directory_name);
   uint8 (*Mount)();
-  FILE (*Open)(const char* file_name);
-  sint32 (*Read)(PFILE file, uint8 buffer, uint32 count);
-  sint32 (*Write)(PFILE file, uint8 buffer, uint32 count);
-  uint8 (*Close)(PFILE file);  
+  sint8 (*Open)(const char* file_name, PFILE file);
+  sint32 (*Read)(void* file_data, uint8 buffer, uint32 count);
+  sint32 (*Write)(void* file_data, uint8 buffer, uint32 count);
+  uint8 (*Close)(void* file_data);  
 } FILESYSTEM, *PFILESYSTEM;
 
 sint32 vfs_open_file(const char* path);

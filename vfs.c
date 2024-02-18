@@ -39,13 +39,20 @@ sint32 vfs_open_file(const char *path)
     if (file_systems[device - 'a'])
     {
       sint32 fd = vfs_fd_get(0); // a free file descriptor
-      if(fd == -1)
+      if (fd == -1)
       {
         return RAN_OUT_OF_SPACE;
       }
 
-      file_descriptors[fd] = file_systems[device - 'a']->Open(filepath);
-      file_descriptors[fd].device_id = device;
+      PFILE file = &file_descriptors[fd];
+
+      sint32 error = file_systems[device - 'a']->Open(filepath, file);
+      if(error)
+      {
+        return error;
+      }
+      file_descriptors[fd].device_id = device - 'a';
+      file_descriptors[fd].id = fd_id++;
       return fd;
     }
     else
@@ -56,5 +63,17 @@ sint32 vfs_open_file(const char *path)
   else
   {
     return FS_INVALID_PARAMETER;
+  }
+}
+
+uint8 vfs_register_file_system(PFILESYSTEM fs, uint32 device_id)
+{
+  if (device_id < MAX_DEVICES && fs)
+  {
+    file_systems[device_id] = fs;
+  }
+  else
+  {
+    return 1;
   }
 }
