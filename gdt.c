@@ -4,10 +4,10 @@
 extern void gdt_flush(uint32, uint32);
 
 /* Define number of segments, including null segment */
-#define NUM_OF_SEGMENTS 3
+#define NUM_OF_SEGMENTS 5
 
 /* Define number of kernel segments */
-#define NUM_OF_KERNEL_SEGMENTS 2
+#define NUM_OF_KERNEL_SEGMENTS 4
 
 /* Define 3 entries each for null, kernel code and kernel data */
 gdt_entry_t gdt_entries[NUM_OF_SEGMENTS];
@@ -60,6 +60,8 @@ void init_gdt()
   gdt_set_gate(0, 0, 0, 0, 0);                // Null segment
   gdt_set_gate(1, 0, 0xFFFFFFFF, 0x9A, 0xCF); // Kernel Code segment
   gdt_set_gate(2, 0, 0xFFFFFFFF, 0x92, 0xCF); // Kernel Data segment
+  gdt_set_gate(3, 0, 0xFFFFFFFF, 0xFA, 0xCF); // User Code segment
+  gdt_set_gate(4, 0, 0xFFFFFFFF, 0xF2, 0xCF); // User Data segment
 
   for (uint32 i = 0, j = 8; i < NUM_OF_KERNEL_SEGMENTS; i++)
   {
