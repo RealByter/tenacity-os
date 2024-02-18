@@ -85,6 +85,13 @@ int main(multiboot_info_t *mbd, uint32 magic)
   pmm_free_block(p3);
   pmm_free_block(p5);
   pmm_free_block(p6);
+  
+  // intentionally causing a page fault
+  uint32* ptr = 0x70000005;
+  printf("virt prev: %x\n", vmm_virtual_to_physical(ptr));
+  *ptr = 0xCAFEBABE;
+  printf("ptr: %x, value: %x\n", ptr, *ptr);
+  printf("virt after: %x\n", vmm_virtual_to_physical(ptr));
 
   // printf("free p2");
 

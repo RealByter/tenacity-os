@@ -21,7 +21,7 @@ typedef uint32 pte;
 
 void pte_add_attribute(pte* entry, uint32 attribute);
 void pte_delete_attribute(pte* entry, uint32 attribute);
-void pte_set_frame(pte* entry, phsyical_addr addr);
-phsyical_addr pte_get_frame(pte entry);
+void pte_set_frame(pte* entry, physical_addr addr);
+physical_addr pte_get_frame(pte entry);
 uint8 pte_is_present(pte entry);
 uint8 pte_is_writable(pte entry);

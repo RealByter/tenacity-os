@@ -21,8 +21,8 @@ typedef uint32 pde;
 
 void pde_add_attribute(pde* entry, uint32 attribute);
 void pde_delete_attribute(pde* entry, uint32 attribute);
-void pde_set_frame(pde* entry, phsyical_addr addr);
-phsyical_addr pde_get_frame(pde entry);
+void pde_set_frame(pde* entry, physical_addr addr);
+physical_addr pde_get_frame(pde entry);
 uint8 pde_is_present(pde entry);
 uint8 pde_is_writable(pde entry);
 uint8 pde_is_user(pde entry);

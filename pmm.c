@@ -104,7 +104,7 @@ sint32 first_free_bits(uint32 num)
   return -1;
 }
 
-void init_pmm(uint32 size, phsyical_addr bitmap)
+void init_pmm(uint32 size, physical_addr bitmap)
 {
   memory_size = size;
   memory_bitmap = (uint32 *)block_align(bitmap);
@@ -114,7 +114,7 @@ void init_pmm(uint32 size, phsyical_addr bitmap)
   memset(memory_bitmap, 0xFF, max_blocks / BLOCKS_PER_BYTE);
 }
 
-void pmm_init_region(phsyical_addr base, uint32 size)
+void pmm_init_region(physical_addr base, uint32 size)
 {
   uint32 align = base / BLOCK_SIZE;
   uint32 blocks = block_align(size) / BLOCK_SIZE;
@@ -132,7 +132,7 @@ void pmm_init_region(phsyical_addr base, uint32 size)
   }
 }
 
-void pmm_deinit_region(phsyical_addr base, uint32 size)
+void pmm_deinit_region(physical_addr base, uint32 size)
 {
   uint32 align = base / BLOCK_SIZE;
   uint32 blocks = block_align(size) / BLOCK_SIZE;
@@ -158,7 +158,7 @@ void *pmm_alloc_block()
 
   set_bit(frame);
 
-  phsyical_addr addr = frame * BLOCK_SIZE;
+  physical_addr addr = frame * BLOCK_SIZE;
   used_blocks++;
 
   return (void *)addr;
@@ -166,7 +166,7 @@ void *pmm_alloc_block()
 
 void pmm_free_block(void *ptr)
 {
-  phsyical_addr addr = (phsyical_addr)ptr;
+  physical_addr addr = (physical_addr)ptr;
   uint32 frame = addr / BLOCK_SIZE;
 
   unset_bit(frame);
@@ -191,7 +191,7 @@ void *pmm_alloc_blocks(uint32 num)
     set_bit(frame + i);
   }
 
-  phsyical_addr addr = frame * BLOCK_SIZE;
+  physical_addr addr = frame * BLOCK_SIZE;
   used_blocks += num;
 
   return (void *)addr;
@@ -199,7 +199,7 @@ void *pmm_alloc_blocks(uint32 num)
 
 void pmm_free_blocks(void *ptr, uint32 num)
 {
-  phsyical_addr addr = (phsyical_addr)ptr;
+  physical_addr addr = (physical_addr)ptr;
   sint32 frame = addr / BLOCK_SIZE;
 
   for (uint32 i = 0; i < num; i++)
@@ -215,7 +215,7 @@ void pmm_print_info()
   printf("max blocks: %d; used or reserved blocks: %d;\n", max_blocks, used_blocks);
 }
 
-void pmm_load_PDBR(phsyical_addr addr)
+void pmm_load_PDBR(physical_addr addr)
 {
   asm volatile(
       "mov %[addr], %%eax\n\t"

@@ -10,12 +10,12 @@ void pde_delete_attribute(pde* entry, uint32 attribute)
   *entry &= ~attribute;
 }
 
-void pde_set_frame(pde* entry, phsyical_addr addr)
+void pde_set_frame(pde* entry, physical_addr addr)
 {
   *entry = (*entry & ~PDE_FRAME) | addr;
 }
 
-phsyical_addr pde_get_frame(pde entry)
+physical_addr pde_get_frame(pde entry)
 {
   return entry & PDE_FRAME;
 }
