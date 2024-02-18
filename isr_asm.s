@@ -124,6 +124,7 @@ global irq12
 global irq13
 global irq14
 global irq15
+global service_dispatcher
 ; APIC
 global ipi1
 global spurious_vector
@@ -442,6 +443,11 @@ irq15:
 	push byte 15
 	push byte 47
 	jmp irq_common_stub
+
+service_dispatcher: ; 0x80
+  push byte 96
+  push byte 128
+  jmp irq_common_stub
 
 ipi1:
 	cli

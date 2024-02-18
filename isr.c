@@ -71,6 +71,8 @@ void isr_install()
   set_idt_gate(46, (uint32)irq14);
   set_idt_gate(47, (uint32)irq15);
 
+  set_idt_user_gate(128, (uint32)service_dispatcher);
+
   // APIC
   set_idt_gate(254, (uint32)ipi1);
   set_idt_gate(255, (uint32)spurious_vector);
