@@ -10,12 +10,12 @@ void pte_delete_attribute(pte* entry, uint32 attribute)
   *entry &= ~attribute;
 }
 
-void pte_set_frame(pte* entry, phsyical_addr addr)
+void pte_set_frame(pte* entry, physical_addr addr)
 {
   *entry = (*entry & ~ PTE_FRAME) | addr;
 }
 
-phsyical_addr pte_get_frame(pte entry)
+physical_addr pte_get_frame(pte entry)
 {
   return entry & PTE_FRAME;
 }
