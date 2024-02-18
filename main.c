@@ -13,6 +13,7 @@
 #include "filesystem_menu.h"
 #include "pmm.h"
 #include "vmm.h"
+#include "system_api.h"
 
 extern uint32 _KERNEL_START_;
 extern uint32 _KERNEL_END_;
@@ -94,6 +95,8 @@ int main(multiboot_info_t *mbd, uint32 magic)
   printf("virt after: %x\n", vmm_virtual_to_physical(ptr));
 
   install_tss(5, 0x10, 0);
+  init_system_api();
+  asm volatile("int $128");
 
   return 0;
 }

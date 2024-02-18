@@ -71,7 +71,7 @@ void isr_install()
   set_idt_gate(46, (uint32)irq14);
   set_idt_gate(47, (uint32)irq15);
 
-  set_idt_user_gate(128, (uint32)service_dispatcher);
+  set_idt_user_gate(128, (uint32)syscall_handler);
 
   // APIC
   set_idt_gate(254, (uint32)ipi1);
@@ -148,5 +148,6 @@ uint32 irq_handler(registers_t *r)
     isr_t handler = interrupt_handlers[r->int_no];
     ret = handler(r);
   }
+  
   return ret;
 }
