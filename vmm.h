@@ -10,7 +10,7 @@ typedef uint32 virtual_addr;
 
 #define PAGE_DIRECTORY_INDEX(x) (((x) >> 22) & 0x3ff)
 #define PAGE_TABLE_INDEX(x) (((x) >> 12) & 0x3ff)
-#define PAGE_GET_PHYSICAL_ADDRESS(x) (*x & ~0xfff)
+#define PAGE_GET_PHYSICAL_ADDRESS(x) (x & ~0xfff)
 
 #define PAGE_TABLE_ADDR_SPACE_SIZE  0x400000
 #define DIRECTORY_TABLE_ADDR_SPACE_SIZE 0x100000000
@@ -33,4 +33,5 @@ pde* vmm_pde_lookup(page_directory_t* pd, virtual_addr addr);
 uint8 vmm_switch_page_directory(page_directory_t* directory);
 void vmm_flush_tlb_entry(virtual_addr addr);
 void vmm_map_page(void* physical, void* virtual);
+void* vmm_virtual_to_physical(void* virtual);
 void init_vmm();

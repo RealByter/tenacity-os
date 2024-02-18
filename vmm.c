@@ -13,6 +13,7 @@ uint32 page_fault_handler(registers_t *r)
 
   if (!r->err_code || r->err_code & 2) // read/write to non-present page
   {
+    printf("allocating a page in page fault handler\n");
     page_directory_t *page_directory = current_directory;
     pde *entry = vmm_pde_lookup(page_directory, fault_addr);
 
@@ -41,7 +42,6 @@ uint32 page_fault_handler(registers_t *r)
       pde_add_attribute(entry, PDE_WRITABLE);
       pde_set_frame(entry, (physical_addr)page_table);
 
-      page_table_t *page_table = (page_table_t *)PAGE_GET_PHYSICAL_ADDRESS(entry);
       pte *page = &(page_table->entries[PAGE_TABLE_INDEX((uint32)fault_addr)]);
 
       pte_set_frame(page, frame);
@@ -50,7 +50,7 @@ uint32 page_fault_handler(registers_t *r)
     }
     else
     {
-      page_table_t *page_table = (page_table_t *)PAGE_GET_PHYSICAL_ADDRESS(entry);
+      page_table_t *page_table = (page_table_t *)PAGE_GET_PHYSICAL_ADDRESS(*entry);
       pte *page = &(page_table->entries[PAGE_TABLE_INDEX((uint32)fault_addr)]);
 
       if (!(*page & PTE_FRAME) && !(*page & PTE_PRESENT)) // isn't mapped to any address
@@ -167,7 +167,7 @@ void vmm_map_page(void *physical, void *virtual)
     pde_set_frame(entry, (physical_addr)page_table);
   }
 
-  page_table_t *page_table = (page_table_t *)PAGE_GET_PHYSICAL_ADDRESS(entry);
+  page_table_t *page_table = (page_table_t *)PAGE_GET_PHYSICAL_ADDRESS(*entry);
   pte *page = &(page_table->entries[PAGE_TABLE_INDEX((uint32) virtual)]);
 
   pte_set_frame(page, (physical_addr)physical);
@@ -244,4 +244,24 @@ void init_vmm()
   default_page_table->entries[184] = framebuffer_page;
 
   pte fb_check = default_page_table->entries[184];
+}
+
+void *vmm_virtual_to_physical(void *virtual)
+{
+  page_directory_t *page_directory = current_directory;
+
+  pde *entry = vmm_pde_lookup(page_directory, virtual);
+  if (*entry == 0)
+  {
+    return 0;
+  }
+
+  page_table_t *page_table = (page_table_t *)PAGE_GET_PHYSICAL_ADDRESS(*entry);
+  pte page = page_table->entries[PAGE_TABLE_INDEX((uint32) virtual)];
+  if (page == 0)
+  {
+    return 0;
+  }
+
+  return pte_get_frame(page) + ((uint32) virtual & (PAGE_SIZE - 1));
 }
