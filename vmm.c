@@ -6,18 +6,78 @@
 page_directory_t *current_directory = (void *)0;
 physical_addr current_pdbr = 0;
 
-uint32 page_fault_handler(registers_t* r)
+uint32 page_fault_handler(registers_t *r)
 {
   virtual_addr fault_addr = 0;
-  asm volatile("mov %%cr2, %0" : "=r" (fault_addr));
+  asm volatile("mov %%cr2, %0" : "=r"(fault_addr));
 
-  if(!r->err_code || r->err_code & 2) // read/write to non-present page
+  if (!r->err_code || r->err_code & 2) // read/write to non-present page
   {
+    page_directory_t *page_directory = current_directory;
+    pde *entry = vmm_pde_lookup(page_directory, fault_addr);
 
+    if (!(*entry & PTE_PRESENT))
+    {
+      page_table_t *page_table = (page_table_t *)pmm_alloc_block();
+      if (!page_table)
+      {
+        printf("Unable to allocate block for page table in page fault handler\n");
+        while (1)
+          ;
+      }
+
+      physical_addr frame = pmm_alloc_block();
+      if (!frame)
+      {
+        pmm_free_block(page_table);
+        printf("Unable to allocate block for page frame in page fault handler\n");
+        while (1)
+          ;
+      }
+
+      memset(page_table, 0, sizeof(page_table_t));
+
+      pde_add_attribute(entry, PDE_PRESENT);
+      pde_add_attribute(entry, PDE_WRITABLE);
+      pde_set_frame(entry, (physical_addr)page_table);
+
+      page_table_t *page_table = (page_table_t *)PAGE_GET_PHYSICAL_ADDRESS(entry);
+      pte *page = &(page_table->entries[PAGE_TABLE_INDEX((uint32)fault_addr)]);
+
+      pte_set_frame(page, frame);
+      pte_add_attribute(page, PTE_PRESENT);
+      pte_add_attribute(page, PTE_WRITABLE); // maybe sometime check the R/W bit and do it accordingly
+    }
+    else
+    {
+      page_table_t *page_table = (page_table_t *)PAGE_GET_PHYSICAL_ADDRESS(entry);
+      pte *page = &(page_table->entries[PAGE_TABLE_INDEX((uint32)fault_addr)]);
+
+      if (!(*page & PTE_FRAME) && !(*page & PTE_PRESENT)) // isn't mapped to any address
+      {
+        physical_addr frame = pmm_alloc_block();
+        if (!frame)
+        {
+          printf("Unable to allocate block for page frame in existing page table in page fault handler\n");
+          while (1)
+            ;
+        }
+
+        pte_set_frame(page, frame);
+        pte_add_attribute(page, PTE_PRESENT);
+        pte_add_attribute(page, PTE_WRITABLE); // maybe sometime check the R/W bit and do it accordingly
+      }
+      else // is mapped to an address that isn't mapped (in disk)
+      {
+        // todo: use the swap file
+      }
+    }
   }
   else
   {
     printf("Page Fault ocurred with error code: %d\n", r->err_code);
+    while (1)
+      ;
   }
 }
 
@@ -149,7 +209,6 @@ void init_vmm()
     pte_set_frame(&page, frame);
     kernel_page_table->entries[PAGE_TABLE_INDEX(virtual)] = page;
   }
-
 
   page_directory_t *page_directory = (page_directory_t *)pmm_alloc_block();
   if (!page_directory)
