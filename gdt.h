@@ -31,7 +31,40 @@ struct gdt_ptr_struct {
 
 typedef struct gdt_ptr_struct gdt_ptr_t;
 
+struct tss_entry {
+	uint32 prevTss;
+	uint32 esp0;
+	uint32 ss0;
+	uint32 esp1;
+	uint32 ss1;
+	uint32 esp2;
+	uint32 ss2;
+	uint32 cr3;
+	uint32 eip;
+	uint32 eflags;
+	uint32 eax;
+	uint32 ecx;
+	uint32 edx;
+	uint32 ebx;
+	uint32 esp;
+	uint32 ebp;
+	uint32 esi;
+	uint32 edi;
+	uint32 es;
+	uint32 cs;
+	uint32 ss;
+	uint32 ds;
+	uint32 fs;
+	uint32 gs;
+	uint32 ldt;
+	uint16 trap;
+	uint16 iomap;
+};
+
+typedef struct tss_entry tss_entry;
+
 /* Function to initialize GDT */
 void init_gdt();
+void install_tss(uint32 i, uint16 kernelSS, uint16 kernelESP);
 
 #endif /* INCLUDE_GDT_H */

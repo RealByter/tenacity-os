@@ -1,16 +1,18 @@
 #include "gdt.h"
+#include "string.h"
 
 /* Access ASM function from C code. */
 extern void gdt_flush(uint32, uint32);
 
 /* Define number of segments, including null segment */
-#define NUM_OF_SEGMENTS 5
+#define NUM_OF_SEGMENTS 6
 
 /* Define number of kernel segments */
 #define NUM_OF_KERNEL_SEGMENTS 4
 
 /* Define 3 entries each for null, kernel code and kernel data */
 gdt_entry_t gdt_entries[NUM_OF_SEGMENTS];
+tss_entry tss;
 
 /* Set the value of GDT entry. */
 static void gdt_set_gate(sint32 num, uint32 base, uint32 limit, uint8 access,
@@ -45,6 +47,27 @@ static void gdt_set_gate(sint32 num, uint32 base, uint32 limit, uint8 access,
    * Granularity = 0xCF as far as highest bits of segment limit is 0xFFFFFFFF
    */
   gdt_entries[num].granularity = gran;
+}
+
+void install_tss(uint32 i, uint16 kernelSS, uint16 kernelESP)
+{
+  uint32 base = (uint32)&tss;
+  gdt_set_gate(i, base, base + sizeof(tss_entry), 0xE9, 0);
+
+  memset((void *)&tss, 0, sizeof(tss_entry));
+
+  tss.ss0 = kernelSS;
+  tss.esp0 = kernelESP;
+
+  tss.cs = 0x0b;
+  tss.ss = 0x13;
+  tss.es = 0x13;
+  tss.ds = 0x13;
+  tss.fs = 0x13;
+  tss.gs = 0x13;
+
+  uint16 sel = i * sizeof(gdt_entry_t);
+  asm volatile("ltr %0" : : "r"(sel));
 }
 
 void init_gdt()
