@@ -53,6 +53,7 @@ extern void irq12();
 extern void irq13();
 extern void irq14();
 extern void irq15();
+extern void syscall_handler();
 /* APIC */
 extern void ipi1();
 extern void spurious_vector();

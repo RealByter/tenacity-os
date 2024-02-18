@@ -14,6 +14,15 @@ void set_idt_gate(uint32 n, uint32 handler)
   idt[n].high_offset = (handler >> 16) & 0xFFFF;
 }
 
+void set_idt_user_gate(uint32 n, uint32 handler)
+{
+  idt[n].low_offset = handler & 0xFFFF;
+  idt[n].sel = KERNEL_CS;
+  idt[n].always0 = 0;
+  idt[n].flags = 0xEE;
+  idt[n].high_offset = (handler >> 16) & 0xFFFF;
+}
+
 void set_idt()
 {
   idt_reg.base = (uint32)&idt;

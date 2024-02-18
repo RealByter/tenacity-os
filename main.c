@@ -13,6 +13,7 @@
 #include "filesystem_menu.h"
 #include "pmm.h"
 #include "vmm.h"
+#include "system_api.h"
 
 extern uint32 _KERNEL_START_;
 extern uint32 _KERNEL_END_;
@@ -41,7 +42,7 @@ int main(multiboot_info_t *mbd, uint32 magic)
   for (uint8 i = sizeof(multiboot_memory_map_t); i < mbd->mmap_length - sizeof(multiboot_memory_map_t); i += sizeof(multiboot_memory_map_t))
   {
     multiboot_memory_map_t *mmmt = (multiboot_memory_map_t *)(mbd->mmap_addr + i);
-  if (mmmt->type == MULTIBOOT_MEMORY_AVAILABLE)
+    if (mmmt->type == MULTIBOOT_MEMORY_AVAILABLE)
     {
       pmm_init_region(mmmt->addr_low, mmmt->len_low);
     }
@@ -85,15 +86,18 @@ int main(multiboot_info_t *mbd, uint32 magic)
   pmm_free_block(p3);
   pmm_free_block(p5);
   pmm_free_block(p6);
-  
+
   // intentionally causing a page fault
-  uint32* ptr = 0x70000005;
+  uint32 *ptr = 0x70000005;
   printf("virt prev: %x\n", vmm_virtual_to_physical(ptr));
   *ptr = 0xCAFEBABE;
   printf("ptr: %x, value: %x\n", ptr, *ptr);
   printf("virt after: %x\n", vmm_virtual_to_physical(ptr));
 
   install_tss(5, 0x10, 0);
+  init_system_api();
+  asm volatile("mov $0, %%eax\n\t"
+               "int $128" : : : "%eax");
 
   return 0;
 }

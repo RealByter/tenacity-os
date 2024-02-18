@@ -35,6 +35,7 @@ extern idt_register_t idt_reg;
 
 /* Functions implemented in idt.c */
 void set_idt_gate(uint32 n, uint32 handler);
+void set_idt_user_gate(uint32 n, uint32 handler);
 void set_idt();
 
 #endif

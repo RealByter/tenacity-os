@@ -124,6 +124,7 @@ global irq12
 global irq13
 global irq14
 global irq15
+global syscall_handler
 ; APIC
 global ipi1
 global spurious_vector
@@ -443,14 +444,19 @@ irq15:
 	push byte 47
 	jmp irq_common_stub
 
+syscall_handler: ; 0x80
+  push byte 96
+  push dword 128
+  jmp irq_common_stub
+
 ipi1:
-	cli
-	push byte 222
-	push byte 254
+
+	push dword 222
+	push dword 254
 	jmp irq_common_stub
 
 spurious_vector:
 	
-	push byte 223
-	push byte 255
+	push dword 223
+	push dword 255
 	jmp irq_common_stub
