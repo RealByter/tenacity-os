@@ -1,42 +1,97 @@
 #include "heap.h"
+#include "string.h"
 #include "pmm.h"
 #include "vmm.h"
 
-void *gHeapStartAddr = NULL;
-unsigned long gTotalSize = 0;
-unsigned long gTotalUsedSize = 0;
-HEAP_BLOCK *gHead = NULL;
+#define USED 1
+#define FREE 0
 
-extern uint32 _KERNEL_END_; // from the linker file
+void *heap_start = NULL;
+uint32 heap_size = 0;
+unsigned long size_used = 0;
+heap_block_t *head_block = NULL;
 
 uint8 increase_size()
 {
   physical_addr block = pmm_alloc_block();
   if (!block)
   {
+    printf("Failed to allocate a block for the heap\n");
     return 1;
   }
-  vmm_map_page(block, gHeapStartAddr + gTotalSize);
-  gTotalSize += 4096;
+  vmm_map_page(block, heap_start + size_used);
+  size_used += 4096;
   return 0;
 }
 
-int init_heap(void *start_addr)
+uint8 init_heap(void *start_addr)
 {
-  gHeapStartAddr = start_addr;
-  gTotalUsedSize = 0;
+  heap_start = start_addr;
   return increase_size();
 }
 
-void *brk(int size)
+void *brk(uint32 size)
 {
   void *addr = NULL;
-  if (size <= 0)
+  while (size <= 0 || heap_size - size_used <= size + sizeof(heap_block_t))
   {
-    return NULL;
+    uint8 error = increase_size(0);
+    if (error)
+    {
+      return NULL;
+    }
   }
-  // check memory is available or not
-  while ((int)(gTotalSize - gTotalUsedSize) <= size)
+
+  addr = heap_start + size_used;
+  size_used += size + sizeof(heap_block_t);
+  return addr;
+}
+
+heap_block_t *worst_fit(int size)
+{
+  heap_block_t *fit = head_block;
+  while (fit != NULL)
+  {
+    if (!fit->metadata.used && fit->metadata.size >= size)
+    {
+      if (fit->metadata.size > size + sizeof(heap_block_t))
+      {
+        heap_block_t *next = (uint8 *)fit + sizeof(heap_block_t) + size;
+        next->metadata.used = FREE;
+        next->metadata.size = fit->metadata.size - size - sizeof(heap_block_t);
+        next->next = fit->next;
+        next->prev = fit;
+        fit->next = next;
+      }
+      fit->metadata.size = size;
+      fit->metadata.used = USED;
+      return fit;
+    }
+    fit = fit->next;
+  }
+  return NULL;
+}
+
+heap_block_t *allocate_new_block(uint32 size)
+{
+  heap_block_t *temp = head_block;
+  while (temp->next != NULL)
+  {
+    temp = temp->next;
+  }
+  heap_block_t *new_block = (heap_block_t *)brk(size);
+  new_block->metadata.used = USED;
+  new_block->metadata.size = size;
+  new_block->data = (uint8 *)new_block + sizeof(heap_block_t);
+  new_block->next = NULL;
+  new_block->prev = temp;
+  temp->next = new_block;
+  return new_block;
+}
+
+void *malloc(uint32 size)
+{
+  if (size <= 0)
   {
     uint8 error = increase_size();
     if (error)
@@ -44,103 +99,85 @@ void *brk(int size)
       return NULL;
     }
   }
-  // add start addr with total previously used memory and difference between each data block pointer
-  addr = gHeapStartAddr + gTotalUsedSize + size + sizeof(void *);
-  gTotalUsedSize += size + sizeof(void *);
-  return addr;
-}
 
-int isBlockFree(HEAP_BLOCK *block)
-{
-  if (!block)
-    return FALSE;
-  return (block->metadata.isFree == TRUE);
-}
-
-HEAP_BLOCK *worstFit(int size)
-{
-  HEAP_BLOCK *temp = gHead;
-  while (temp != NULL)
+  if (head_block == NULL)
   {
-    if (isBlockFree(temp))
-    {
-      if ((int)temp->metadata.size >= size)
-        return temp;
-    }
-    temp = temp->next;
-  }
-  return NULL;
-}
-
-HEAP_BLOCK *allocate_new_block(int size)
-{
-  HEAP_BLOCK *temp = gHead;
-  while (temp->next != NULL)
-  {
-    temp = temp->next;
-  }
-  HEAP_BLOCK *newBlock = (HEAP_BLOCK *)brk(sizeof(HEAP_BLOCK));
-  newBlock->metadata.isFree = FALSE;
-  newBlock->metadata.size = size;
-  newBlock->data = brk(size);
-  newBlock->next = NULL;
-  temp->next = newBlock;
-  return newBlock;
-}
-
-void *malloc(unsigned int size)
-{
-  if (size <= 0)
-    return NULL;
-  if (gHead == NULL)
-  {
-    gHead = (HEAP_BLOCK *)brk(sizeof(HEAP_BLOCK));
-    gHead->metadata.isFree = FALSE;
-    gHead->metadata.size = size;
-    gHead->next = NULL;
-    gHead->data = brk(size);
-    return gHead->data;
+    head_block = (heap_block_t *)brk(size);
+    head_block->metadata.used = USED;
+    head_block->metadata.size = size;
+    head_block->next = NULL;
+    head_block->prev = NULL;
+    head_block->data = (uint8 *)head_block + sizeof(heap_block_t);
+    return head_block->data;
   }
   else
   {
-    HEAP_BLOCK *worst = worstFit(size);
+    heap_block_t *worst = worst_fit(size);
     if (worst == NULL)
     {
-      HEAP_BLOCK *newBlock = allocate_new_block(size);
-      newBlock->metadata.isFree = FALSE;
-      newBlock->metadata.size = size;
-      newBlock->data = brk(size);
-      return newBlock->data;
+      heap_block_t *new_block = allocate_new_block(size);
+      return new_block->data;
     }
     else
     {
-      worst->metadata.isFree = FALSE;
       return worst->data;
     }
   }
   return NULL;
 }
 
-void free(void *addr)
+void free(void *ptr)
 {
-  HEAP_BLOCK *temp = gHead;
-  while (temp != NULL)
+  heap_block_t *heap_block = (uint8 *)ptr - sizeof(heap_block_t);
+  if (heap_block->metadata.used)
   {
-    if (temp->data == addr)
+    heap_block->metadata.used = FREE;
+  }
+
+  if (heap_block->prev != NULL && heap_block->prev->metadata.used)
+  {
+    heap_block_t *prev_node = heap_block->prev;
+
+    prev_node->metadata.size += heap_block->metadata.size + sizeof(heap_block_t);
+    prev_node->next = heap_block->next;
+    if (heap_block->next != NULL)
     {
-      temp->metadata.isFree = TRUE;
-      return;
+      heap_block->next->prev = prev_node;
+      if (heap_block->next != NULL && !heap_block->next->metadata.used)
+      {
+        heap_block_t *next_block = heap_block->next;
+        prev_node->metadata.size += next_block->metadata.size + sizeof(heap_block_t);
+        prev_node->next = next_block->next;
+
+        if (next_block->next != NULL)
+        {
+          next_block->next->prev = prev_node;
+        }
+      }
     }
-    temp = temp->next;
+  }
+  else if (heap_block->next != NULL && !heap_block->next->metadata.used)
+  {
+    heap_block_t *next_block = heap_block->next;
+
+    heap_block->metadata.size += next_block->metadata.size + sizeof(heap_block_t);
+    heap_block->next = next_block->next;
+
+    if (next_block->next != NULL)
+    {
+      next_block->next->prev = heap_block;
+    }
   }
 }
 
-// void heapPrintBlocks() {
-//     HEAP_BLOCK *temp = gHead;
-//     printf("Block Size: %d\n", sizeof(HEAP_BLOCK));
-//     while (temp != NULL) {
-//         printf("size:%d, free:%d, data: 0x%x, curr: 0x%x, next: 0x%x\n",
-//                temp->metadata.size, temp->metadata.isFree, temp->data, temp, temp->next);
-//         temp = temp->next;
-//     }
-// }
+void heap_print_blocks()
+{
+  heap_block_t *temp = head_block;
+  printf("Block Size: %d\n", sizeof(heap_block_t));
+  while (temp != NULL)
+  {
+    printf("size:%d, used:%d, data: %d, curr: %d, prev: %d, next: %d\n",
+           temp->metadata.size, temp->metadata.used, temp->data, temp, temp->prev, temp->next);
+    temp = temp->next;
+  }
+}
