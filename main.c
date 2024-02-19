@@ -108,6 +108,8 @@ int main(multiboot_info_t *mbd, uint32 magic)
   free(allocated3);
   free(allocated1);
   free(allocated2);
+  allocated1 = malloc(5000);
+  free(allocated1);
   heap_print_blocks();
 
   return 0;
