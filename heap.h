@@ -4,7 +4,6 @@
 #pragma once
 #include "types.h"
 
-#define NULL (void*)0
 #define FALSE 0
 #define TRUE !FALSE
 
