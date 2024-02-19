@@ -1,6 +1,8 @@
 #ifndef INCLUDE_TYPES_H
 #define INCLUDE_TYPES_H
 
+#define NULL (void*)0
+
 /* Typedefs, to standardise sizes across platforms.
  * These typedefs are written for 32-bit X86.
  */
