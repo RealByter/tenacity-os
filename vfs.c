@@ -77,3 +77,30 @@ uint8 vfs_register_file_system(PFILESYSTEM fs, uint32 device_id)
     return 1;
   }
 }
+
+uint8 vfs_unregister_file_system(PFILESYSTEM fs)
+{
+  for(uint32 i = 0; i < MAX_DEVICES; i++)
+  {
+    if(file_systems[i] == fs)
+    {
+      file_systems[i] =  NULL;
+      return 0;
+    }
+  }
+
+  return 1;
+}
+
+uint8 vfs_unregister_file_system_by_id(uint32 device_id)
+{
+  if(device_id < MAX_DEVICES)
+  {
+    file_systems[device_id] = NULL;
+    return 0;
+  }
+  else
+  {
+    return 1;
+  }
+}
