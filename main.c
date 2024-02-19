@@ -27,7 +27,6 @@ int main(multiboot_info_t *mbd, uint32 magic)
   clear_screen();
   isr_install();
   serial_configure(SERIAL_COM1_BASE, Baud_115200);
-  init_heap();
   ata_init();
   // memcpy((void *)0x8000, (void *)&ap_trampoline_start, 4096);
   init_lapic();
@@ -35,7 +34,6 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // activate_timer();
   // initialize_multitasking();
   init_ioapic();
-  ext2_init();
   init_pmm(0xFFFFFFFF, &_KERNEL_END_);
   asm volatile("sti");
 
@@ -55,6 +53,7 @@ int main(multiboot_info_t *mbd, uint32 magic)
   ioapic_map_to_virtual();
   lapic_map_to_virtual();
   init_keyboard();
+  ext2_init();
 
   uint32 *p1 = pmm_alloc_block();
   printf("alloc1: %d\n", p1);
@@ -98,6 +97,20 @@ int main(multiboot_info_t *mbd, uint32 magic)
   init_system_api();
   asm volatile("mov $0, %%eax\n\t"
                "int $128" : : : "%eax");
+
+  uint32 allocated1 = malloc(128);
+  uint32 allocated2 = malloc(36);
+  uint32 allocated3 = malloc(48);
+  free(allocated2);
+  free(allocated1);
+  allocated1 = malloc(24);
+  allocated2 = malloc(300);
+  free(allocated3);
+  free(allocated1);
+  free(allocated2);
+  allocated1 = malloc(5000);
+  free(allocated1);
+  heap_print_blocks();
 
   return 0;
 }

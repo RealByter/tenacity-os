@@ -1,6 +1,7 @@
 #include "pmm.h"
 #include "string.h"
 #include "user_interface.h"
+#include "heap.h"
 
 #define BLOCKS_PER_BYTE 8
 #define BLOCKS_PER_BIT 32
@@ -10,7 +11,7 @@
 uint32 memory_size = 0;
 uint32 used_blocks = 0;
 uint32 max_blocks = 0;
-uint32 *memory_bitmap = (void *)0;
+uint32 *memory_bitmap = NULL;
 
 void set_bit(uint32 bit)
 {
@@ -112,6 +113,7 @@ void init_pmm(uint32 size, physical_addr bitmap)
   used_blocks = max_blocks;           // by default everything is taken
 
   memset(memory_bitmap, 0xFF, max_blocks / BLOCKS_PER_BYTE);
+  init_heap(block_align((uint32)memory_bitmap + max_blocks / BLOCKS_PER_BYTE));
 }
 
 void pmm_init_region(physical_addr base, uint32 size)

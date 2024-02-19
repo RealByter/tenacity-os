@@ -1,16 +1,19 @@
-Filesystem is EXT2!
-max blocks: 1048576; used or reserved blocks: 262489;
- alloc1: 1064960
-alloc2: 1069056
-alloc3: 1073152
+max blocks: 1048576; used or reserved blocks: 262489;
+ Filesystem is EXT2!
+alloc1: 1069056
+alloc2: 1073152
+alloc3: 1077248
 free2
-alloc2: 1069056
+alloc2: 1073152
 free2
-alloc4: 1077248
-alloc5: 1069056
-alloc6: 1085440
+alloc4: 1081344
+alloc5: 1073152
+alloc6: 1089536
 virt prev: 0x0
 allocating a page in page fault handler
 ptr: 0x70000005, value: 0xCAFEBABE
-virt after: 0x105005
+virt after: 0x106005
 Hello World!
+size:44;0x2C, used:1, data: 0x80039011, curr: 0x80039000, prev: 0x0, next: 0x8003903D
+size:32;0x20, used:1, data: 0x8003904E, curr: 0x8003903D, prev: 0x80039000, next: 0x8003906E
+size:5580;0x15CC, used:0, data: 0x8003907F, curr: 0x8003906E, prev: 0x8003903D, next: 0x0

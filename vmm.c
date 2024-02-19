@@ -164,14 +164,23 @@ void vmm_map_page(void *physical, void *virtual)
 
     pde_add_attribute(entry, PDE_PRESENT);
     pde_add_attribute(entry, PDE_WRITABLE);
+    if ((uint32)virtual < 0x80000000) // the kernel is higher half so below it is the user
+    {
+      pde_add_attribute(entry, PDE_USER);
+    }
     pde_set_frame(entry, (physical_addr)page_table);
   }
 
   page_table_t *page_table = (page_table_t *)PAGE_GET_PHYSICAL_ADDRESS(*entry);
   pte *page = &(page_table->entries[PAGE_TABLE_INDEX((uint32) virtual)]);
 
-  pte_set_frame(page, (physical_addr)physical);
   pte_add_attribute(page, PTE_PRESENT);
+  pte_add_attribute(page, PTE_WRITABLE);
+  if ((uint32)virtual < 0x80000000) // the kernel is higher half so below it is the user
+  {
+    pte_add_attribute(page, PDE_USER);
+  }
+  pte_set_frame(page, (physical_addr)physical);
 }
 
 void init_vmm()
