@@ -51,13 +51,13 @@ sint32 vfs_open_file(const char *path)
 
   PFILE file = &file_descriptors[fd];
 
-  sint32 error = file_systems[device_id]->Open(filepath, file);
+  sint8 error = file_systems[device_id]->Open(filepath, file);
   if (error)
   {
     return error;
   }
-  file_descriptors[fd].device_id = device_id;
-  file_descriptors[fd].id = fd_id++;
+  file->device_id = device_id;
+  file->id = fd_id++;
   return fd;
 }
 
@@ -79,12 +79,17 @@ sint32 vfs_read_file(sint32 fd, uint8 *buffer, uint32 count)
     return FS_SIZE_TOO_LARGE;
   }
 
+  if(file->flags != FS_FILE)
+  {
+    return FS_INVALID_OPERATION;
+  }
+
   sint32 result = file_systems[file->device_id]->Read(file->fs_priv, buffer, count);
 
   return result;
 }
 
-uint32 vfs_write_file(sint32 fd, uint8* buffer, uint32 count)
+sint32 vfs_write_file(sint32 fd, uint8* buffer, uint32 count)
 {
   if (fd >= MAX_OPENED_FILES)
   {
@@ -97,13 +102,43 @@ uint32 vfs_write_file(sint32 fd, uint8* buffer, uint32 count)
     return FS_INVALID_FD;
   }
 
-  sint32 result = file_systems[file->device_id]->Read(file->fs_priv, buffer, count);
+  if(file->flags != FS_FILE)
+  {
+    return FS_INVALID_OPERATION;
+  }
+
+  sint32 result = file_systems[file->device_id]->Write(file->fs_priv, buffer, count);
   if(result >= 0)
   {
     file->size = count;
   }
 
   return result;
+}
+
+sint8 vfs_close_file(sint32 fd)
+{
+  if(fd > MAX_OPENED_FILES)
+  {
+    return FS_INVALID_FD;
+  }
+
+  PFILE file = &file_descriptors[fd];
+  if(!file->id)
+  {
+    return FS_INVALID_FD;
+  }
+
+  sint8 error = file_systems[file->device_id]->Close(file->fs_priv);
+  if(error)
+  {
+    return error;
+  }
+  
+  file->id = 0;
+  file->device_id = 0;
+
+  return 0;
 }
 
 uint8 vfs_register_file_system(PFILESYSTEM fs, uint32 device_id)
