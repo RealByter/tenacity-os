@@ -22,7 +22,7 @@ typedef struct heap_block_t
   void *data; // data pointer
 } __attribute__((packed)) heap_block_t;
 
-uint8 init_heap();
+void init_heap();
 void *brk(uint32 size);
 void *malloc(uint32 sizeInBytes);
 void free(void *addr);

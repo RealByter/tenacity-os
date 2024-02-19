@@ -2,6 +2,7 @@
 #include "string.h"
 #include "pmm.h"
 #include "vmm.h"
+#include "user_interface.h"
 
 #define USED 1
 #define FREE 0
@@ -24,10 +25,9 @@ uint8 increase_size()
   return 0;
 }
 
-uint8 init_heap(void *start_addr)
+void init_heap(void *start_addr)
 {
   heap_start = start_addr;
-  return increase_size();
 }
 
 void *brk(uint32 size)
@@ -62,6 +62,10 @@ heap_block_t *worst_fit(int size)
         next->next = fit->next;
         next->prev = fit;
         fit->next = next;
+        if(next->next != NULL)
+        {
+          next->next->prev = next;
+        }
       }
       fit->metadata.size = size;
       fit->metadata.used = USED;
@@ -134,21 +138,20 @@ void free(void *ptr)
     heap_block->metadata.used = FREE;
   }
 
-  if (heap_block->prev != NULL && heap_block->prev->metadata.used)
+  if (heap_block->prev != NULL && heap_block->prev->metadata.used == FREE)
   {
     heap_block_t *prev_node = heap_block->prev;
-
     prev_node->metadata.size += heap_block->metadata.size + sizeof(heap_block_t);
     prev_node->next = heap_block->next;
+
     if (heap_block->next != NULL)
     {
       heap_block->next->prev = prev_node;
-      if (heap_block->next != NULL && !heap_block->next->metadata.used)
+      if (heap_block->next != NULL && heap_block->next->metadata.used == FREE)
       {
         heap_block_t *next_block = heap_block->next;
         prev_node->metadata.size += next_block->metadata.size + sizeof(heap_block_t);
         prev_node->next = next_block->next;
-
         if (next_block->next != NULL)
         {
           next_block->next->prev = prev_node;
@@ -156,13 +159,12 @@ void free(void *ptr)
       }
     }
   }
-  else if (heap_block->next != NULL && !heap_block->next->metadata.used)
+  else if (heap_block->next != NULL && heap_block->next->metadata.used == FREE)
   {
     heap_block_t *next_block = heap_block->next;
 
     heap_block->metadata.size += next_block->metadata.size + sizeof(heap_block_t);
     heap_block->next = next_block->next;
-
     if (next_block->next != NULL)
     {
       next_block->next->prev = heap_block;
@@ -173,11 +175,10 @@ void free(void *ptr)
 void heap_print_blocks()
 {
   heap_block_t *temp = head_block;
-  printf("Block Size: %d\n", sizeof(heap_block_t));
   while (temp != NULL)
   {
-    printf("size:%d, used:%d, data: %d, curr: %d, prev: %d, next: %d\n",
-           temp->metadata.size, temp->metadata.used, temp->data, temp, temp->prev, temp->next);
+    printf("size:%d;%x, used:%d, data: %x, curr: %x, prev: %x, next: %x\n",
+           temp->metadata.size, temp->metadata.size, temp->metadata.used, temp->data, temp, temp->prev, temp->next);
     temp = temp->next;
   }
 }
