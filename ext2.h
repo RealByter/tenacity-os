@@ -23,6 +23,7 @@
 #define ORIGINAL_DESTROYED -4
 #define INVALID_NAME -5
 #define ALREADY_EXISTS -6
+#define GENERAL_ERROR -7
 #define OPERATION_SUCCESSFULL 0
 
 #define FOLDER_MODE 0xdb20
@@ -84,19 +85,19 @@ typedef struct dirent
   uint8 name[32];
 } __attribute__((packed)) dirent_t;
 
-superblock_t *readSuperblock();
-group_descriptor_t *parseGroupDescriptor(uint32 block_group);
+void readSuperblock();
+void parseGroupDescriptor(uint32 block_group);
 
 uint32 find_free_bit(unsigned char *bitmap, uint32 size);
 uint8 get_bit(uint32 address, unsigned char *bitmap);
 void mark_bit(uint32 address, unsigned char *bitmap, uint8 state);
 
-uint32 create_inode(inode_t *inode_data);
+uint32 create_inode(inode_t inode_data);
 void free_inode(uint32 inode_number);
 uint8 delete_from_folder(const char *parent_path, const char *name);
 uint32 create_folder_inode();
 uint32 create_file_inode();
-inode_t *get_inode(uint32 inode_number);
+uint8 get_inode(uint32 inode_number, inode_t* inode);
 void write_inode(uint32 inode_number, const inode_t *inode);
 uint8 write_inode_data(uint32 inode_number, uint32 size, uint32 data);
 uint8 append_inode_data(uint32 inode_number, uint32 new_data_size, uint32 data);
