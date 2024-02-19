@@ -6,8 +6,11 @@
 #define FS_INVALID 2
 
 #define FS_INVALID_PARAMETER -1
-#define NON_EXISTENT_PATH -2
-#define RAN_OUT_OF_SPACE -3
+#define FS_NON_EXISTENT_PATH -2
+#define FS_RAN_OUT_OF_SPACE -3
+
+#define FS_INVALID_FD -1
+#define FS_SIZE_TOO_LARGE -2
 
 typedef struct FILE
 {
@@ -25,14 +28,14 @@ typedef struct FILESYSTEM
   FILE (*Directory)(const char* directory_name);
   uint8 (*Mount)();
   sint8 (*Open)(const char* file_name, PFILE file);
-  sint32 (*Read)(void* file_data, uint8 buffer, uint32 count);
-  sint32 (*Write)(void* file_data, uint8 buffer, uint32 count);
+  sint32 (*Read)(void* file_data, uint8* buffer, uint32 count);
+  sint32 (*Write)(void* file_data, uint8* buffer, uint32 count);
   uint8 (*Close)(void* file_data);  
 } FILESYSTEM, *PFILESYSTEM;
 
 sint32 vfs_open_file(const char* path);
-sint32 vfs_read_file(sint32 fd, uint8* buf, uint32 count);
-uint32 vfs_write_file(sint32 fd, uint8* buf, uint32 count);
+sint32 vfs_read_file(sint32 fd, uint8* buffer, uint32 count);
+uint32 vfs_write_file(sint32 fd, uint8* buffer, uint32 count);
 uint8 vfs_close_file(sint32 fd);
 uint8 vfs_register_file_system(PFILESYSTEM fs, uint32 device_id);
 uint8 vfs_unregister_file_system(PFILESYSTEM fs);
