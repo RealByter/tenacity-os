@@ -175,6 +175,7 @@ void vmm_map_page(void *physical, void *virtual)
   pte *page = &(page_table->entries[PAGE_TABLE_INDEX((uint32) virtual)]);
 
   pte_add_attribute(page, PTE_PRESENT);
+  pte_add_attribute(page, PTE_WRITABLE);
   if ((uint32)virtual < 0x80000000) // the kernel is higher half so below it is the user
   {
     pte_add_attribute(page, PDE_USER);
