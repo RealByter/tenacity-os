@@ -1,6 +1,7 @@
 #define BUFFER_LEN 128
 #include "filesystem_menu.h"
 #include "ext2.h"
+#include "vfs.h"
 #include "types.h"
 #include "string.h"
 
@@ -64,41 +65,44 @@ void process_command(char *command)
 
   if (!strcmp(command, "touch"))
   {
-    char *file_name = strrchr(arg1, '/');
-    arg1 = remove_quotes(arg1);
-    sint32 error_code = 0;
-    if (file_name == NULL) // meaning the path was only the file name so the actual part of the name is arg1
-    {
-      error_code = create_file("", arg1); // "" indicates the active dir
-    }
-    else
-    {
-      // to discard the '/'
-      file_name[0] = 0;
-      file_name++;
-      file_name = remove_quotes(file_name);
-      if (!strlen(arg1)) // meaning it was originally '/file_name' - from the root
-      {
-        error_code = create_file("/", file_name);
-      }
-      else
-      {
-        error_code = create_file(arg1, file_name);
-      }
-    }
+    printf("arg1: %s\n", arg1);
+    sint32 fd = vfs_open_file(arg1, "r");
+    vfs_close_file(fd);
+    // char *file_name = strrchr(arg1, '/');
+    // arg1 = remove_quotes(arg1);
+    // sint32 error_code = 0;
+    // if (file_name == NULL) // meaning the path was only the file name so the actual part of the name is arg1
+    // {
+    //   error_code = create_file("", arg1); // "" indicates the active dir
+    // }
+    // else
+    // {
+    //   // to discard the '/'
+    //   file_name[0] = 0;
+    //   file_name++;
+    //   file_name = remove_quotes(file_name);
+    //   if (!strlen(arg1)) // meaning it was originally '/file_name' - from the root
+    //   {
+    //     error_code = create_file("/", file_name);
+    //   }
+    //   else
+    //   {
+    //     error_code = create_file(arg1, file_name);
+    //   }
+    // }
 
-    if (error_code == DIRECTORY_NOT_CREATED)
-    {
-      printf("Path to file doesn't exist\n");
-    }
-    else if (error_code == INVALID_NAME)
-    {
-      printf("File name cannot contain /, ', or \"\n");
-    }
-    else if (error_code == ALREADY_EXISTS)
-    {
-      printf("A file or folder with this name already exists in the specified directory\n");
-    }
+    // if (error_code == DIRECTORY_NOT_CREATED)
+    // {
+    //   printf("Path to file doesn't exist\n");
+    // }
+    // else if (error_code == INVALID_NAME)
+    // {
+    //   printf("File name cannot contain /, ', or \"\n");
+    // }
+    // else if (error_code == ALREADY_EXISTS)
+    // {
+    //   printf("A file or folder with this name already exists in the specified directory\n");
+    // }
   }
   else if (!strcmp(command, "mkdir"))
   {

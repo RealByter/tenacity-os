@@ -23,6 +23,7 @@
 #define ORIGINAL_DESTROYED -4
 #define INVALID_NAME -5
 #define ALREADY_EXISTS -6
+#define GENERAL_ERROR -7
 #define OPERATION_SUCCESSFULL 0
 
 #define FOLDER_MODE 0xdb20
@@ -98,7 +99,7 @@ uint32 create_folder_inode();
 uint32 create_file_inode();
 inode_t *get_inode(uint32 inode_number);
 void write_inode(uint32 inode_number, const inode_t *inode);
-uint8 write_inode_data(uint32 inode_number, uint32 size, uint32 data);
+uint8 write_inode_data(inode_t* inode, uint32 inode_number, uint32 size, uint32 data);
 uint8 append_inode_data(uint32 inode_number, uint32 new_data_size, uint32 data);
 sint32 get_inode_number_by_path(const char *path);
 uint32 getInodeData(inode_t inode);

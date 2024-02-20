@@ -111,6 +111,7 @@ int main(multiboot_info_t *mbd, uint32 magic)
   allocated1 = malloc(5000);
   free(allocated1);
   heap_print_blocks();
+  run_filesystem_menu();
 
   return 0;
 }

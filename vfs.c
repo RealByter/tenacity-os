@@ -28,7 +28,6 @@ sint32 vfs_open_file(const char *path)
     return FS_INVALID_PARAMETER;
   }
   char device_id = DEFAULT_DEVICE;
-
   char *filepath = (char *)path;
 
   // if it's true then the first character must be device letter

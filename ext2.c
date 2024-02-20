@@ -881,3 +881,219 @@ sint32 copy_file(const char *source_file_path, const char *destination_parent_pa
 
   return destination_inode_number;
 }
+
+sint8 Open(char *file_path, PFILE file, const char *mode)
+{
+  sint32 inode_num = get_inode_number_by_path(file_path);
+  if (inode_num < 0)
+  {
+    // create the file
+    char *file_name = strrchr(file_path, '/');
+    sint32 inode_number = 0;
+    if (file_name == NULL) // meaning the path was only the file name so the actual part of the name is arg1
+    {
+      inode_num = create_file("", file_path); // "" indicates the active dir
+    }
+    else
+    {
+      // to discard the '/'
+      file_name[0] = 0;
+      file_name++;
+      file_name = remove_quotes(file_name);
+      if (!strlen(file_path)) // meaning it was originally '/file_name' - from the root
+      {
+        inode_num = create_file("/", file_name);
+      }
+      else
+      {
+        inode_num = create_file(file_path, file_name);
+      }
+    }
+
+    if(inode_num < 0)
+    {
+      return inode_num; // error code if negative
+    }
+  }
+  
+  ext2_fd_data_t *data = (ext2_fd_data_t *)malloc(sizeof(ext2_fd_data_t));
+  data->offset = 0;
+
+  data->inode_num = inode_num;
+
+  uint8 error = get_inode(inode_num, &data->inode);
+  if (error)
+  {
+    return GENERAL_ERROR;
+  }
+
+  data->flags = file->flags >> FS_MODE;
+  if (data->flags == FS_MODE_APPEND)
+  {
+    data->offset = data->inode.size;
+  }
+  else if (data->flags == FS_MODE_WRITE)
+  {
+    write_inode_data(&data->inode, data->inode_num, 0, NULL);
+  }
+
+  file->fs_priv = data;
+  file->size = data->inode.size;
+
+  return 0;
+}
+
+sint32 Read(void *file_data, uint8 *buffer, uint32 count)
+{
+  ext2_fd_data_t *data = (ext2_fd_data_t *)file_data;
+
+  uint32 bytes_read = count;
+  uint32 bytes_remaining = data->inode.size - data->offset;
+  if (bytes_remaining < count)
+  {
+    bytes_read = bytes_remaining < 0 ? 0 : bytes_remaining; // prevent negative
+  }
+
+  uint32 content = getInodeData(data->inode); // todo: read only n amount of bytes
+  memcpy(buffer, content + data->offset, bytes_read);
+  free(content);
+
+  data->offset += bytes_read;
+
+  return bytes_read;
+}
+
+sint32 Write(void *file_data, uint8 *buffer, uint32 count)
+{
+  ext2_fd_data_t *data = (ext2_fd_data_t *)file_data;
+
+  uint32 size_to_allocate = data->inode.size;
+  if (data->offset + count > data->inode.size)
+  {
+    size_to_allocate = data->offset + count;
+  }
+
+  uint32 new_content = malloc(size_to_allocate);
+  uint32 old_content = getInodeData(data->inode);
+
+  if (data->offset)
+  {
+    memcpy(new_content, old_content, data->offset);
+  }
+
+  memcpy(new_content + data->offset, buffer, count);
+
+  if (size_to_allocate <= data->inode.size)
+  {
+    memcpy(new_content + data->offset + count, old_content + data->offset + count, data->inode.size - data->offset - count);
+  }
+
+  write_inode_data(&data->inode, data->inode_num, size_to_allocate, new_content);
+
+  data->offset += count;
+  free(new_content);
+  free(old_content);
+  return count;
+}
+
+sint32 Seek(void *file_data, uint32 offset, uint8 whence)
+{
+  ext2_fd_data_t *data = (ext2_fd_data_t *)file_data;
+
+  if (whence == FS_SEEK_SET)
+  {
+    data->offset = offset;
+  }
+  else if (whence == FS_SEEK_CUR)
+  {
+    data->offset += offset;
+  }
+  else if (whence == FS_SEEK_END)
+  {
+    data->offset = data->inode.size - 1 + offset;
+  }
+
+  // fill in the empty void
+  if (data->offset >= data->inode.size)
+  {
+    uint32 new_content = malloc(offset);
+    uint32 old_content = getInodeData(data->inode);
+
+    memcpy(new_content, old_content, data->inode.size);
+    memset(new_content + data->inode.size, 0x00, data->offset + 1 - data->inode.size);
+
+    free(new_content);
+    free(old_content);
+  }
+
+  return data->offset;
+}
+
+sint8 Directory(char *directory_path)
+{
+  char *folder_name = strrchr(directory_path, '/');
+  directory_path = remove_quotes(directory_path);
+  sint32 error_code = 0;
+  if (folder_name == NULL) // meaning the path was only the folder name so the actual part of the name is arg1
+  {
+    error_code = create_directory("", directory_path); // "" indicates the active dir
+  }
+  else
+  {
+    // to discard the '/'
+    folder_name[0] = 0;
+    folder_name++;
+    folder_name = remove_quotes(folder_name);
+    if (!strlen(directory_path)) // meaning it was originally '/file_name' - relative to the root
+    {
+      error_code = create_directory("/", folder_name);
+    }
+    else
+    {
+      error_code = create_directory(directory_path, folder_name);
+    }
+  }
+
+  if(error_code >= 0)
+  {
+    return 0;
+  }
+  else
+  {
+    return error_code;
+  }
+}
+
+sint8 Close(void *file_data)
+{
+  free(file_data);
+  return 0;
+}
+
+void ext2_init()
+{
+  ide_read(0, sizeof(superblock_t), &sb);
+  ide_read(BLOCK_SIZE, sizeof(group_descriptor_t), &gd);
+  ide_read(gd.blockBitmap, BLOCKS_COUNT / BYTE_SIZE, block_bitmap);
+  ide_read(gd.inodeBitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap);
+  if (sb.magic != 0xEF53)
+  {
+    printf("Error! Filesystem is NOT EXT2!\n");
+    printf("Initializing EXT2 Filesystem\n");
+    ext2_firstInit();
+  }
+  else
+  {
+    printf("Filesystem is EXT2!\n");
+  }
+
+  strcpy(ext2_filesystem.name, "ext2");
+  ext2_filesystem.seekable = 1;
+  ext2_filesystem.Open = Open;
+  ext2_filesystem.Read = Read;
+  ext2_filesystem.Write = Write;
+  ext2_filesystem.Seek = Seek;
+  ext2_filesystem.Close = Close;
+  ext2_filesystem.Directory = Directory;
+  vfs_register_file_system(&ext2_filesystem, 0);
+}
