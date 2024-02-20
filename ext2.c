@@ -182,7 +182,8 @@ void ext2_firstInit()
 uint32 getInodeData(inode_t inode)
 {
   uint32 size = inode.size;
-  uint32 data = malloc(size + size % BLOCK_SIZE);
+  uint32 data = malloc(size);
+
   if (data == NULL)
   {
     return NULL;
@@ -192,7 +193,7 @@ uint32 getInodeData(inode_t inode)
   {
     if (inode.direct_block_pointers[i] != 0)
     {
-      ide_read(inode.direct_block_pointers[i] * BLOCK_SIZE, BLOCK_SIZE, currentDataPtr);
+      ide_read(inode.direct_block_pointers[i] * BLOCK_SIZE, size > BLOCK_SIZE ? BLOCK_SIZE : size, currentDataPtr);
       currentDataPtr += BLOCK_SIZE;
       size -= BLOCK_SIZE;
     }
@@ -210,7 +211,6 @@ uint32 getInodeData(inode_t inode)
         size -= BLOCK_SIZE;
       }
     }
-    free(blockData);
   }
   // if we need to expand the data we will implement double & triple indirect (now we have 256MB for each inode) *too much
   return data;
@@ -224,7 +224,6 @@ uint8 get_inode(uint32 inode_number, inode_t *inode)
   {
     return 1;
   }
-
   ide_read(gd.inodeTable + inode_number * sizeof(inode_t), sizeof(inode_t), inode);
   return 0;
 }
@@ -421,9 +420,13 @@ sint32 get_inode_number_by_path(const char *path)
   {
     // Read the current directory's inode
     error = get_inode(current_inode_number, &current_inode);
+    if(error)
+    {
+      return GENERAL_ERROR;
+    }
 
     // Search for the directory entry with the current token
-    uint32 target_inode_number = search_directory_entry(&current_inode, token);
+    sint32 target_inode_number = search_directory_entry(&current_inode, token);
     if (target_inode_number == INODE_NOT_FOUND)
     {
       // Directory entry not found, handle accordingly
@@ -434,7 +437,7 @@ sint32 get_inode_number_by_path(const char *path)
         dirent_t directory_entry;
         directory_entry.inode = file_inode_num;
         directory_entry.dirent_size = sizeof(dirent_t) + strlen(token);
-        directory_entry.name_len = strlen(file_inode_num);
+        directory_entry.name_len = strlen(token);
         directory_entry.type = EXT2_FT_FILE;
         strcpy(directory_entry.name, token);
         directory_entry.name[directory_entry.name_len] = 0;
@@ -454,7 +457,7 @@ sint32 get_inode_number_by_path(const char *path)
 }
 
 // Function to search for a directory entry by name within a directory's inode
-uint32 search_directory_entry(const inode_t *directory_inode, const char *name)
+sint32 search_directory_entry(const inode_t *directory_inode, const char *name)
 {
   char *data = getInodeData(*directory_inode);
   char *currentData = data;
@@ -479,8 +482,8 @@ uint32 search_directory_entry(const inode_t *directory_inode, const char *name)
 sint32 create_directory(const char *parent_path, const char *folder_name)
 {
   sint32 parent_inode_number = 0;
-  if (strcmp(folder_name, "/'\""))
-  {
+  if (strcmp(folder_name, "/"))
+  { 
     if (strcont(folder_name, "/"))
     {
       return INVALID_NAME;
@@ -809,7 +812,9 @@ sint32 get_file_content(const char *file_path)
     return INCORRECT_TYPE;
   }
 
-  uint32 inode_data = getInodeData(inode);
+  uint8* inode_data = getInodeData(inode);
+  printf("remember to delete later\n");
+  inode_data[inode.size] = 0; // we read the bytes, not a string. meaning that there isn't any null terminator
   return inode_data;
 }
 

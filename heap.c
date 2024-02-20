@@ -61,8 +61,9 @@ heap_block_t *worst_fit(int size)
         next->metadata.size = fit->metadata.size - size - sizeof(heap_block_t);
         next->next = fit->next;
         next->prev = fit;
+        next->data = (uint8*)next + sizeof(heap_block_t);
         fit->next = next;
-        if(next->next != NULL)
+        if (next->next != NULL)
         {
           next->next->prev = next;
         }
@@ -161,8 +162,7 @@ void free(void *ptr)
   }
   else if (heap_block->next != NULL && heap_block->next->metadata.used == FREE)
   {
-    heap_block_t *next_block = heap_block->next;
-
+    heap_block_t *next_block = heap_block->next;  
     heap_block->metadata.size += next_block->metadata.size + sizeof(heap_block_t);
     heap_block->next = next_block->next;
     if (next_block->next != NULL)

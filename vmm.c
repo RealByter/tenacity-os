@@ -13,7 +13,7 @@ uint32 page_fault_handler(registers_t *r)
 
   if (!r->err_code || r->err_code & 2) // read/write to non-present page
   {
-    printf("allocating a page in page fault handler\n");
+    printf("allocating a page in page fault handler for %x\n", fault_addr);
     page_directory_t *page_directory = current_directory;
     pde *entry = vmm_pde_lookup(page_directory, fault_addr);
 

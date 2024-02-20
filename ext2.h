@@ -105,7 +105,7 @@ sint32 get_inode_number_by_path(const char *path);
 uint32 getInodeData(inode_t inode);
 
 sint32 create_directory(const char *parent_path, const char *folder_name);
-uint32 search_directory_entry(const inode_t *directory_inode, const char *name);
+sint32 search_directory_entry(const inode_t *directory_inode, const char *name);
 sint32 change_directory(const char *dir_path);
 void delete_directory_recursive(uint32 parent_inode_number);
 void printDirectories(uint32 inode_number);
