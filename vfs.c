@@ -81,7 +81,7 @@ sint32 vfs_open_file(char *path, const char *mode)
 
 sint32 vfs_read_file(sint32 fd, uint8 *buffer, uint32 count)
 {
-  if (fd >= MAX_OPENED_FILES)
+  if (fd <= 0 || fd >= MAX_OPENED_FILES)
   {
     return FS_INVALID_FD;
   }
@@ -114,7 +114,7 @@ sint32 vfs_read_file(sint32 fd, uint8 *buffer, uint32 count)
 
 sint32 vfs_write_file(sint32 fd, uint8 *buffer, uint32 count)
 {
-  if (fd >= MAX_OPENED_FILES)
+  if (fd <= 0 || fd >= MAX_OPENED_FILES)
   {
     return FS_INVALID_FD;
   }
@@ -146,7 +146,7 @@ sint32 vfs_write_file(sint32 fd, uint8 *buffer, uint32 count)
 
 sint32 vfs_seek_file(sint32 fd, uint32 offset, uint8 whence)
 {
-  if (fd >= MAX_OPENED_FILES)
+  if (fd <= 0 || fd >= MAX_OPENED_FILES)
   {
     return FS_INVALID_FD;
   }
@@ -157,7 +157,7 @@ sint32 vfs_seek_file(sint32 fd, uint32 offset, uint8 whence)
     return FS_INVALID_FD;
   }
 
-  if(!file_systems[file->device_id]->seekable)
+  if (!file_systems[file->device_id]->seekable)
   {
     return FS_INVALID_OPERATION;
   }
@@ -179,7 +179,7 @@ sint32 vfs_seek_file(sint32 fd, uint32 offset, uint8 whence)
 
 sint8 vfs_close_file(sint32 fd)
 {
-  if (fd > MAX_OPENED_FILES)
+  if (fd <= 0 || fd > MAX_OPENED_FILES)
   {
     return FS_INVALID_FD;
   }
@@ -202,24 +202,24 @@ sint8 vfs_close_file(sint32 fd)
   return 0;
 }
 
-sint8 vfs_mkdir(char* path)
+sint8 vfs_mkdir(char *path)
 {
-  if(!path || !strlen(path))
+  if (!path || !strlen(path))
   {
     return FS_INVALID_PARAMETER;
   }
   char device_id = DEFAULT_DEVICE;
 
-  char* folderpath = (char*)path;
+  char *folderpath = (char *)path;
 
   // if it's true then the first character must be device letter
-  if(folderpath[1] == ':')
+  if (folderpath[1] == ':')
   {
     device_id = folderpath[0] - 'a';
-    folderpath += 2;  // skip the device letter
+    folderpath += 2; // skip the device letter
   }
 
-  if(!file_systems[device_id])
+  if (!file_systems[device_id])
   {
     return FS_NON_EXISTENT_PATH;
   }
@@ -227,8 +227,6 @@ sint8 vfs_mkdir(char* path)
   sint8 error = file_systems[device_id]->Directory(folderpath);
   return error;
 }
-
-
 
 uint8 vfs_register_file_system(PFILESYSTEM fs, uint32 device_id)
 {
