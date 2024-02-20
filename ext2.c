@@ -956,6 +956,26 @@ sint8 Open(const char* file_name, PFILE file)
   return 0;
 }
 
+sint32 Read(void* file_data, uint8* buffer, uint32 count)
+{
+  ext2_fd_data_t* data = (ext2_fd_data_t*)file_data;
+
+  uint32 bytes_read = count;
+  uint32 bytes_remaining = data->inode.size - data->offset;
+  if(bytes_remaining < count)
+  {
+    bytes_read = bytes_remaining < 0 ? 0 : bytes_remaining; // prevent negative
+  }
+
+  uint32 content = getInodeData(data->inode); // todo: read only n amount of bytes
+  memcpy(buffer, content + data->offset, bytes_read);
+  free(content);
+
+  data->offset += bytes_read;
+
+  return bytes_read;
+}
+
 sint8 Close(void* file_data)
 {
   free(file_data);
