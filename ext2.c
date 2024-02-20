@@ -282,41 +282,33 @@ uint32 write_to_pointers(uint32 data, uint32 size, uint32 *pointers, uint32 poin
   return size;
 }
 
-uint8 write_inode_data(uint32 inode_number, uint32 size, uint32 data)
+uint8 write_inode_data(inode_t* inode, uint32 inode_num, uint32 size, uint32 data)
 {
-  inode_t inode;
-  
-  uint8 error = get_inode(inode_number, &inode);
-
-  if (error)
-  {
-    return ERROR_CODE;
-  }
-
-  inode.size = size;
-  size = write_to_pointers(data, size, inode.direct_block_pointers, AMOUNT_OF_DATA_BLOCKS);
-  data += inode.size - size;
+  inode->size = size;
+  size = write_to_pointers(data, size, inode->direct_block_pointers, AMOUNT_OF_DATA_BLOCKS);
+  data += inode->size - size;
 
   if (size > 0)
   {
-    if (inode.single_indirect_block_pointer == 0)
+    if (inode->single_indirect_block_pointer == 0)
     {
-      inode.single_indirect_block_pointer = allocate_block();
+      inode->single_indirect_block_pointer = allocate_block();
     }
 
     uint32 block_data[BLOCK_SIZE];
 
-    ide_read(inode.single_indirect_block_pointer * BLOCK_SIZE, BLOCK_SIZE, block_data);
+    ide_read(inode->single_indirect_block_pointer * BLOCK_SIZE, BLOCK_SIZE, block_data);
     write_to_pointers(data, size, block_data, BLOCK_SIZE / sizeof(uint32));
-    ide_write(inode.single_indirect_block_pointer * BLOCK_SIZE, BLOCK_SIZE, block_data);
+    ide_write(inode->single_indirect_block_pointer * BLOCK_SIZE, BLOCK_SIZE, block_data);
   }
-  else if (inode.single_indirect_block_pointer != 0)
+  else if (inode->single_indirect_block_pointer != 0)
   {
-    deallocate_block(inode.single_indirect_block_pointer);
-    inode.single_indirect_block_pointer = 0;
+    deallocate_block(inode->single_indirect_block_pointer);
+    inode->single_indirect_block_pointer = 0;
   }
 
-  ide_write(gd.inodeTable + sizeof(inode_t) * inode_number, sizeof(inode_t), &inode);
+  ide_write(gd.inodeTable + sizeof(inode_t) * inode_num, sizeof(inode_t), inode);
+
   return 0;
 }
 
@@ -692,7 +684,7 @@ uint8 delete_from_folder(const char *parent_path, const char *name)
       }
 
       // change the modification time here
-      write_inode_data(parent_inode_number, parent_inode.size, parent_data);
+      write_inode_data(&parent_inode, parent_inode_number, parent_inode.size, parent_data);
 
       free(parent_data);
 
@@ -793,7 +785,7 @@ sint32 write_to_file(const char *file_path, uint32 data, uint32 size)
     return INCORRECT_TYPE;
   }
 
-  write_inode_data(inode_number, size, data);
+  write_inode_data(&inode, inode_number, size, data);
 
   return OPERATION_SUCCESSFULL;
 }
@@ -904,7 +896,8 @@ sint32 copy_file(const char *source_file_path, const char *destination_parent_pa
 
   uint32 destination_inode_number = create_inode(source_inode);
   sint32 original_data = get_file_content(source_file_path); // im using this instead of getInodeData because for some reason when i get the object from the inode pointer, the first direct block pointer is reset to 0
-  write_inode_data(destination_inode_number, source_inode.size, original_data);
+  // write_inode_data(destination_inode_number, source_inode.size, original_data);
+  printf("Copy is obselete\n");
   free(original_data);
 
   dirent_t directory_entry;
@@ -944,7 +937,7 @@ sint8 Open(const char* file_name, PFILE file, const char* mode)
   }
   else if(data->flags == FS_MODE_WRITE)
   {
-    write_inode_data(inode_num, 0, NULL);
+    write_inode_data(&data->inode, data->inode_num, 0, NULL);
   }
 
   file->fs_priv = data;
@@ -984,26 +977,59 @@ sint32 Write(void* file_data, uint8* buffer, uint32 count)
   }
 
   uint32 new_content = malloc(size_to_allocate);
-  uint32 content = getInodeData(data->inode);
+  uint32 old_content = getInodeData(data->inode);
 
   if(data->offset)
   {
-    memcpy(new_content, content, data->offset);
+    memcpy(new_content, old_content, data->offset);
   }
 
   memcpy(new_content + data->offset, buffer, count);
 
   if(size_to_allocate <= data->inode.size)
   {
-    memcpy(new_content + data->offset + count, content + data->offset + count, data->inode.size - data->offset);
+    memcpy(new_content + data->offset + count, old_content + data->offset + count, data->inode.size - data->offset - count);
   }
 
-  write_inode_data(data->inode_num, size_to_allocate, new_content);
+  write_inode_data(&data->inode, data->inode_num, size_to_allocate, new_content);
 
   data->offset += count;
   free(new_content);
-  free(content);
+  free(old_content);
   return count;
+}
+
+sint32 Seek(void* file_data, uint32 offset, uint8 whence)
+{
+  ext2_fd_data_t* data = (ext2_fd_data_t*)file_data;
+
+  if(whence == FS_SEEK_SET)
+  {
+    data->offset = offset;
+  }
+  else if(whence == FS_SEEK_CUR)
+  {
+    data->offset += offset;
+  }
+  else if(whence == FS_SEEK_END)
+  {
+    data->offset = data->inode.size - 1 + offset;
+  }
+
+  // fill in the empty void
+  if(data->offset >= data->inode.size)
+  {
+    uint32 new_content = malloc(offset);
+    uint32 old_content = getInodeData(data->inode);
+
+    memcpy(new_content, old_content, data->inode.size);
+    memset(new_content + data->inode.size, 0x00, data->offset + 1 - data->inode.size);
+
+    free(new_content);
+    free(old_content);
+  }
+
+  return data->offset;
 }
 
 sint8 Close(void* file_data)
@@ -1029,9 +1055,11 @@ void ext2_init()
   }
 
   strcpy(ext2_filesystem.name, "ext2");
+  ext2_filesystem.seekable = 1;
   ext2_filesystem.Open = Open;
   ext2_filesystem.Read = Read;
   ext2_filesystem.Write = Write;
+  ext2_filesystem.Seek = Seek;
   ext2_filesystem.Close = Close;
   vfs_register_file_system(&ext2_filesystem, 0);
 }

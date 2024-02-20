@@ -157,6 +157,11 @@ sint32 vfs_seek_file(sint32 fd, uint32 offset, uint8 whence)
     return FS_INVALID_FD;
   }
 
+  if(!file_systems[file->device_id]->seekable)
+  {
+    return FS_INVALID_OPERATION;
+  }
+
   if (file->flags & 1 != FS_FILE)
   {
     return FS_INVALID_OPERATION;

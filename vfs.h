@@ -37,6 +37,7 @@ typedef struct FILE
 typedef struct FILESYSTEM
 {
   char name[8];
+  uint8 seekable;
   // FILE (*Directory)(const char* directory_name);
   sint8 (*Open)(const char* file_name, PFILE file);
   sint32 (*Read)(void* file_data, uint8* buffer, uint32 count);
