@@ -11,6 +11,10 @@
 #define FS_MODE_APPEND 2
 #define FS_MODE_RW 3
 
+#define FS_SEEK_SET 0
+#define FS_SEEK_CUR 1
+#define FS_SEEK_END 2
+
 #define FS_INVALID_PARAMETER -1
 #define FS_NON_EXISTENT_PATH -2
 #define FS_RAN_OUT_OF_SPACE -3
@@ -37,12 +41,14 @@ typedef struct FILESYSTEM
   sint8 (*Open)(const char* file_name, PFILE file);
   sint32 (*Read)(void* file_data, uint8* buffer, uint32 count);
   sint32 (*Write)(void* file_data, uint8* buffer, uint32 count);
+  sint32 (*Seek)(void* file_data, uint32 offset, uint8 whence);
   sint8 (*Close)(void* file_data);  
 } FILESYSTEM, *PFILESYSTEM;
 
 sint32 vfs_open_file(const char* path, const char* mode);
 sint32 vfs_read_file(sint32 fd, uint8* buffer, uint32 count);
 sint32 vfs_write_file(sint32 fd, uint8* buffer, uint32 count);
+sint32 vfs_seek_file(sint32 fd, uint32 offset, uint8 whence);
 sint8 vfs_close_file(sint32 fd);
 uint8 vfs_register_file_system(PFILESYSTEM fs, uint32 device_id);
 uint8 vfs_unregister_file_system(PFILESYSTEM fs);
