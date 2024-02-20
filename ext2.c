@@ -955,3 +955,9 @@ sint8 Open(const char* file_name, PFILE file)
   
   return 0;
 }
+
+sint8 Close(void* file_data)
+{
+  free(file_data);
+  return 0;
+}
