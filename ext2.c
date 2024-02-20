@@ -437,17 +437,33 @@ sint32 get_inode_number_by_path(const char *path)
 
   // Tokenize the path
   char *token = strtok((char *)path, "/");
+  inode_t current_inode;
+  uint8 error;
   while (token != NULL)
   {
     // Read the current directory's inode
-    inode_t current_inode;
-    uint8 error = get_inode(current_inode_number, &current_inode);
+    error = get_inode(current_inode_number, &current_inode);
 
     // Search for the directory entry with the current token
     uint32 target_inode_number = search_directory_entry(&current_inode, token);
     if (target_inode_number == INODE_NOT_FOUND)
     {
       // Directory entry not found, handle accordingly
+      char* next_token = strtok(NULL, "/");
+      if(next_token == NULL) // meaning that the directory was found but the file itself doesn't exist 
+      {
+        uint32 file_inode_num = create_file_inode();
+        dirent_t directory_entry;
+        directory_entry.inode = file_inode_num;
+        directory_entry.dirent_size = sizeof(dirent_t) + strlen(token);
+        directory_entry.name_len = strlen(file_inode_num);
+        directory_entry.type = EXT2_FT_FILE;
+        strcpy(directory_entry.name, token);
+        directory_entry.name[directory_entry.name_len] = 0;
+        append_inode_data(current_inode_number, directory_entry.dirent_size, &directory_entry);
+
+        return file_inode_num;
+      }
       return INODE_NOT_FOUND;
     }
     // Move to the next level
@@ -921,7 +937,7 @@ sint8 Open(const char* file_name, PFILE file)
 {
   ext2_fd_data_t* data = (ext2_fd_data_t*)malloc(sizeof(ext2_fd_data_t));
   data->offset = 0;
-  
+
   sint32 inode_num = get_inode_number_by_path(file_name);
   if(inode_num < 0)
   {
@@ -936,4 +952,6 @@ sint8 Open(const char* file_name, PFILE file)
 
   file->fs_priv = data;
   file->size = data->inode.size;
+  
+  return 0;
 }
