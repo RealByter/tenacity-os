@@ -8,6 +8,7 @@
 #define BLOCKS_COUNT 8192
 #define INODES_COUNT 256
 
+FILESYSTEM ext2_filesystem;
 superblock_t sb;
 group_descriptor_t gd;
 unsigned char block_bitmap[BLOCKS_COUNT / BYTE_SIZE] = {0};
@@ -137,23 +138,6 @@ uint32 create_file_inode()
   uint32 inode_number = create_inode(file_inode);
 
   return inode_number;
-}
-
-void ext2_init()
-{
-  ide_read(0, sizeof(superblock_t), &sb);
-  ide_read(BLOCK_SIZE, sizeof(group_descriptor_t), &gd);
-  ide_read(gd.blockBitmap, BLOCKS_COUNT / BYTE_SIZE, block_bitmap);
-  ide_read(gd.inodeBitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap);
-	if(sb.magic != 0xEF53){
-    printf("Error! Filesystem is NOT EXT2!\n");
-    printf("Initializing EXT2 Filesystem\n");
-    ext2_firstInit();
-  }
-  else
-  {
-    printf("Filesystem is EXT2!\n");
-  }
 }
 
 void ext2_firstInit()
@@ -908,7 +892,7 @@ sint32 copy_file(const char *source_file_path, const char *destination_parent_pa
   }
 
   inode_t parent_inode;
-  uint8 error = get_inode(parent_inode_number, &parent_inode);
+  error = get_inode(parent_inode_number, &parent_inode);
   if(error)
   {
     return GENERAL_ERROR;
@@ -1026,4 +1010,28 @@ sint8 Close(void* file_data)
 {
   free(file_data);
   return 0;
+}
+
+void ext2_init()
+{
+  ide_read(0, sizeof(superblock_t), &sb);
+  ide_read(BLOCK_SIZE, sizeof(group_descriptor_t), &gd);
+  ide_read(gd.blockBitmap, BLOCKS_COUNT / BYTE_SIZE, block_bitmap);
+  ide_read(gd.inodeBitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap);
+	if(sb.magic != 0xEF53){
+    printf("Error! Filesystem is NOT EXT2!\n");
+    printf("Initializing EXT2 Filesystem\n");
+    ext2_firstInit();
+  }
+  else
+  {
+    printf("Filesystem is EXT2!\n");
+  }
+
+  strcpy(ext2_filesystem.name, "ext2");
+  ext2_filesystem.Open = Open;
+  ext2_filesystem.Read = Read;
+  ext2_filesystem.Write = Write;
+  ext2_filesystem.Close = Close;
+  vfs_register_file_system(&ext2_filesystem, 0);
 }
