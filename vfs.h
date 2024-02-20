@@ -4,9 +4,8 @@
 #define FS_TYPE_OF_FD 0
 #define FS_FILE 0
 #define FS_DIRECTORY 1
-#define FS_INVALID 2
 
-#define FS_MODE 1
+#define FS_MODE 2
 #define FS_MODE_READ 0
 #define FS_MODE_WRITE 1
 #define FS_MODE_APPEND 2
@@ -15,6 +14,7 @@
 #define FS_INVALID_PARAMETER -1
 #define FS_NON_EXISTENT_PATH -2
 #define FS_RAN_OUT_OF_SPACE -3
+#define FS_INVALID_MODE -4
 
 #define FS_INVALID_FD -1
 #define FS_SIZE_TOO_LARGE -2
@@ -41,7 +41,7 @@ typedef struct FILESYSTEM
   sint8 (*Close)(void* file_data);  
 } FILESYSTEM, *PFILESYSTEM;
 
-sint32 vfs_open_file(const char* path);
+sint32 vfs_open_file(const char* path, const char* mode);
 sint32 vfs_read_file(sint32 fd, uint8* buffer, uint32 count);
 sint32 vfs_write_file(sint32 fd, uint8* buffer, uint32 count);
 sint8 vfs_close_file(sint32 fd);

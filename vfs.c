@@ -1,4 +1,5 @@
 #include "vfs.h"
+#include "string.h"
 
 #define DEFAULT_DEVICE 0
 
@@ -21,7 +22,7 @@ sint32 vfs_fd_get(uint32 id)
   return -1;
 }
 
-sint32 vfs_open_file(const char *path)
+sint32 vfs_open_file(const char *path, const char *mode)
 {
   if (!path)
   {
@@ -51,7 +52,24 @@ sint32 vfs_open_file(const char *path)
 
   PFILE file = &file_descriptors[fd];
 
-  sint8 error = file_systems[device_id]->Open(filepath, file);
+  if (!strcmp(mode, "r"))
+  {
+    file->flags |= (FS_MODE_READ << FS_MODE);
+  }
+  else if (!strcmp(mode, "w"))
+  {
+    file->flags |= (FS_MODE_WRITE << FS_MODE);
+  }
+  else if (!strcmp(mode, "a"))
+  {
+    file->flags |= (FS_MODE_APPEND << FS_MODE);
+  }
+  else if (!strcmp(mode, "r+"))
+  {
+    file->flags |= (FS_MODE_RW << FS_MODE);
+  }
+
+  sint8 error = file_systems[device_id]->Open(filepath, file, mode);
   if (error)
   {
     return error;
@@ -69,17 +87,22 @@ sint32 vfs_read_file(sint32 fd, uint8 *buffer, uint32 count)
   }
 
   PFILE file = &file_descriptors[fd];
-  if(!file->id)
+  if (!file->id)
   {
     return FS_INVALID_FD;
   }
 
-  if(count > file->size)
+  if ((file->flags >> FS_MODE) & 0b11 != FS_MODE_READ && (file->flags >> FS_MODE) & 0b11 != FS_MODE_RW)
+  {
+    return FS_INVALID_MODE;
+  }
+
+  if (count > file->size)
   {
     return FS_SIZE_TOO_LARGE;
   }
 
-  if(file->flags != FS_FILE)
+  if (file->flags & 1 != FS_FILE)
   {
     return FS_INVALID_OPERATION;
   }
@@ -89,7 +112,7 @@ sint32 vfs_read_file(sint32 fd, uint8 *buffer, uint32 count)
   return result;
 }
 
-sint32 vfs_write_file(sint32 fd, uint8* buffer, uint32 count)
+sint32 vfs_write_file(sint32 fd, uint8 *buffer, uint32 count)
 {
   if (fd >= MAX_OPENED_FILES)
   {
@@ -97,18 +120,23 @@ sint32 vfs_write_file(sint32 fd, uint8* buffer, uint32 count)
   }
 
   PFILE file = &file_descriptors[fd];
-  if(!file->id)
+  if (!file->id)
   {
     return FS_INVALID_FD;
   }
 
-  if(file->flags != FS_FILE)
+  if ((file->flags >> FS_MODE) & 0b11 == FS_MODE_READ)
+  {
+    FS_INVALID_MODE;
+  }
+
+  if (file->flags & 1 != FS_FILE)
   {
     return FS_INVALID_OPERATION;
   }
 
   sint32 result = file_systems[file->device_id]->Write(file->fs_priv, buffer, count);
-  if(result >= 0)
+  if (result >= 0)
   {
     file->size = count;
   }
@@ -118,23 +146,23 @@ sint32 vfs_write_file(sint32 fd, uint8* buffer, uint32 count)
 
 sint8 vfs_close_file(sint32 fd)
 {
-  if(fd > MAX_OPENED_FILES)
+  if (fd > MAX_OPENED_FILES)
   {
     return FS_INVALID_FD;
   }
 
   PFILE file = &file_descriptors[fd];
-  if(!file->id)
+  if (!file->id)
   {
     return FS_INVALID_FD;
   }
 
   sint8 error = file_systems[file->device_id]->Close(file->fs_priv);
-  if(error)
+  if (error)
   {
     return error;
   }
-  
+
   file->id = 0;
   file->device_id = 0;
 
