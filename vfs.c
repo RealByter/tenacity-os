@@ -22,9 +22,9 @@ sint32 vfs_fd_get(uint32 id)
   return -1;
 }
 
-sint32 vfs_open_file(const char *path, const char *mode)
+sint32 vfs_open_file(char *path, const char *mode)
 {
-  if (!path)
+  if (!path || !strlen(path))
   {
     return FS_INVALID_PARAMETER;
   }
@@ -39,7 +39,7 @@ sint32 vfs_open_file(const char *path, const char *mode)
     filepath += 2; // skip the device letter
   }
 
-  if (file_systems[device_id])
+  if (!file_systems[device_id])
   {
     return FS_NON_EXISTENT_PATH;
   }
@@ -201,6 +201,34 @@ sint8 vfs_close_file(sint32 fd)
 
   return 0;
 }
+
+sint8 vfs_mkdir(char* path)
+{
+  if(!path || !strlen(path))
+  {
+    return FS_INVALID_PARAMETER;
+  }
+  char device_id = DEFAULT_DEVICE;
+
+  char* folderpath = (char*)path;
+
+  // if it's true then the first character must be device letter
+  if(folderpath[1] == ':')
+  {
+    device_id = folderpath[0] - 'a';
+    folderpath += 2;  // skip the device letter
+  }
+
+  if(!file_systems[device_id])
+  {
+    return FS_NON_EXISTENT_PATH;
+  }
+
+  sint8 error = file_systems[device_id]->Directory(folderpath);
+  return error;
+}
+
+
 
 uint8 vfs_register_file_system(PFILESYSTEM fs, uint32 device_id)
 {

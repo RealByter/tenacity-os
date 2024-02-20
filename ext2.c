@@ -1096,7 +1096,7 @@ void ext2_init()
   ext2_filesystem.Read = Read;
   ext2_filesystem.Write = Write;
   ext2_filesystem.Seek = Seek;
-  ext2_filesystem.Directory = Directory;
   ext2_filesystem.Close = Close;
+  ext2_filesystem.Directory = Directory;
   vfs_register_file_system(&ext2_filesystem, 0);
 }
