@@ -15,7 +15,6 @@
 
 typedef struct FILE
 {
-  char name[32];
   uint32 flags;
   uint32 size;
   uint32 id;

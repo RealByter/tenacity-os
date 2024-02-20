@@ -1,4 +1,5 @@
 #include "ext2.h"
+#include "vfs.h"
 
 #define DRIVE 0 // We are using drive 0, the harddisk
 #define BYTE_SIZE 8
@@ -13,15 +14,11 @@ unsigned char block_bitmap[BLOCKS_COUNT / BYTE_SIZE] = {0};
 unsigned char inode_bitmap[INODES_COUNT / BYTE_SIZE] = {0};
 uint32 active_dir_inode_number = EXT2_ROOT_INODE;
 
-void read_superblock()
+typedef struct ext2_fd_data_t
 {
-  ide_read(0, sizeof(superblock_t), &sb);
-}
-
-void read_group_descriptor()
-{
-  ide_read(BLOCK_SIZE, sizeof(group_descriptor_t), &gd);
-}
+  inode_t inode;
+  uint32 offset;
+} ext2_fd_data_t;
 
 uint32 find_free_bit(unsigned char *bitmap, uint32 size)
 {
@@ -142,8 +139,8 @@ uint32 create_file_inode()
 
 void ext2_init()
 {
-  read_superblock();
-  read_group_descriptor();
+  ide_read(0, sizeof(superblock_t), &sb);
+  ide_read(BLOCK_SIZE, sizeof(group_descriptor_t), &gd);
   ide_read(gd.blockBitmap, BLOCKS_COUNT / BYTE_SIZE, block_bitmap);
   ide_read(gd.inodeBitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap);
 	if(sb.magic != 0xEF53){
@@ -918,4 +915,25 @@ sint32 copy_file(const char *source_file_path, const char *destination_parent_pa
   append_inode_data(parent_inode_number, directory_entry.dirent_size, &directory_entry);
 
   return destination_inode_number;
+}
+
+sint8 Open(const char* file_name, PFILE file)
+{
+  ext2_fd_data_t* data = (ext2_fd_data_t*)malloc(sizeof(ext2_fd_data_t));
+  data->offset = 0;
+  
+  sint32 inode_num = get_inode_number_by_path(file_name);
+  if(inode_num < 0)
+  {
+    return VFS_INODE_NOT_FOUND;
+  }
+
+  uint8 error = get_inode(inode_num, &data->inode);
+  if(error)
+  {
+    return GENERAL_ERROR;
+  }
+
+  file->fs_priv = data;
+  file->size = data->inode.size;
 }

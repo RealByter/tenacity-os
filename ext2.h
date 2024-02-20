@@ -24,6 +24,7 @@
 #define INVALID_NAME -5
 #define ALREADY_EXISTS -6
 #define GENERAL_ERROR -7
+#define VFS_INODE_NOT_FOUND -8
 #define OPERATION_SUCCESSFULL 0
 
 #define FOLDER_MODE 0xdb20
@@ -85,7 +86,6 @@ typedef struct dirent
   uint8 name[32];
 } __attribute__((packed)) dirent_t;
 
-void readSuperblock();
 void parseGroupDescriptor(uint32 block_group);
 
 uint32 find_free_bit(unsigned char *bitmap, uint32 size);
