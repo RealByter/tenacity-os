@@ -19,33 +19,6 @@ void print_menu()
   printf("help - print this menu\n");
 }
 
-char *remove_quotes(char *str)
-{
-  char quotes = '\0';
-  if (str[0] == '\'')
-  {
-    str++;
-    quotes = '\'';
-  }
-  else if (str[0] == '"')
-  {
-    str++;
-    quotes = '"';
-  }
-
-  uint32 i = 0;
-  while (str[i])
-  {
-    if (str[i] == quotes)
-    {
-      str[i] = 0;
-    }
-    i++;
-  }
-
-  return str;
-}
-
 char *get_next_part(char *str)
 {
   return str + strlen(str) + 1;

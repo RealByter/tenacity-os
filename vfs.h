@@ -38,11 +38,11 @@ typedef struct FILESYSTEM
 {
   char name[8];
   uint8 seekable;
-  // FILE (*Directory)(const char* directory_name);
-  sint8 (*Open)(const char* file_name, PFILE file);
+  sint8 (*Open)(char* file_path, PFILE file);
   sint32 (*Read)(void* file_data, uint8* buffer, uint32 count);
   sint32 (*Write)(void* file_data, uint8* buffer, uint32 count);
   sint32 (*Seek)(void* file_data, uint32 offset, uint8 whence);
+  sint8 (*Directory)(char* directory_path);
   sint8 (*Close)(void* file_data);  
 } FILESYSTEM, *PFILESYSTEM;
 

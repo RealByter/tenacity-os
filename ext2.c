@@ -216,7 +216,7 @@ uint32 getInodeData(inode_t inode)
   return data;
 }
 
-uint8 get_inode(uint32 inode_number, inode_t* inode)
+uint8 get_inode(uint32 inode_number, inode_t *inode)
 {
   uint8 inode_bit = get_bit(inode_number, inode_bitmap);
 
@@ -282,7 +282,7 @@ uint32 write_to_pointers(uint32 data, uint32 size, uint32 *pointers, uint32 poin
   return size;
 }
 
-uint8 write_inode_data(inode_t* inode, uint32 inode_num, uint32 size, uint32 data)
+uint8 write_inode_data(inode_t *inode, uint32 inode_num, uint32 size, uint32 data)
 {
   inode->size = size;
   size = write_to_pointers(data, size, inode->direct_block_pointers, AMOUNT_OF_DATA_BLOCKS);
@@ -427,8 +427,8 @@ sint32 get_inode_number_by_path(const char *path)
     if (target_inode_number == INODE_NOT_FOUND)
     {
       // Directory entry not found, handle accordingly
-      char* next_token = strtok(NULL, "/");
-      if(next_token == NULL) // meaning that the directory was found but the file itself doesn't exist 
+      char *next_token = strtok(NULL, "/");
+      if (next_token == NULL) // meaning that the directory was found but the file itself doesn't exist
       {
         uint32 file_inode_num = create_file_inode();
         dirent_t directory_entry;
@@ -481,7 +481,7 @@ sint32 create_directory(const char *parent_path, const char *folder_name)
   sint32 parent_inode_number = 0;
   if (strcmp(folder_name, "/'\""))
   {
-    if(strcont(folder_name, "/"))
+    if (strcont(folder_name, "/"))
     {
       return INVALID_NAME;
     }
@@ -494,11 +494,11 @@ sint32 create_directory(const char *parent_path, const char *folder_name)
 
     inode_t parent_inode;
     uint8 error = get_inode(parent_inode_number, &parent_inode);
-    if(error)
+    if (error)
     {
       return GENERAL_ERROR;
     }
-    if(search_directory_entry(&parent_inode, folder_name) != INODE_NOT_FOUND)
+    if (search_directory_entry(&parent_inode, folder_name) != INODE_NOT_FOUND)
     {
       return ALREADY_EXISTS;
     }
@@ -559,7 +559,7 @@ void printDirectories(uint32 inode_number)
 
 sint32 create_file(const char *parent_path, const char *file_name)
 {
-  if(strcont(file_name, "/'\""))
+  if (strcont(file_name, "/'\""))
   {
     return INVALID_NAME;
   }
@@ -573,11 +573,11 @@ sint32 create_file(const char *parent_path, const char *file_name)
 
   inode_t parent_inode;
   uint8 error = get_inode(parent_inode_number, &parent_inode);
-  if(error)
+  if (error)
   {
     return GENERAL_ERROR;
   }
-  if(search_directory_entry(&parent_inode, file_name) != INODE_NOT_FOUND)
+  if (search_directory_entry(&parent_inode, file_name) != INODE_NOT_FOUND)
   {
     return ALREADY_EXISTS;
   }
@@ -603,7 +603,7 @@ void free_inode(uint32 inode_number)
 
   inode_t inode;
   uint8 error = get_inode(inode_number, &inode);
-  if(error)
+  if (error)
   {
     return;
   }
@@ -659,7 +659,7 @@ uint8 delete_from_folder(const char *parent_path, const char *name)
 
   inode_t parent_inode;
   uint8 error = get_inode(parent_inode_number, &parent_inode);
-  if(error)
+  if (error)
   {
     INODE_NOT_FOUND;
   }
@@ -705,7 +705,7 @@ void delete_directory_recursive(uint32 parent_inode_number)
 {
   inode_t parent_inode;
   uint8 error = get_inode(parent_inode_number, &parent_inode);
-  if(error)
+  if (error)
   {
     return;
   }
@@ -748,7 +748,7 @@ sint32 change_directory(const char *dir_path)
 
     inode_t inode;
     uint8 error = get_inode(result, &inode);
-    if(error)
+    if (error)
     {
       return GENERAL_ERROR;
     }
@@ -775,7 +775,7 @@ sint32 write_to_file(const char *file_path, uint32 data, uint32 size)
 
   inode_t inode;
   uint8 error = get_inode(inode_number, &inode);
-  if(error)
+  if (error)
   {
     return GENERAL_ERROR;
   }
@@ -800,7 +800,7 @@ sint32 get_file_content(const char *file_path)
 
   inode_t inode;
   uint8 error = get_inode(inode_number, &inode);
-  if(error)
+  if (error)
   {
     return GENERAL_ERROR;
   }
@@ -817,7 +817,7 @@ void print_current_directory()
 {
   inode_t inode;
   uint8 error = get_inode(active_dir_inode_number, &inode);
-  if(error)
+  if (error)
   {
     return;
   }
@@ -854,7 +854,7 @@ void print_current_directory()
 
 sint32 copy_file(const char *source_file_path, const char *destination_parent_path, const char *destination_file_name)
 {
-  if(strcont(destination_file_name, "/'\""))
+  if (strcont(destination_file_name, "/'\""))
   {
     return INVALID_NAME;
   }
@@ -867,7 +867,7 @@ sint32 copy_file(const char *source_file_path, const char *destination_parent_pa
 
   inode_t source_inode;
   uint8 error = get_inode(source_inode_number, &source_inode);
-  if(error)
+  if (error)
   {
     return GENERAL_ERROR;
   }
@@ -885,11 +885,11 @@ sint32 copy_file(const char *source_file_path, const char *destination_parent_pa
 
   inode_t parent_inode;
   error = get_inode(parent_inode_number, &parent_inode);
-  if(error)
+  if (error)
   {
     return GENERAL_ERROR;
   }
-  if(search_directory_entry(&parent_inode, destination_file_name) != INODE_NOT_FOUND)
+  if (search_directory_entry(&parent_inode, destination_file_name) != INODE_NOT_FOUND)
   {
     return ALREADY_EXISTS;
   }
@@ -912,47 +912,47 @@ sint32 copy_file(const char *source_file_path, const char *destination_parent_pa
   return destination_inode_number;
 }
 
-sint8 Open(const char* file_name, PFILE file, const char* mode)
+sint8 Open(char *file_path, PFILE file, const char *mode)
 {
-  ext2_fd_data_t* data = (ext2_fd_data_t*)malloc(sizeof(ext2_fd_data_t));
+  ext2_fd_data_t *data = (ext2_fd_data_t *)malloc(sizeof(ext2_fd_data_t));
   data->offset = 0;
 
-  sint32 inode_num = get_inode_number_by_path(file_name);
-  if(inode_num < 0)
+  sint32 inode_num = get_inode_number_by_path(file_path);
+  if (inode_num < 0)
   {
     return VFS_INODE_NOT_FOUND;
   }
   data->inode_num = inode_num;
 
   uint8 error = get_inode(inode_num, &data->inode);
-  if(error)
+  if (error)
   {
     return GENERAL_ERROR;
   }
 
   data->flags = file->flags >> FS_MODE;
-  if(data->flags == FS_MODE_APPEND)
+  if (data->flags == FS_MODE_APPEND)
   {
     data->offset = data->inode.size;
   }
-  else if(data->flags == FS_MODE_WRITE)
+  else if (data->flags == FS_MODE_WRITE)
   {
     write_inode_data(&data->inode, data->inode_num, 0, NULL);
   }
 
   file->fs_priv = data;
   file->size = data->inode.size;
-  
+
   return 0;
 }
 
-sint32 Read(void* file_data, uint8* buffer, uint32 count)
+sint32 Read(void *file_data, uint8 *buffer, uint32 count)
 {
-  ext2_fd_data_t* data = (ext2_fd_data_t*)file_data;
+  ext2_fd_data_t *data = (ext2_fd_data_t *)file_data;
 
   uint32 bytes_read = count;
   uint32 bytes_remaining = data->inode.size - data->offset;
-  if(bytes_remaining < count)
+  if (bytes_remaining < count)
   {
     bytes_read = bytes_remaining < 0 ? 0 : bytes_remaining; // prevent negative
   }
@@ -966,12 +966,12 @@ sint32 Read(void* file_data, uint8* buffer, uint32 count)
   return bytes_read;
 }
 
-sint32 Write(void* file_data, uint8* buffer, uint32 count)
+sint32 Write(void *file_data, uint8 *buffer, uint32 count)
 {
-  ext2_fd_data_t* data = (ext2_fd_data_t*)file_data;
+  ext2_fd_data_t *data = (ext2_fd_data_t *)file_data;
 
   uint32 size_to_allocate = data->inode.size;
-  if(data->offset + count > data->inode.size)
+  if (data->offset + count > data->inode.size)
   {
     size_to_allocate = data->offset + count;
   }
@@ -979,14 +979,14 @@ sint32 Write(void* file_data, uint8* buffer, uint32 count)
   uint32 new_content = malloc(size_to_allocate);
   uint32 old_content = getInodeData(data->inode);
 
-  if(data->offset)
+  if (data->offset)
   {
     memcpy(new_content, old_content, data->offset);
   }
 
   memcpy(new_content + data->offset, buffer, count);
 
-  if(size_to_allocate <= data->inode.size)
+  if (size_to_allocate <= data->inode.size)
   {
     memcpy(new_content + data->offset + count, old_content + data->offset + count, data->inode.size - data->offset - count);
   }
@@ -999,25 +999,25 @@ sint32 Write(void* file_data, uint8* buffer, uint32 count)
   return count;
 }
 
-sint32 Seek(void* file_data, uint32 offset, uint8 whence)
+sint32 Seek(void *file_data, uint32 offset, uint8 whence)
 {
-  ext2_fd_data_t* data = (ext2_fd_data_t*)file_data;
+  ext2_fd_data_t *data = (ext2_fd_data_t *)file_data;
 
-  if(whence == FS_SEEK_SET)
+  if (whence == FS_SEEK_SET)
   {
     data->offset = offset;
   }
-  else if(whence == FS_SEEK_CUR)
+  else if (whence == FS_SEEK_CUR)
   {
     data->offset += offset;
   }
-  else if(whence == FS_SEEK_END)
+  else if (whence == FS_SEEK_END)
   {
     data->offset = data->inode.size - 1 + offset;
   }
 
   // fill in the empty void
-  if(data->offset >= data->inode.size)
+  if (data->offset >= data->inode.size)
   {
     uint32 new_content = malloc(offset);
     uint32 old_content = getInodeData(data->inode);
@@ -1032,7 +1032,42 @@ sint32 Seek(void* file_data, uint32 offset, uint8 whence)
   return data->offset;
 }
 
-sint8 Close(void* file_data)
+sint8 Directory(char *directory_path)
+{
+  char *folder_name = strrchr(directory_path, '/');
+  directory_path = remove_quotes(directory_path);
+  sint32 error_code = 0;
+  if (folder_name == NULL) // meaning the path was only the folder name so the actual part of the name is arg1
+  {
+    error_code = create_directory("", directory_path); // "" indicates the active dir
+  }
+  else
+  {
+    // to discard the '/'
+    folder_name[0] = 0;
+    folder_name++;
+    folder_name = remove_quotes(folder_name);
+    if (!strlen(directory_path)) // meaning it was originally '/file_name' - relative to the root
+    {
+      error_code = create_directory("/", folder_name);
+    }
+    else
+    {
+      error_code = create_directory(directory_path, folder_name);
+    }
+  }
+
+  if(error_code >= 0)
+  {
+    return 0;
+  }
+  else
+  {
+    return error_code;
+  }
+}
+
+sint8 Close(void *file_data)
 {
   free(file_data);
   return 0;
@@ -1044,7 +1079,8 @@ void ext2_init()
   ide_read(BLOCK_SIZE, sizeof(group_descriptor_t), &gd);
   ide_read(gd.blockBitmap, BLOCKS_COUNT / BYTE_SIZE, block_bitmap);
   ide_read(gd.inodeBitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap);
-	if(sb.magic != 0xEF53){
+  if (sb.magic != 0xEF53)
+  {
     printf("Error! Filesystem is NOT EXT2!\n");
     printf("Initializing EXT2 Filesystem\n");
     ext2_firstInit();
@@ -1060,6 +1096,7 @@ void ext2_init()
   ext2_filesystem.Read = Read;
   ext2_filesystem.Write = Write;
   ext2_filesystem.Seek = Seek;
+  ext2_filesystem.Directory = Directory;
   ext2_filesystem.Close = Close;
   vfs_register_file_system(&ext2_filesystem, 0);
 }
