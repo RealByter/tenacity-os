@@ -1,9 +1,16 @@
 #pragma once
 #include "types.h"
 
+#define FS_TYPE_OF_FD 0
 #define FS_FILE 0
 #define FS_DIRECTORY 1
 #define FS_INVALID 2
+
+#define FS_MODE 1
+#define FS_MODE_READ 0
+#define FS_MODE_WRITE 1
+#define FS_MODE_APPEND 2
+#define FS_MODE_RW 3
 
 #define FS_INVALID_PARAMETER -1
 #define FS_NON_EXISTENT_PATH -2
@@ -19,6 +26,7 @@ typedef struct FILE
   uint32 size;
   uint32 id;
   uint32 device_id;
+  uint32 mode;
   void* fs_priv;
 } FILE, *PFILE;
 
@@ -27,7 +35,7 @@ typedef struct FILESYSTEM
   char name[8];
   FILE (*Directory)(const char* directory_name);
   uint8 (*Mount)();
-  sint8 (*Open)(const char* file_name, PFILE file);
+  sint8 (*Open)(const char* file_name, PFILE file, const char* mode);
   sint32 (*Read)(void* file_data, uint8* buffer, uint32 count);
   sint32 (*Write)(void* file_data, uint8* buffer, uint32 count);
   sint8 (*Close)(void* file_data);  

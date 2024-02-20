@@ -933,7 +933,7 @@ sint32 copy_file(const char *source_file_path, const char *destination_parent_pa
   return destination_inode_number;
 }
 
-sint8 Open(const char* file_name, PFILE file)
+sint8 Open(const char* file_name, PFILE file, const char* mode)
 {
   ext2_fd_data_t* data = (ext2_fd_data_t*)malloc(sizeof(ext2_fd_data_t));
   data->offset = 0;
@@ -974,6 +974,16 @@ sint32 Read(void* file_data, uint8* buffer, uint32 count)
   data->offset += bytes_read;
 
   return bytes_read;
+}
+
+sint32 Write(void* file_data, uint8* buffer, uint32 count)
+{
+  ext2_fd_data_t* data = (ext2_fd_data_t*)file_data;
+
+  uint32 new_content = malloc(count + data->inode.size);
+  uint32 content = getInodeData(data->inode);
+
+  return count;
 }
 
 sint8 Close(void* file_data)
