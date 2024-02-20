@@ -17,6 +17,7 @@ uint32 active_dir_inode_number = EXT2_ROOT_INODE;
 typedef struct ext2_fd_data_t
 {
   inode_t inode;
+  uint8 flags;
   uint32 offset;
 } ext2_fd_data_t;
 
@@ -950,6 +951,7 @@ sint8 Open(const char* file_name, PFILE file, const char* mode)
     return GENERAL_ERROR;
   }
 
+  data->flags = file->flags >> FS_MODE;
   file->fs_priv = data;
   file->size = data->inode.size;
   
