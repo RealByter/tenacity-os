@@ -150,7 +150,6 @@ void ext2_init()
     printf("Error! Filesystem is NOT EXT2!\n");
     printf("Initializing EXT2 Filesystem\n");
     ext2_firstInit();
-    ext2_init();
   }
   else
   {
@@ -160,41 +159,38 @@ void ext2_init()
 
 void ext2_firstInit()
 {
-  superblock_t *superBlock = malloc(sizeof(superblock_t));
-  superBlock->inodesCount = INODES_COUNT;
-  superBlock->blocksCount = BLOCKS_COUNT;
-  superBlock->rBlocksCount = 72;
-  superBlock->freeBlocksCount = BLOCKS_COUNT;
-  superBlock->freeInodesCount = INODES_COUNT;
-  superBlock->firstDataBlock = 0;
-  superBlock->blockSize = 0;
-  superBlock->fragmentSize = 0;
-  superBlock->blocksPerGroup = BLOCKS_COUNT;
-  superBlock->fragsPerGroup = 0;
-  superBlock->inodesPerGroup = INODES_COUNT;
-  superBlock->magic = 0xEF53;
-  superBlock->state = 0;
-  superBlock->blockGroupNum = 1;
-  ide_write(0, sizeof(superblock_t), superBlock);
+  superblock_t superBlock;
+  superBlock.inodesCount = INODES_COUNT;
+  superBlock.blocksCount = BLOCKS_COUNT;
+  superBlock.rBlocksCount = 72;
+  superBlock.freeBlocksCount = BLOCKS_COUNT;
+  superBlock.freeInodesCount = INODES_COUNT;
+  superBlock.firstDataBlock = 0;
+  superBlock.blockSize = 0;
+  superBlock.fragmentSize = 0;
+  superBlock.blocksPerGroup = BLOCKS_COUNT;
+  superBlock.fragsPerGroup = 0;
+  superBlock.inodesPerGroup = INODES_COUNT;
+  superBlock.magic = 0xEF53;
+  superBlock.state = 0;
+  superBlock.blockGroupNum = 1;
+  ide_write(0, sizeof(superblock_t), &superBlock);
 
-  group_descriptor_t *groupDescriptor = malloc(sizeof(group_descriptor_t));
-  groupDescriptor->blockBitmap = 2 * BLOCK_SIZE;
-  groupDescriptor->inodeBitmap = groupDescriptor->blockBitmap + superBlock->blocksCount / BYTE_SIZE + BLOCK_SIZE;
-  groupDescriptor->inodeTable = groupDescriptor->inodeBitmap + BLOCK_SIZE;
-  groupDescriptor->freeBlocksCount = BLOCKS_COUNT;
-  groupDescriptor->freeInodesCount = INODES_COUNT;
-  groupDescriptor->usedDirsCount = 0;
-  groupDescriptor->pad[7];
-  ide_write(BLOCK_SIZE, sizeof(group_descriptor_t), groupDescriptor);
+  group_descriptor_t groupDescriptor;
+  groupDescriptor.blockBitmap = 2 * BLOCK_SIZE;
+  groupDescriptor.inodeBitmap = groupDescriptor.blockBitmap + superBlock.blocksCount / BYTE_SIZE + BLOCK_SIZE;
+  groupDescriptor.inodeTable = groupDescriptor.inodeBitmap + BLOCK_SIZE;
+  groupDescriptor.freeBlocksCount = BLOCKS_COUNT;
+  groupDescriptor.freeInodesCount = INODES_COUNT;
+  groupDescriptor.usedDirsCount = 0;
+  groupDescriptor.pad[7];
+  ide_write(BLOCK_SIZE, sizeof(group_descriptor_t), &groupDescriptor);
 
-  uint32 initial_block_bitmap = (1 << (groupDescriptor->inodeTable + sizeof(inode_t) * superBlock->inodesCount) / BLOCK_SIZE + 1) - 1; // the first 4 blocks are taken by the superblock, block_group_descriptor and the bitmaps. the taken blocks that are calculated here are the inode table blocks and the length of the blocks bitmap
-  ide_write(groupDescriptor->blockBitmap, sizeof(uint32), &initial_block_bitmap);
+  uint32 initial_block_bitmap = (1 << (groupDescriptor.inodeTable + sizeof(inode_t) * superBlock.inodesCount) / BLOCK_SIZE + 1) - 1; // the first 4 blocks are taken by the superblock, block_group_descriptor and the bitmaps. the taken blocks that are calculated here are the inode table blocks and the length of the blocks bitmap
+  ide_write(groupDescriptor.blockBitmap, sizeof(uint32), &initial_block_bitmap);
 
   unsigned char inode_bitmap_init[INODES_COUNT / BYTE_SIZE] = {0};
-  ide_write(groupDescriptor->inodeBitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap_init);
-
-  free(groupDescriptor);
-  free(superBlock);
+  ide_write(groupDescriptor.inodeBitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap_init);
 
   ext2_init();
   create_directory("", "/");
