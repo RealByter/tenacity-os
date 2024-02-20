@@ -99,7 +99,7 @@ uint32 create_folder_inode();
 uint32 create_file_inode();
 uint8 get_inode(uint32 inode_number, inode_t* inode);
 void write_inode(uint32 inode_number, const inode_t *inode);
-uint8 write_inode_data(uint32 inode_number, uint32 size, uint32 data);
+uint8 write_inode_data(inode_t* inode, uint32 inode_number, uint32 size, uint32 data);
 uint8 append_inode_data(uint32 inode_number, uint32 new_data_size, uint32 data);
 sint32 get_inode_number_by_path(const char *path);
 uint32 getInodeData(inode_t inode);

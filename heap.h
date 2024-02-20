@@ -4,24 +4,28 @@
 #pragma once
 #include "types.h"
 
-#define NULL (void*)0
 #define FALSE 0
 #define TRUE !FALSE
 
-// a singly linked list heap block
-typedef struct _heapBlock {
-    struct {
-        uint32 size;  // memory size
-        uint8 isFree; // block is free or not
-    } metadata;
-    struct _heapBlock *next; 
-    void *data;  // data pointer
-} HEAP_BLOCK;
+typedef struct heap_block_metadata_t
+{
+  uint32 size;
+  uint8 used;
+} __attribute__((packed)) heap_block_metadata_t;
 
-int init_heap();
-void *brk(int size);
-void* malloc(unsigned int sizeInBytes);
-void free(void* addr);
-// void heapPrintBlocks();
+// a singly linked list heap block
+typedef struct heap_block_t
+{
+  heap_block_metadata_t metadata;
+  struct heap_block_t *prev;
+  struct heap_block_t *next;
+  void *data; // data pointer
+} __attribute__((packed)) heap_block_t;
+
+void init_heap();
+void *brk(uint32 size);
+void *malloc(uint32 sizeInBytes);
+void free(void *addr);
+void heap_print_blocks();
 
 #endif /* INCLUDE_HEAP_H */

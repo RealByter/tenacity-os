@@ -914,14 +914,41 @@ sint32 copy_file(const char *source_file_path, const char *destination_parent_pa
 
 sint8 Open(char *file_path, PFILE file, const char *mode)
 {
-  ext2_fd_data_t *data = (ext2_fd_data_t *)malloc(sizeof(ext2_fd_data_t));
-  data->offset = 0;
-
   sint32 inode_num = get_inode_number_by_path(file_path);
   if (inode_num < 0)
   {
-    return VFS_INODE_NOT_FOUND;
+    // create the file
+    char *file_name = strrchr(file_path, '/');
+    sint32 inode_number = 0;
+    if (file_name == NULL) // meaning the path was only the file name so the actual part of the name is arg1
+    {
+      inode_num = create_file("", file_path); // "" indicates the active dir
+    }
+    else
+    {
+      // to discard the '/'
+      file_name[0] = 0;
+      file_name++;
+      file_name = remove_quotes(file_name);
+      if (!strlen(file_path)) // meaning it was originally '/file_name' - from the root
+      {
+        inode_num = create_file("/", file_name);
+      }
+      else
+      {
+        inode_num = create_file(file_path, file_name);
+      }
+    }
+
+    if(inode_num < 0)
+    {
+      return inode_num; // error code if negative
+    }
   }
+  
+  ext2_fd_data_t *data = (ext2_fd_data_t *)malloc(sizeof(ext2_fd_data_t));
+  data->offset = 0;
+
   data->inode_num = inode_num;
 
   uint8 error = get_inode(inode_num, &data->inode);

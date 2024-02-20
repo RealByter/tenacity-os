@@ -25,7 +25,7 @@ uint32 service_dispatcher(registers_t *r)
 
 void print_hello_world()
 {
-  printf("Hello World!");
+  printf("Hello World!\n");
 }
 
 uint8 set_syscall(uint32 i, void* func)
