@@ -16,6 +16,7 @@ uint32 active_dir_inode_number = EXT2_ROOT_INODE;
 
 typedef struct ext2_fd_data_t
 {
+  uint32 inode_num;
   inode_t inode;
   uint8 flags;
   uint32 offset;
@@ -944,6 +945,7 @@ sint8 Open(const char* file_name, PFILE file, const char* mode)
   {
     return VFS_INODE_NOT_FOUND;
   }
+  data->inode_num = inode_num;
 
   uint8 error = get_inode(inode_num, &data->inode);
   if(error)
@@ -952,6 +954,15 @@ sint8 Open(const char* file_name, PFILE file, const char* mode)
   }
 
   data->flags = file->flags >> FS_MODE;
+  if(data->flags == FS_MODE_APPEND)
+  {
+    data->offset = data->inode.size;
+  }
+  else if(data->flags == FS_MODE_WRITE)
+  {
+    write_inode_data(inode_num, 0, NULL);
+  }
+
   file->fs_priv = data;
   file->size = data->inode.size;
   
@@ -982,9 +993,32 @@ sint32 Write(void* file_data, uint8* buffer, uint32 count)
 {
   ext2_fd_data_t* data = (ext2_fd_data_t*)file_data;
 
-  uint32 new_content = malloc(count + data->inode.size);
+  uint32 size_to_allocate = data->inode.size;
+  if(data->offset + count > data->inode.size)
+  {
+    size_to_allocate = data->offset + count;
+  }
+
+  uint32 new_content = malloc(size_to_allocate);
   uint32 content = getInodeData(data->inode);
 
+  if(data->offset)
+  {
+    memcpy(new_content, content, data->offset);
+  }
+
+  memcpy(new_content + data->offset, buffer, count);
+
+  if(size_to_allocate <= data->inode.size)
+  {
+    memcpy(new_content + data->offset + count, content + data->offset + count, data->inode.size - data->offset);
+  }
+
+  write_inode_data(data->inode_num, size_to_allocate, new_content);
+
+  data->offset += count;
+  free(new_content);
+  free(content);
   return count;
 }
 
