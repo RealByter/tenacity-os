@@ -52,7 +52,7 @@ sint32 vfs_read_file(sint32 fd, uint8* buffer, uint32 count);
 sint32 vfs_write_file(sint32 fd, uint8* buffer, uint32 count);
 sint32 vfs_seek_file(sint32 fd, uint32 offset, uint8 whence);
 sint8 vfs_close_file(sint32 fd);
-sint8 vfs_unlink(path);
+sint8 vfs_unlink(char* path);
 sint8 vfs_mkdir(char* path);
 uint8 vfs_register_file_system(PFILESYSTEM fs, uint32 device_id);
 uint8 vfs_unregister_file_system(PFILESYSTEM fs);

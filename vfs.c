@@ -23,7 +23,7 @@ sint32 vfs_fd_get(uint32 id)
 }
 
 sint32 vfs_open_file(char *path, const char *mode)
-{
+{ 
   if (!path || !strlen(path))
   {
     return FS_INVALID_PARAMETER;
@@ -171,7 +171,7 @@ sint32 vfs_seek_file(sint32 fd, uint32 offset, uint8 whence)
   return result;
 }
 
-sint8 vfs_unlink(path)
+sint8 vfs_unlink(char* path)
 {
   if(!path || !strlen(path))
   {

@@ -38,7 +38,13 @@ void process_command(char *command)
 
   if (!strcmp(command, "touch"))
   {
-    sint32 fd = vfs_open_file(arg1, "r");
+    asm volatile("mov $1, %%eax\n\t"
+                 "mov %0, %%ebx\n\t"
+                 "mov %1, %%ecx\n\t"
+                 "int $128\n\t" : : "r"(arg1), "r"("w") : "%eax", "%ebx");
+    // sint32 fd = vfs_open_file(arg1, "r");
+    sint32 fd = 0;
+    asm volatile("mov %%eax, %0" : "=r"(fd) : : "%eax");
     switch (fd)
     {
     case FS_INVALID_PARAMETER:
