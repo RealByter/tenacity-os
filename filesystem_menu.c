@@ -182,48 +182,57 @@ void process_command(char *command)
       return;
     }
 
-    sint32 error_code = 0;
-    char *destination_inode_name = strrchr(arg2, '/');
-    arg1 = remove_quotes(arg1);
-    arg2 = remove_quotes(arg2);
-    if (destination_inode_name == NULL) // meaning the path was only the new file name so the actual part of the name is arg2
+    sint32 fd = vfs_open_file(arg1, "r");
+    uint8 buffer[1024];
+    sint32 bytes_read = 0;
+
+    do
     {
-      error_code = copy_file(arg1, "", arg2); // "" indicates the active dir
-    }
-    else
-    {
-      // to discard the '/'
-      destination_inode_name[0] = 0;
-      destination_inode_name++;
-      destination_inode_name = remove_quotes(destination_inode_name);
-      if (!strlen(arg2)) // meaning it was originally '/file_name' - relative to the root
-      {
-        printf("here2");
-        error_code = copy_file(arg1, "/", destination_inode_name);
-      }
-      else
-      {
-        printf("here");
-        error_code = copy_file(arg1, arg2, destination_inode_name);
-      }
+      bytes_read = 
     }
 
-    if (error_code == INCORRECT_TYPE)
-    {
-      printf("You can't copy a folder\n");
-    }
-    else if (error_code == INODE_NOT_FOUND)
-    {
-      printf("File doesn't exist\n");
-    }
-    else if (error_code == INVALID_NAME)
-    {
-      printf("Destination file name cannot contain /, ', or \"\n");
-    }
-    else if (error_code == ALREADY_EXISTS)
-    {
-      printf("A file or folder with this name already exists in the specified directory\n");
-    }
+    // sint32 error_code = 0;
+    // char *destination_inode_name = strrchr(arg2, '/');
+    // arg1 = remove_quotes(arg1);
+    // arg2 = remove_quotes(arg2);
+    // if (destination_inode_name == NULL) // meaning the path was only the new file name so the actual part of the name is arg2
+    // {
+    //   error_code = copy_file(arg1, "", arg2); // "" indicates the active dir
+    // }
+    // else
+    // {
+    //   // to discard the '/'
+    //   destination_inode_name[0] = 0;
+    //   destination_inode_name++;
+    //   destination_inode_name = remove_quotes(destination_inode_name);
+    //   if (!strlen(arg2)) // meaning it was originally '/file_name' - relative to the root
+    //   {
+    //     printf("here2");
+    //     error_code = copy_file(arg1, "/", destination_inode_name);
+    //   }
+    //   else
+    //   {
+    //     printf("here");
+    //     error_code = copy_file(arg1, arg2, destination_inode_name);
+    //   }
+    // }
+
+    // if (error_code == INCORRECT_TYPE)
+    // {
+    //   printf("You can't copy a folder\n");
+    // }
+    // else if (error_code == INODE_NOT_FOUND)
+    // {
+    //   printf("File doesn't exist\n");
+    // }
+    // else if (error_code == INVALID_NAME)
+    // {
+    //   printf("Destination file name cannot contain /, ', or \"\n");
+    // }
+    // else if (error_code == ALREADY_EXISTS)
+    // {
+    //   printf("A file or folder with this name already exists in the specified directory\n");
+    // }
   }
   else if (!strcmp(command, "cd"))
   {
