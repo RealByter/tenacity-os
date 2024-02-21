@@ -113,7 +113,7 @@ void process_command(char *command)
       bytes_read = vfs_read_file(fd, buffer, 1023);
       buffer[bytes_read] = 0;
       printf("%s", buffer);
-    } while(bytes_read);
+    } while(bytes_read > 0);
 
     vfs_close_file(fd);
     printf("\n");
@@ -182,14 +182,27 @@ void process_command(char *command)
       return;
     }
 
-    sint32 fd = vfs_open_file(arg1, "r");
+    char* first_name = strrchr(arg1, '/');
+    char* second_name = strrchr(arg2, '/');
+    if(!strcmp(first_name == NULL ? arg1 : first_name + 1, second_name == NULL ? arg2 : second_name + 1))
+    {
+      printf("'%s' and '%s' are the same file\n", arg1, arg2);
+      return;
+    }
+
+    sint32 orig_fd = vfs_open_file(arg1, "r");
+    sint32 copy_fd = vfs_open_file(arg2, "w");
     uint8 buffer[1024];
     sint32 bytes_read = 0;
 
     do
     {
-      bytes_read = 
-    }
+      bytes_read = vfs_read_file(orig_fd, buffer, 1024);
+      sint32 result = vfs_write_file(copy_fd, buffer, bytes_read);
+    } while(bytes_read > 0);
+
+    vfs_close_file(orig_fd);
+    vfs_close_file(copy_fd);
 
     // sint32 error_code = 0;
     // char *destination_inode_name = strrchr(arg2, '/');
