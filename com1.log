@@ -15,6 +15,6 @@ ptr: 0x70000005, value: 0xCAFEBABE
 virt after: 0x105005
 Hello World!
 size:5580;0x15CC, used:0, data: 0x80039011, curr: 0x80039000, prev: 0x0, next: 0x0
-Enter your command: 'newfile' and 'newfile' are the same file
-Enter your command: folder, "hello file.txt", hello file.txt, "hello world.txt", newfile, another
+Enter your command: Path to file doesn't exist
+Enter your command: folder, "hello file.txt", hello file.txt, "hello world.txt", newfile, another, device_file, hello, gdsd
 Enter your command: 

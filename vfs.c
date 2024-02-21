@@ -4,7 +4,7 @@
 #define DEFAULT_DEVICE 0
 
 #define MAX_DEVICES 26
-PFILESYSTEM file_systems[MAX_DEVICES];
+PFILESYSTEM file_systems[MAX_DEVICES] = {0};
 
 #define MAX_OPENED_FILES 10
 FILE file_descriptors[MAX_OPENED_FILES];

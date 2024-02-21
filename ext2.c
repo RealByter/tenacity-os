@@ -431,21 +431,32 @@ sint32 get_inode_number_by_path(const char *path)
     {
       // Directory entry not found, handle accordingly
       char *next_token = strtok(NULL, "/");
-      if (next_token == NULL) // meaning that the directory was found but the file itself doesn't exist
+      if (next_token != NULL) // meaning that the directory wasn't found
       {
-        uint32 file_inode_num = create_file_inode();
-        dirent_t directory_entry;
-        directory_entry.inode = file_inode_num;
-        directory_entry.dirent_size = sizeof(dirent_t) + strlen(token);
-        directory_entry.name_len = strlen(token);
-        directory_entry.type = EXT2_FT_FILE;
-        strcpy(directory_entry.name, token);
-        directory_entry.name[directory_entry.name_len] = 0;
-        append_inode_data(current_inode_number, directory_entry.dirent_size, &directory_entry);
-
-        return file_inode_num;
+        return PATH_DOESNT_EXIST;
       }
-      return INODE_NOT_FOUND;
+      else
+      {
+        return INODE_NOT_FOUND;
+      }
+      // {
+      //   if(strcont(next_token,"/'\""))
+      //   {
+      //     return INVALID_NAME;
+      //   }
+
+      //   uint32 file_inode_num = create_file_inode();
+      //   dirent_t directory_entry;
+      //   directory_entry.inode = file_inode_num;
+      //   directory_entry.dirent_size = sizeof(dirent_t) + strlen(token);
+      //   directory_entry.name_len = strlen(token);
+      //   directory_entry.type = EXT2_FT_FILE;
+      //   strcpy(directory_entry.name, token);
+      //   directory_entry.name[directory_entry.name_len] = 0;
+      //   append_inode_data(current_inode_number, directory_entry.dirent_size, &directory_entry);
+
+      //   return file_inode_num;
+      // }
     }
     // Move to the next level
     current_inode_number = target_inode_number;
@@ -920,7 +931,7 @@ sint32 copy_file(const char *source_file_path, const char *destination_parent_pa
 sint8 Open(char *file_path, PFILE file, const char *mode)
 {
   sint32 inode_num = get_inode_number_by_path(file_path);
-  if (inode_num < 0 && strcmp(mode, "r"))
+  if (inode_num == INODE_NOT_FOUND < 0 && strcmp(mode, "r"))
   {
     // create the file
     char *file_name = strrchr(file_path, '/');
@@ -949,6 +960,10 @@ sint8 Open(char *file_path, PFILE file, const char *mode)
     {
       return inode_num; // error code if negative
     }
+  }
+  else
+  {
+    return PATH_DOESNT_EXIST;
   }
 
   ext2_fd_data_t *data = (ext2_fd_data_t *)malloc(sizeof(ext2_fd_data_t));

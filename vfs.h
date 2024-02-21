@@ -15,14 +15,14 @@
 #define FS_SEEK_CUR 1
 #define FS_SEEK_END 2
 
-#define FS_INVALID_PARAMETER -1
-#define FS_NON_EXISTENT_PATH -2
-#define FS_RAN_OUT_OF_SPACE -3
-#define FS_INVALID_MODE -4
+#define FS_INVALID_PARAMETER -11
+#define FS_NON_EXISTENT_PATH -12
+#define FS_RAN_OUT_OF_SPACE -13
+#define FS_INVALID_MODE -14
 
-#define FS_INVALID_FD -1
-#define FS_SIZE_TOO_LARGE -2
-#define FS_INVALID_OPERATION -3
+#define FS_INVALID_FD -11
+#define FS_SIZE_TOO_LARGE -12
+#define FS_INVALID_OPERATION -13
 
 typedef struct FILE
 {

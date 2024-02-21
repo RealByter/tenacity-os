@@ -39,6 +39,30 @@ void process_command(char *command)
   if (!strcmp(command, "touch"))
   {
     sint32 fd = vfs_open_file(arg1, "r");
+    switch(fd)
+    {
+      case FS_INVALID_PARAMETER:
+        printf("Can't create a file with an empty name\n");
+        return;
+      case FS_NON_EXISTENT_PATH:
+        printf("Device doesn't exist\n");
+        return;
+      case FS_RAN_OUT_OF_SPACE:
+        printf("Can't open more files\n");
+        return;
+      case GENERAL_ERROR:
+        printf("An unknown error ocurred\n");
+        return;
+      case INVALID_NAME:
+        printf("File name cannot contain /, ', or \"\n");
+        return;
+      case ALREADY_EXISTS:
+        printf("A file or folder with this name already exists in the specified directory\n");
+        return;
+      case PATH_DOESNT_EXIST:
+        printf("Path to file doesn't exist\n");
+        return;
+    }
     vfs_close_file(fd);
     // char *file_name = strrchr(arg1, '/');
     // arg1 = remove_quotes(arg1);
