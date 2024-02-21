@@ -109,8 +109,44 @@ void process_command(char *command)
     //   printf("File doesn't exist\n");
     // }
     sint32 fd = vfs_open_file(arg1, "w");
+    switch (fd)
+    {
+    case FS_INVALID_PARAMETER:
+      printf("Can't create a file with an empty name\n");
+      return;
+    case FS_NON_EXISTENT_PATH:
+      printf("Device doesn't exist\n");
+      return;
+    case FS_RAN_OUT_OF_SPACE:
+      printf("Can't open more files\n");
+      return;
+    case GENERAL_ERROR:
+      printf("An unknown error ocurred\n");
+      return;
+    case INVALID_NAME:
+      printf("File name cannot contain /, ', or \"\n");
+      return;
+    case ALREADY_EXISTS:
+      printf("A file or folder with this name already exists in the specified directory\n");
+      return;
+    case PATH_DOESNT_EXIST:
+      printf("Path to file doesn't exist\n");
+      return;
+    }
+
     sint32 result = vfs_write_file(fd, arg2, strlen(arg2));
-    printf("result: %d\n", result);
+    switch(result)
+    {
+      case FS_INVALID_FD:
+        printf("File descriptor is somehow invalid. Not user's fault\n");
+        return;
+      case FS_INVALID_MODE:
+        printf("Opened file in wrong mode\n");
+        return;
+      case FS_INVALID_OPERATION:
+        printf("Can't write to a folder\n");
+        return;
+    }
   }
   else if (!strcmp(command, "print"))
   {

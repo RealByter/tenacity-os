@@ -931,7 +931,7 @@ sint32 copy_file(const char *source_file_path, const char *destination_parent_pa
 sint8 Open(char *file_path, PFILE file, const char *mode)
 {
   sint32 inode_num = get_inode_number_by_path(file_path);
-  if (inode_num == INODE_NOT_FOUND < 0 && strcmp(mode, "r"))
+  if (inode_num == INODE_NOT_FOUND && strcmp(mode, "r"))
   {
     // create the file
     char *file_name = strrchr(file_path, '/');
@@ -961,7 +961,7 @@ sint8 Open(char *file_path, PFILE file, const char *mode)
       return inode_num; // error code if negative
     }
   }
-  else
+  else if(inode_num < 0)
   {
     return PATH_DOESNT_EXIST;
   }

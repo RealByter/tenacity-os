@@ -1,8 +1,6 @@
 max blocks: 1048576; used or reserved blocks: 262489;
- Error! Filesystem is NOT EXT2!
-Initializing EXT2 Filesystem
-Filesystem is EXT2!
-alloc1: 1064960
+ Filesystem is EXT2!
+alloc1: 1064960
 alloc2: 1069056
 alloc3: 1073152
 free2
@@ -17,20 +15,7 @@ ptr: 0x70000005, value: 0xCAFEBABE
 virt after: 0x105005
 Hello World!
 size:5580;0x15CC, used:0, data: 0x80039011, curr: 0x80039000, prev: 0x0, next: 0x0
-Enter your command: Welcome to our file system!
-Here are your possible commands:
-touch <file_path> - creates a file
-mkdir <folder_path> - creates a folder
-write <file_path> <data> - writes to a file
-print <file_path> - print the file
-rm <path> - deletes a file or a folder
-cp <source_file_path> <destination_file_path> - copies the file
-cd <folder_path> - change directory
-ls - print current directory
-help - print this menu
-Enter your command: Folder name cannot contain /, ', or "
-Enter your command: No files in the directory
-Enter your command: Path to file doesn't exist
-Enter your command: Device doesn't exist
-Enter your command: Enter your command: A file or folder with this name already exists in the specified directory
+Enter your command: inode_num:0xFFFFFFFF
+fd: 0x0
+Enter your command: file
 Enter your command: 
