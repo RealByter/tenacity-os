@@ -39,71 +39,56 @@ void process_command(char *command)
   if (!strcmp(command, "touch"))
   {
     sint32 fd = vfs_open_file(arg1, "r");
-    switch(fd)
+    switch (fd)
     {
-      case FS_INVALID_PARAMETER:
-        printf("Can't create a file with an empty name\n");
-        return;
-      case FS_NON_EXISTENT_PATH:
-        printf("Device doesn't exist\n");
-        return;
-      case FS_RAN_OUT_OF_SPACE:
-        printf("Can't open more files\n");
-        return;
-      case GENERAL_ERROR:
-        printf("An unknown error ocurred\n");
-        return;
-      case INVALID_NAME:
-        printf("File name cannot contain /, ', or \"\n");
-        return;
-      case ALREADY_EXISTS:
-        printf("A file or folder with this name already exists in the specified directory\n");
-        return;
-      case PATH_DOESNT_EXIST:
-        printf("Path to file doesn't exist\n");
-        return;
+    case FS_INVALID_PARAMETER:
+      printf("Can't create a file with an empty name\n");
+      return;
+    case FS_NON_EXISTENT_PATH:
+      printf("Device doesn't exist\n");
+      return;
+    case FS_RAN_OUT_OF_SPACE:
+      printf("Can't open more files\n");
+      return;
+    case GENERAL_ERROR:
+      printf("An unknown error ocurred\n");
+      return;
+    case INVALID_NAME:
+      printf("File name cannot contain /, ', or \"\n");
+      return;
+    case ALREADY_EXISTS:
+      printf("A file or folder with this name already exists in the specified directory\n");
+      return;
+    case PATH_DOESNT_EXIST:
+      printf("Path to file doesn't exist\n");
+      return;
     }
     vfs_close_file(fd);
-    // char *file_name = strrchr(arg1, '/');
-    // arg1 = remove_quotes(arg1);
-    // sint32 error_code = 0;
-    // if (file_name == NULL) // meaning the path was only the file name so the actual part of the name is arg1
-    // {
-    //   error_code = create_file("", arg1); // "" indicates the active dir
-    // }
-    // else
-    // {
-    //   // to discard the '/'
-    //   file_name[0] = 0;
-    //   file_name++;
-    //   file_name = remove_quotes(file_name);
-    //   if (!strlen(arg1)) // meaning it was originally '/file_name' - from the root
-    //   {
-    //     error_code = create_file("/", file_name);
-    //   }
-    //   else
-    //   {
-    //     error_code = create_file(arg1, file_name);
-    //   }
-    // }
-
-    // if (error_code == DIRECTORY_NOT_CREATED)
-    // {
-    //   printf("Path to file doesn't exist\n");
-    // }
-    // else if (error_code == INVALID_NAME)
-    // {
-    //   printf("File name cannot contain /, ', or \"\n");
-    // }
-    // else if (error_code == ALREADY_EXISTS)
-    // {
-    //   printf("A file or folder with this name already exists in the specified directory\n");
-    // }
   }
   else if (!strcmp(command, "mkdir"))
   {
     sint32 result = vfs_mkdir(arg1);
-    printf("result: %d\n", result);
+    switch (result)
+    {
+    case INVALID_NAME:
+      printf("Folder name cannot contain /, ', or \"\n");
+      return;
+    case PATH_DOESNT_EXIST:
+      printf("Path to file doesn't exist\n");
+      return;
+    case GENERAL_ERROR:
+      printf("An unknown error ocurred\n");
+      return;
+    case ALREADY_EXISTS:
+      printf("A file or folder with this name already exists in the specified directory\n");
+      return;
+    case FS_INVALID_PARAMETER:
+      printf("Can't create a file with an empty name\n");
+      return;
+    case FS_NON_EXISTENT_PATH:
+      printf("Device doesn't exist\n");
+      return;
+    }
   }
   else if (!strcmp(command, "write"))
   {
@@ -137,7 +122,7 @@ void process_command(char *command)
       bytes_read = vfs_read_file(fd, buffer, 1023);
       buffer[bytes_read] = 0;
       printf("%s", buffer);
-    } while(bytes_read > 0);
+    } while (bytes_read > 0);
 
     vfs_close_file(fd);
     printf("\n");
@@ -206,9 +191,9 @@ void process_command(char *command)
       return;
     }
 
-    char* first_name = strrchr(arg1, '/');
-    char* second_name = strrchr(arg2, '/');
-    if(!strcmp(first_name == NULL ? arg1 : first_name + 1, second_name == NULL ? arg2 : second_name + 1))
+    char *first_name = strrchr(arg1, '/');
+    char *second_name = strrchr(arg2, '/');
+    if (!strcmp(first_name == NULL ? arg1 : first_name + 1, second_name == NULL ? arg2 : second_name + 1))
     {
       printf("'%s' and '%s' are the same file\n", arg1, arg2);
       return;
@@ -223,7 +208,7 @@ void process_command(char *command)
     {
       bytes_read = vfs_read_file(orig_fd, buffer, 1024);
       sint32 result = vfs_write_file(copy_fd, buffer, bytes_read);
-    } while(bytes_read > 0);
+    } while (bytes_read > 0);
 
     vfs_close_file(orig_fd);
     vfs_close_file(copy_fd);

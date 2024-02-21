@@ -495,7 +495,7 @@ sint32 create_directory(const char *parent_path, const char *folder_name)
   sint32 parent_inode_number = 0;
   if (strcmp(folder_name, "/"))
   {
-    if (strcont(folder_name, "/"))
+    if (strcont(folder_name, "/'\""))
     {
       return INVALID_NAME;
     }
@@ -503,7 +503,7 @@ sint32 create_directory(const char *parent_path, const char *folder_name)
     parent_inode_number = get_inode_number_by_path(parent_path);
     if (parent_inode_number == INODE_NOT_FOUND || parent_inode_number == NOT_FULL_PATH)
     { // later we can can add not full path
-      return DIRECTORY_NOT_CREATED;
+      return PATH_DOESNT_EXIST;
     }
 
     inode_t parent_inode;
