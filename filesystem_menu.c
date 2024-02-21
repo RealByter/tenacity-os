@@ -212,34 +212,6 @@ void process_command(char *command)
       return;
     }
   }
-  // char *inode_name = strrchr(arg1, '/');
-  // arg1 = remove_quotes(arg1);
-  // sint32 error_code = 0;
-  // if (inode_name == NULL) // meaning the path was only the folder name so the actual part of the name is arg1
-  // {
-  //   error_code = delete_from_folder("", arg1); // "" indicates the active dir
-  // }
-  // else
-  // {
-  //   // to discard the '/'
-  //   inode_name[0] = 0;
-  //   inode_name++;
-  //   inode_name = remove_quotes(inode_name);
-  //   if (!strlen(arg1)) // meaning it was originally '/file_name' - relative to the root
-  //   {
-  //     error_code = delete_from_folder("/", inode_name);
-  //   }
-  //   else
-  //   {
-  //     error_code = delete_from_folder(arg1, inode_name);
-  //   }
-  // }
-
-  // if (error_code == DIRECTORY_NOT_CREATED)
-  // {
-  //   printf("Path to file or folder doesn't exist\n");
-  // }
-
   else if (!strcmp(command, "cp"))
   {
     char *arg2 = get_next_part(arg1);
@@ -258,61 +230,111 @@ void process_command(char *command)
     }
 
     sint32 orig_fd = vfs_open_file(arg1, "r");
+    switch (orig_fd)
+    {
+    case FS_INVALID_PARAMETER:
+      printf("Can't open a file with an empty name\n");
+      return;
+    case FS_NON_EXISTENT_PATH:
+      printf("Device doesn't exist\n");
+      return;
+    case FS_RAN_OUT_OF_SPACE:
+      printf("Can't open more files\n");
+      return;
+    case GENERAL_ERROR:
+      printf("An unknown error ocurred\n");
+      return;
+    case INVALID_NAME:
+      printf("File name cannot contain /, ', or \"\n");
+      return;
+    case ALREADY_EXISTS:
+      printf("A file or folder with this name already exists in the specified directory\n");
+      return;
+    case PATH_DOESNT_EXIST:
+      printf("Path to file doesn't exist\n");
+      return;
+    case INODE_NOT_FOUND:
+      printf("File not found\n");
+      return;
+    }
+
     sint32 copy_fd = vfs_open_file(arg2, "w");
+    switch (copy_fd)
+    {
+    case FS_INVALID_PARAMETER:
+      printf("Can't create a file with an empty name\n");
+      return;
+    case FS_NON_EXISTENT_PATH:
+      printf("Device doesn't exist\n");
+      return;
+    case FS_RAN_OUT_OF_SPACE:
+      printf("Can't open more files\n");
+      return;
+    case GENERAL_ERROR:
+      printf("An unknown error ocurred\n");
+      return;
+    case INVALID_NAME:
+      printf("File name cannot contain /, ', or \"\n");
+      return;
+    case ALREADY_EXISTS:
+      printf("A file or folder with this name already exists in the specified directory\n");
+      return;
+    case PATH_DOESNT_EXIST:
+      printf("Path to file doesn't exist\n");
+      return;
+    }
+
     uint8 buffer[1024];
     sint32 bytes_read = 0;
 
     do
     {
       bytes_read = vfs_read_file(orig_fd, buffer, 1024);
+      if (bytes_read < 0)
+      {
+        switch (bytes_read)
+        {
+        case FS_INVALID_FD:
+          printf("Invalid file descriptor. Not user's fault\n");
+          break;
+        case FS_INVALID_MODE:
+          printf("Opened file in wrong mode\n");
+          break;
+        case FS_INVALID_OPERATION:
+          printf("Can't write to a folder\n");
+          break;
+        }
+
+        vfs_close_file(orig_fd);
+        vfs_close_file(copy_fd);
+        return;
+      }
+
       sint32 result = vfs_write_file(copy_fd, buffer, bytes_read);
+      if (result)
+      {
+        switch (result)
+        {
+        case FS_INVALID_FD:
+          printf("Invalid file descriptor. Not user's fault\n");
+          break;
+        case FS_INVALID_MODE:
+          printf("Opened file in wrong mode\n");
+          break;
+        case FS_INVALID_OPERATION:
+          printf("Can't write to a folder\n");
+          break;
+        }
+
+        vfs_close_file(orig_fd);
+        vfs_close_file(copy_fd);
+        return;
+      }
+
     } while (bytes_read > 0);
 
     vfs_close_file(orig_fd);
     vfs_close_file(copy_fd);
-
-    // sint32 error_code = 0;
-    // char *destination_inode_name = strrchr(arg2, '/');
-    // arg1 = remove_quotes(arg1);
-    // arg2 = remove_quotes(arg2);
-    // if (destination_inode_name == NULL) // meaning the path was only the new file name so the actual part of the name is arg2
-    // {
-    //   error_code = copy_file(arg1, "", arg2); // "" indicates the active dir
-    // }
-    // else
-    // {
-    //   // to discard the '/'
-    //   destination_inode_name[0] = 0;
-    //   destination_inode_name++;
-    //   destination_inode_name = remove_quotes(destination_inode_name);
-    //   if (!strlen(arg2)) // meaning it was originally '/file_name' - relative to the root
-    //   {
-    //     printf("here2");
-    //     error_code = copy_file(arg1, "/", destination_inode_name);
-    //   }
-    //   else
-    //   {
-    //     printf("here");
-    //     error_code = copy_file(arg1, arg2, destination_inode_name);
-    //   }
-    // }
-
-    // if (error_code == INCORRECT_TYPE)
-    // {
-    //   printf("You can't copy a folder\n");
-    // }
-    // else if (error_code == INODE_NOT_FOUND)
-    // {
-    //   printf("File doesn't exist\n");
-    // }
-    // else if (error_code == INVALID_NAME)
-    // {
-    //   printf("Destination file name cannot contain /, ', or \"\n");
-    // }
-    // else if (error_code == ALREADY_EXISTS)
-    // {
-    //   printf("A file or folder with this name already exists in the specified directory\n");
-    // }
   }
   else if (!strcmp(command, "cd"))
   {
