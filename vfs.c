@@ -67,8 +67,8 @@ sint32 vfs_open_file(char *path, const char *mode)
   {
     file->flags |= (FS_MODE_RW << FS_MODE);
   }
-
-  sint8 error = file_systems[device_id]->Open(filepath, file);
+  
+  sint8 error = file_systems[device_id]->Open(filepath, file, mode);
   if (error)
   {
     return error;

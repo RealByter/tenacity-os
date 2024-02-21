@@ -38,7 +38,7 @@ typedef struct FILESYSTEM
 {
   char name[8];
   uint8 seekable;
-  sint8 (*Open)(char* file_path, PFILE file);
+  sint8 (*Open)(char* file_path, PFILE file, const char *mode);
   sint32 (*Read)(void* file_data, uint8* buffer, uint32 count);
   sint32 (*Write)(void* file_data, uint8* buffer, uint32 count);
   sint32 (*Seek)(void* file_data, uint32 offset, uint8 whence);

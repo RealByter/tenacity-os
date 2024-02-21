@@ -135,17 +135,17 @@ void process_command(char *command)
     }
 
     sint32 result = vfs_write_file(fd, arg2, strlen(arg2));
-    switch(result)
+    switch (result)
     {
-      case FS_INVALID_FD:
-        printf("File descriptor is somehow invalid. Not user's fault\n");
-        return;
-      case FS_INVALID_MODE:
-        printf("Opened file in wrong mode\n");
-        return;
-      case FS_INVALID_OPERATION:
-        printf("Can't write to a folder\n");
-        return;
+    case FS_INVALID_FD:
+      printf("Invalid file descriptor. Not user's fault\n");
+      return;
+    case FS_INVALID_MODE:
+      printf("Opened file in wrong mode\n");
+      return;
+    case FS_INVALID_OPERATION:
+      printf("Can't write to a folder\n");
+      return;
     }
   }
   else if (!strcmp(command, "print"))
@@ -153,9 +153,54 @@ void process_command(char *command)
     uint8 buffer[1024];
     sint32 bytes_read = 0;
     sint32 fd = vfs_open_file(arg1, "r");
+    switch (fd)
+    {
+    case FS_INVALID_PARAMETER:
+      printf("Can't open a file with an empty name\n");
+      return;
+    case FS_NON_EXISTENT_PATH:
+      printf("Device doesn't exist\n");
+      return;
+    case FS_RAN_OUT_OF_SPACE:
+      printf("Can't open more files\n");
+      return;
+    case GENERAL_ERROR:
+      printf("An unknown error ocurred\n");
+      return;
+    case INVALID_NAME:
+      printf("File name cannot contain /, ', or \"\n");
+      return;
+    case ALREADY_EXISTS:
+      printf("A file or folder with this name already exists in the specified directory\n");
+      return;
+    case PATH_DOESNT_EXIST:
+      printf("Path to file doesn't exist\n");
+      return;
+    case INODE_NOT_FOUND:
+      printf("File not found\n");
+      return;
+    }
+
     do
     {
       bytes_read = vfs_read_file(fd, buffer, 1023);
+      if (bytes_read < 0)
+      {
+        switch (bytes_read)
+        {
+        case FS_INVALID_FD:
+          printf("Invalid file descriptor. Not user's fault\n");
+          break;
+        case FS_INVALID_MODE:
+          printf("Opened file in wrong mode\n");
+          break;
+        case FS_INVALID_OPERATION:
+          printf("Can't write to a folder\n");
+          break;
+        }
+        vfs_close_file(fd);
+        return;
+      }
       buffer[bytes_read] = 0;
       printf("%s", buffer);
     } while (bytes_read > 0);
