@@ -390,3 +390,30 @@ uint8 strcont(const char* src, const char* chars)
 
   return 0;
 }
+
+char *remove_quotes(char *str)
+{
+  char quotes = '\0';
+  if (str[0] == '\'')
+  {
+    str++;
+    quotes = '\'';
+  }
+  else if (str[0] == '"')
+  {
+    str++;
+    quotes = '"';
+  }
+
+  uint32 i = 0;
+  while (str[i])
+  {
+    if (str[i] == quotes)
+    {
+      str[i] = 0;
+    }
+    i++;
+  }
+
+  return str;
+}

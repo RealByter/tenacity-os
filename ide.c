@@ -174,10 +174,10 @@ uint8 ide_print_error(uint32 drive, uint8 err)
   if (err == 0)
     return err;
 
-  fb_write("IDE:", 4);
+  printf("IDE:", 4);
   if (err == 1)
   {
-    fb_write("- Device Fault\n", 15);
+    printf("- Device Fault\n");
     err = 19;
   }
   else if (err == 2)
@@ -185,53 +185,53 @@ uint8 ide_print_error(uint32 drive, uint8 err)
     uint8 st = ide_read_register(g_ide_devices[drive].channel, ATA_REG_ERROR);
     if (st & ATA_ER_AMNF)
     {
-      fb_write("- No Address Mark Found\n", 24);
+      printf("- No Address Mark Found\n");
       err = 7;
     }
     if (st & ATA_ER_TK0NF)
     {
-      fb_write("- No Media or Media Error\n", 26);
+      printf("- No Media or Media Error\n");
       err = 3;
     }
     if (st & ATA_ER_ABRT)
     {
-      fb_write("- Command Aborted\n", 18);
+      printf("- Command Aborted\n");
       err = 20;
     }
     if (st & ATA_ER_MCR)
     {
-      fb_write("- No Media or Media Error\n", 26);
+      printf("- No Media or Media Error\n");
       err = 3;
     }
     if (st & ATA_ER_IDNF)
     {
-      fb_write("- ID mark not Found\n", 20);
+      printf("- ID mark not Found\n");
       err = 21;
     }
     if (st & ATA_ER_MC)
     {
-      fb_write("- No Media or Media Error\n", 26);
+      printf("- No Media or Media Error\n");
       err = 3;
     }
     if (st & ATA_ER_UNC)
     {
-      fb_write("- Uncorrectable Data Error\n", 27);
+      printf("- Uncorrectable Data Error\n");
       err = 22;
     }
     if (st & ATA_ER_BBK)
     {
-      fb_write("- Bad Sectors\n", 14);
+      printf("- Bad Sectors\n");
       err = 13;
     }
   }
   else if (err == 3)
   {
-    fb_write("- Reads Nothing\n", 16);
+    printf("- Reads Nothing\n");
     err = 23;
   }
   else if (err == 4)
   {
-    fb_write("- Write Protected\n", 18);
+    printf("- Write Protected\n");
     err = 8;
   }
 
@@ -527,13 +527,13 @@ int ide_read_sectors(uint8 drive, uint8 num_sectors, uint32 lba, uint32 buffer)
   // 1: Check if the drive presents:
   if (drive > MAXIMUM_IDE_DEVICES || g_ide_devices[drive].reserved == 0)
   {
-    fb_write("IDE ERROR: Drive not found\n", 27);
+    printf("IDE ERROR: Drive not found\n");
     return -1;
   }
   // 2: Check if inputs are valid:
   else if (((lba + num_sectors) > g_ide_devices[drive].size) && (g_ide_devices[drive].type == IDE_ATA))
   {
-    fb_write("IDE_ERROR: LBA address is greater than the available drive sectors\n", 67);
+    printf("IDE_ERROR: LBA address %x is greater than the available drive sectors\n", lba);
     return -2;
   }
   // 3: Read in PIO Mode through Polling & IRQs:
@@ -556,14 +556,14 @@ int ide_write_sectors(uint8 drive, uint8 num_sectors, uint32 lba, uint32 buffer)
   // 1: Check if the drive presents:
   if (drive > MAXIMUM_IDE_DEVICES || g_ide_devices[drive].reserved == 0)
   {
-    fb_write("IDE ERROR: Drive not found\n", 27);
+    printf("IDE ERROR: Drive not found\n");
     return -1;
   }
 
   // 2: Check if inputs are valid:
   if ((lba + num_sectors) > g_ide_devices[drive].size && g_ide_devices[drive].type == IDE_ATA)
   {
-    fb_write("IDE_ERROR: LBA address is greater than the available drive sectors\n", 67);
+    printf("IDE_ERROR: LBA address %x is greater than the available drive sectors\n", lba);
     return -2;
   }
 
