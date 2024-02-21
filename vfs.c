@@ -80,7 +80,7 @@ sint32 vfs_open_file(char *path, const char *mode)
 
 sint32 vfs_read_file(sint32 fd, uint8 *buffer, uint32 count)
 {
-  if (fd <= 0 || fd >= MAX_OPENED_FILES)
+  if (fd < 0 || fd >= MAX_OPENED_FILES)
   {
     return FS_INVALID_FD;
   }
@@ -96,11 +96,6 @@ sint32 vfs_read_file(sint32 fd, uint8 *buffer, uint32 count)
     return FS_INVALID_MODE;
   }
 
-  if (count > file->size)
-  {
-    return FS_SIZE_TOO_LARGE;
-  }
-
   if (file->flags & 1 != FS_FILE)
   {
     return FS_INVALID_OPERATION;
@@ -113,7 +108,7 @@ sint32 vfs_read_file(sint32 fd, uint8 *buffer, uint32 count)
 
 sint32 vfs_write_file(sint32 fd, uint8 *buffer, uint32 count)
 {
-  if (fd <= 0 || fd >= MAX_OPENED_FILES)
+  if (fd < 0 || fd >= MAX_OPENED_FILES)
   {
     return FS_INVALID_FD;
   }
@@ -145,7 +140,7 @@ sint32 vfs_write_file(sint32 fd, uint8 *buffer, uint32 count)
 
 sint32 vfs_seek_file(sint32 fd, uint32 offset, uint8 whence)
 {
-  if (fd <= 0 || fd >= MAX_OPENED_FILES)
+  if (fd < 0 || fd >= MAX_OPENED_FILES)
   {
     return FS_INVALID_FD;
   }
@@ -176,9 +171,35 @@ sint32 vfs_seek_file(sint32 fd, uint32 offset, uint8 whence)
   return result;
 }
 
+sint8 vfs_unlink(path)
+{
+  if(!path || !strlen(path))
+  {
+    return FS_INVALID_PARAMETER;
+  }
+
+  char device_id = DEFAULT_DEVICE;
+  char *instance_path = (char *)path;
+
+  // if it's true then the first character must be device letter
+  if (instance_path[1] == ':')
+  {
+    device_id = instance_path[0] - 'a';
+    instance_path += 2; // skip the device letter
+  }
+
+  if (!file_systems[device_id])
+  {
+    return FS_NON_EXISTENT_PATH;
+  }
+
+  sint8 result = file_systems[device_id]->Unlink(instance_path);
+  return result;
+}
+
 sint8 vfs_close_file(sint32 fd)
 {
-  if (fd <= 0 || fd > MAX_OPENED_FILES)
+  if (fd < 0 || fd > MAX_OPENED_FILES)
   {
     return FS_INVALID_FD;
   }

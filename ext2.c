@@ -420,7 +420,7 @@ sint32 get_inode_number_by_path(const char *path)
   {
     // Read the current directory's inode
     error = get_inode(current_inode_number, &current_inode);
-    if(error)
+    if (error)
     {
       return GENERAL_ERROR;
     }
@@ -483,7 +483,7 @@ sint32 create_directory(const char *parent_path, const char *folder_name)
 {
   sint32 parent_inode_number = 0;
   if (strcmp(folder_name, "/"))
-  { 
+  {
     if (strcont(folder_name, "/"))
     {
       return INVALID_NAME;
@@ -812,7 +812,7 @@ sint32 get_file_content(const char *file_path)
     return INCORRECT_TYPE;
   }
 
-  uint8* inode_data = getInodeData(inode);
+  uint8 *inode_data = getInodeData(inode);
   printf("remember to delete later\n");
   inode_data[inode.size] = 0; // we read the bytes, not a string. meaning that there isn't any null terminator
   return inode_data;
@@ -920,7 +920,7 @@ sint32 copy_file(const char *source_file_path, const char *destination_parent_pa
 sint8 Open(char *file_path, PFILE file, const char *mode)
 {
   sint32 inode_num = get_inode_number_by_path(file_path);
-  if (inode_num < 0)
+  if (inode_num < 0 && strcmp(mode, "r"))
   {
     // create the file
     char *file_name = strrchr(file_path, '/');
@@ -945,12 +945,12 @@ sint8 Open(char *file_path, PFILE file, const char *mode)
       }
     }
 
-    if(inode_num < 0)
+    if (inode_num < 0)
     {
       return inode_num; // error code if negative
     }
   }
-  
+
   ext2_fd_data_t *data = (ext2_fd_data_t *)malloc(sizeof(ext2_fd_data_t));
   data->offset = 0;
 
@@ -1089,7 +1089,7 @@ sint8 Directory(char *directory_path)
     }
   }
 
-  if(error_code >= 0)
+  if (error_code >= 0)
   {
     return 0;
   }
@@ -1097,6 +1097,34 @@ sint8 Directory(char *directory_path)
   {
     return error_code;
   }
+}
+
+sint8 Unlink(char *path)
+{
+  char *instance_name = strrchr(path, '/');
+  path = remove_quotes(path);
+  sint32 error_code = 0;
+  if (instance_name == NULL) // meaning the path was only the folder name so the actual part of the name is arg1
+  {
+    error_code = delete_from_folder("", path); // "" indicates the active dir
+  }
+  else
+  {
+    // to discard the '/'
+    instance_name[0] = 0;
+    instance_name++;
+    instance_name = remove_quotes(instance_name);
+    if (!strlen(path)) // meaning it was originally '/file_name' - relative to the root
+    {
+      error_code = delete_from_folder("/", instance_name);
+    }
+    else
+    {
+      error_code = delete_from_folder(path, instance_name);
+    }
+  }
+
+  return error_code;
 }
 
 sint8 Close(void *file_data)
@@ -1128,6 +1156,7 @@ void ext2_init()
   ext2_filesystem.Read = Read;
   ext2_filesystem.Write = Write;
   ext2_filesystem.Seek = Seek;
+  ext2_filesystem.Unlink = Unlink;
   ext2_filesystem.Close = Close;
   ext2_filesystem.Directory = Directory;
   vfs_register_file_system(&ext2_filesystem, 0);

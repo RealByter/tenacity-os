@@ -38,7 +38,6 @@ void process_command(char *command)
 
   if (!strcmp(command, "touch"))
   {
-    printf("arg1: %s\n", arg1);
     sint32 fd = vfs_open_file(arg1, "r");
     vfs_close_file(fd);
     // char *file_name = strrchr(arg1, '/');
@@ -79,41 +78,8 @@ void process_command(char *command)
   }
   else if (!strcmp(command, "mkdir"))
   {
-    char *folder_name = strrchr(arg1, '/');
-    arg1 = remove_quotes(arg1);
-    sint32 error_code = 0;
-    if (folder_name == NULL) // meaning the path was only the folder name so the actual part of the name is arg1
-    {
-      error_code = create_directory("", arg1); // "" indicates the active dir
-    }
-    else
-    {
-      // to discard the '/'
-      folder_name[0] = 0;
-      folder_name++;
-      folder_name = remove_quotes(folder_name);
-      if (!strlen(arg1)) // meaning it was originally '/file_name' - relative to the root
-      {
-        error_code = create_directory("/", folder_name);
-      }
-      else
-      {
-        error_code = create_directory(arg1, folder_name);
-      }
-    }
-
-    if (error_code == DIRECTORY_NOT_CREATED)
-    {
-      printf("Path to folder doesn't exist\n");
-    }
-    else if (error_code == INVALID_NAME)
-    {
-      printf("Folder name cannot contain /, ', or \"\n");
-    }
-    else if (error_code == ALREADY_EXISTS)
-    {
-      printf("A file or folder with this name already exists in the specified directory\n");
-    }
+    sint32 result = vfs_mkdir(arg1);
+    printf("result: %d\n", result);
   }
   else if (!strcmp(command, "write"))
   {
@@ -124,71 +90,88 @@ void process_command(char *command)
       return;
     }
 
-    sint32 error_code = write_to_file(remove_quotes(arg1), remove_quotes(arg2), strlen(arg2));
-    if (error_code == INCORRECT_TYPE)
-    {
-      printf("You can't write to a folder\n");
-    }
-    else if (error_code == INODE_NOT_FOUND)
-    {
-      printf("File doesn't exist\n");
-    }
+    // sint32 error_code = write_to_file(remove_quotes(arg1), remove_quotes(arg2), strlen(arg2));
+    // if (error_code == INCORRECT_TYPE)
+    // {
+    //   printf("You can't write to a folder\n");
+    // }
+    // else if (error_code == INODE_NOT_FOUND)
+    // {
+    //   printf("File doesn't exist\n");
+    // }
+    sint32 fd = vfs_open_file(arg1, "w");
+    sint32 result = vfs_write_file(fd, arg2, strlen(arg2));
+    printf("result: %d\n", result);
   }
   else if (!strcmp(command, "print"))
   {
-    sint32 data = get_file_content(remove_quotes(arg1));
+    uint8 buffer[1024];
+    sint32 bytes_read = 0;
+    sint32 fd = vfs_open_file(arg1, "r");
+    do
+    {
+      bytes_read = vfs_read_file(fd, buffer, 1023);
+      buffer[bytes_read] = 0;
+      printf("%s", buffer);
+    } while(bytes_read);
 
-    if (data == INCORRECT_TYPE)
-    {
-      printf("You can't print a folder\n");
-    }
-    else if (data == INODE_NOT_FOUND)
-    {
-      printf("File doesn't exist\n");
-    }
-    else if (data == ORIGINAL_DESTROYED)
-    {
-      printf("The original file was deleted\n");
-    }
-    else if (data == NULL)
-    {
-      printf("This file doesn't have any data\n");
-    }
-    else
-    {
-      printf("%s\n", data);
-      free(data);
-    }
+    vfs_close_file(fd);
+    printf("\n");
+    // sint32 data = get_file_content(remove_quotes(arg1));
+
+    // if (data == INCORRECT_TYPE)
+    // {
+    //   printf("You can't print a folder\n");
+    // }
+    // else if (data == INODE_NOT_FOUND)
+    // {
+    //   printf("File doesn't exist\n");
+    // }
+    // else if (data == ORIGINAL_DESTROYED)
+    // {
+    //   printf("The original file was deleted\n");
+    // }
+    // else if (data == NULL)
+    // {
+    //   printf("This file doesn't have any data\n");
+    // }
+    // else
+    // {
+    //   printf("%s\n", data);
+    //   free(data);
+    // }
   }
   else if (!strcmp(command, "rm"))
   {
-    char *inode_name = strrchr(arg1, '/');
-    arg1 = remove_quotes(arg1);
-    sint32 error_code = 0;
-    if (inode_name == NULL) // meaning the path was only the folder name so the actual part of the name is arg1
-    {
-      error_code = delete_from_folder("", arg1); // "" indicates the active dir
-    }
-    else
-    {
-      // to discard the '/'
-      inode_name[0] = 0;
-      inode_name++;
-      inode_name = remove_quotes(inode_name);
-      if (!strlen(arg1)) // meaning it was originally '/file_name' - relative to the root
-      {
-        error_code = delete_from_folder("/", inode_name);
-      }
-      else
-      {
-        error_code = delete_from_folder(arg1, inode_name);
-      }
-    }
+    sint8 error = vfs_unlink(arg1);
+    printf("error: %x\n", error);
+    // char *inode_name = strrchr(arg1, '/');
+    // arg1 = remove_quotes(arg1);
+    // sint32 error_code = 0;
+    // if (inode_name == NULL) // meaning the path was only the folder name so the actual part of the name is arg1
+    // {
+    //   error_code = delete_from_folder("", arg1); // "" indicates the active dir
+    // }
+    // else
+    // {
+    //   // to discard the '/'
+    //   inode_name[0] = 0;
+    //   inode_name++;
+    //   inode_name = remove_quotes(inode_name);
+    //   if (!strlen(arg1)) // meaning it was originally '/file_name' - relative to the root
+    //   {
+    //     error_code = delete_from_folder("/", inode_name);
+    //   }
+    //   else
+    //   {
+    //     error_code = delete_from_folder(arg1, inode_name);
+    //   }
+    // }
 
-    if (error_code == DIRECTORY_NOT_CREATED)
-    {
-      printf("Path to file or folder doesn't exist\n");
-    }
+    // if (error_code == DIRECTORY_NOT_CREATED)
+    // {
+    //   printf("Path to file or folder doesn't exist\n");
+    // }
   }
   else if (!strcmp(command, "cp"))
   {
