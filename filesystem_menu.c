@@ -98,6 +98,7 @@ void process_command(char *command)
       printf("Second argument cannot be empty\n");
       return;
     }
+    arg2 = remove_quotes(arg2);
 
     sint32 fd = vfs_open_file(arg1, "w");
     switch (fd)
