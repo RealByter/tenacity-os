@@ -21,43 +21,59 @@ uint32 service_dispatcher(registers_t *r)
   }
 }
 
-// sint32 open(char *path, const char *mode)
 sint32 open(void *params)
 {
-  char* path = *(char**)params;
-  params += sizeof(char*);
-  char* mode = *(char**)(params);
+  char *path = *(char **)params;
+  params += sizeof(char *);
+  char *mode = *(char **)(params);
   return vfs_open_file(path, mode);
 }
 
-sint32 read(sint32 fd, uint8 *buffer, uint32 count)
+sint32 read(void *params)
 {
+  sint32 fd = *(sint32 *)params;
+  params += sizeof(sint32);
+  uint8 *buffer = *(uint8 **)params;
+  params += sizeof(uint8 *);
+  uint32 count = *(uint32 *)params;
   return vfs_read_file(fd, buffer, count);
 }
 
-sint32 write(sint32 fd, uint8 *buffer, uint32 count)
+sint32 write(void *params)
 {
-  printf("params: %x, %x, %x\n", fd, buffer, count);
+  sint32 fd = *(sint32 *)params;
+  params += sizeof(sint32);
+  uint8 *buffer = *(uint8 **)params;
+  params += sizeof(uint8 *);
+  uint32 count = *(uint32 *)params;
   return vfs_write_file(fd, buffer, count);
 }
 
-sint8 close(sint32 fd)
+sint8 close(void *params)
 {
+  sint32 fd = *(sint32 *)params;
   return vfs_close_file(fd);
 }
 
-sint32 lseek(sint32 fd, uint32 offset, uint8 whence)
+sint32 lseek(void *params)
 {
+  sint32 fd = *(sint32 *)params;
+  params += sizeof(sint32);
+  uint32 offset = *(uint32 *)offset;
+  offset += sizeof(uint32);
+  uint8 whence = *(uint8 *)params;
   return vfs_seek_file(fd, offset, whence);
 }
 
-sint8 mkdir(char *path)
+sint8 mkdir(void* params)
 {
+  char* path = *(char**)params;
   return vfs_mkdir(path);
 }
 
-sint8 unlink(char *path)
+sint8 unlink(void* params)
 {
+  char* path = *(char**)params;
   return vfs_unlink(path);
 }
 
