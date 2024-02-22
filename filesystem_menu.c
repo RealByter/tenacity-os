@@ -38,13 +38,16 @@ void process_command(char *command)
 
   if (!strcmp(command, "touch"))
   {
-    asm volatile("mov $1, %%eax\n\t"
-                 "mov %0, %%ebx\n\t"
-                 "mov %1, %%ecx\n\t"
-                 "int $128\n\t" : : "r"(arg1), "r"("w") : "%eax", "%ebx");
     // sint32 fd = vfs_open_file(arg1, "r");
     sint32 fd = 0;
+    char* mode = "w";
+    asm volatile("mov $1, %%eax\n\t"
+                 "push %0\n\t"
+                 "push %1\n\t"
+                 "int $128\n\t" : : "r"(mode), "r"(arg1) : "%eax");
+    asm volatile("add $8, %%esp" : : : "%esp");
     asm volatile("mov %%eax, %0" : "=r"(fd) : : "%eax");
+
     switch (fd)
     {
     case FS_INVALID_PARAMETER:
@@ -73,7 +76,13 @@ void process_command(char *command)
   }
   else if (!strcmp(command, "mkdir"))
   {
-    sint32 result = vfs_mkdir(arg1);
+    // sint32 result = vfs_mkdir(arg1);
+    sint32 result = 0;
+    asm volatile("mov $6, %%eax\n\t"
+                 "mov %0, %%ebx\n\t"
+                 "int $128\n\t" : : "r"(arg1) : "%eax", "%ebx");
+    asm volatile("mov %%eax, %0" : "=r"(result));
+
     switch (result)
     {
     case INVALID_NAME:
@@ -106,7 +115,13 @@ void process_command(char *command)
     }
     arg2 = remove_quotes(arg2);
 
-    sint32 fd = vfs_open_file(arg1, "w");
+    // sint32 fd = vfs_open_file(arg1, "w");
+    sint32 fd = 0;
+    asm volatile("mov $1, %%eax\n\t"
+                 "mov %0, %%ebx\n\t"
+                 "mov %1, %%ecx\n\t"
+                 "int $128\n\t" : : "r"(arg1), "r"("w") : "%eax", "%ebx", "ecx");
+    asm volatile("mov %%eax, %0" : "=r"(fd));
     switch (fd)
     {
     case FS_INVALID_PARAMETER:
@@ -132,7 +147,14 @@ void process_command(char *command)
       return;
     }
 
-    sint32 result = vfs_write_file(fd, arg2, strlen(arg2));
+    // sint32 result = vfs_write_file(fd, arg2, strlen(arg2));
+    sint32 result = 0;
+    // asm volatile("mov $3, %%al\n\t"
+    //              "mov %0, %%ah\n\t"
+    //              "mov %1, %%ecx\n\t"
+    //              "mov %2, %%edx\n\t"
+    //              "int $128\n\t" : : "r"((uint8)fd), "r"(arg2), "r"((uint8)strlen(arg2)) : "%ah", "%edx", "%ecx", "%al");
+    // asm volatile("mov %%eax, %0" : "=r"(result));
     switch (result)
     {
     case FS_INVALID_FD:
