@@ -15,9 +15,20 @@ ptr: 0x70000005, value: 0xCAFEBABE
 virt after: 0x105005
 Hello World!
 size:5580;0x15CC, used:0, data: 0x80039011, curr: 0x80039000, prev: 0x0, next: 0x0
-Enter your command: folder
-Enter your command: Enter your command: file.txt
-Enter your command: "checking"
-Enter your command: "checking"
-Enter your command: Enter your command: checking something
+Enter your command: Welcome to our file system!
+Here are your possible commands:
+touch <file_path> - creates a file
+mkdir <folder_path> - creates a folder
+write <file_path> <data> - writes to a file
+print <file_path> - print the file
+rm <path> - deletes a file or a folder
+cp <source_file_path> <destination_file_path> - copies the file
+cd <folder_path> - change directory
+ls - print current directory
+help - print this menu
+Enter your command: Enter your command: folder, file1, file2
+Enter your command: first
+Enter your command: first
+Enter your command: Enter your command: second
+Enter your command: first
 Enter your command: 
