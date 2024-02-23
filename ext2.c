@@ -931,6 +931,7 @@ sint32 copy_file(const char *source_file_path, const char *destination_parent_pa
 sint8 Open(char *file_path, PFILE file, const char *mode)
 {
   sint32 inode_num = get_inode_number_by_path(file_path);
+
   if (inode_num == INODE_NOT_FOUND)
   {
     if (strcmp(mode, "r"))
@@ -997,14 +998,12 @@ sint8 Open(char *file_path, PFILE file, const char *mode)
 
   file->fs_priv = data;
   file->size = data->inode.size;
-
   return 0;
 }
 
 sint32 Read(void *file_data, uint8 *buffer, uint32 count)
 {
   ext2_fd_data_t *data = (ext2_fd_data_t *)file_data;
-
   uint32 bytes_read = count;
   uint32 bytes_remaining = data->inode.size - data->offset;
   if (bytes_remaining < count)
@@ -1023,8 +1022,7 @@ sint32 Read(void *file_data, uint8 *buffer, uint32 count)
 
 sint32 Write(void *file_data, uint8 *buffer, uint32 count)
 {
-  ext2_fd_data_t *data = (ext2_fd_data_t *)file_data;
-
+  ext2_fd_data_t* data = (ext2_fd_data_t*)file_data;
   uint32 size_to_allocate = data->inode.size;
   if (data->offset + count > data->inode.size)
   {
@@ -1045,7 +1043,6 @@ sint32 Write(void *file_data, uint8 *buffer, uint32 count)
   {
     memcpy(new_content + data->offset + count, old_content + data->offset + count, data->inode.size - data->offset - count);
   }
-
   write_inode_data(&data->inode, data->inode_num, size_to_allocate, new_content);
 
   data->offset += count;

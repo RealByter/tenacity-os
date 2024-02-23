@@ -13,10 +13,9 @@ uint32 service_dispatcher(registers_t *r)
   if (i < MAX_SYSTEM_CALLS && syscalls[i] != 0)
   {
     void *syscall = syscalls[i];
-    void *params = (uint32)r + sizeof(registers_t);
     asm volatile("push %0\n\t"
                  "call %1\n\t"
-                 "add $4, %%esp\n\t" : : "r"(params), "r"(syscall) : "%esp");
+                 "add $4, %%esp\n\t" : : "r"((uint32)r + sizeof(registers_t)), "r"(syscall) : "%esp");
     asm volatile("mov %%eax, %0" : "=r"(r->eax));
   }
 }

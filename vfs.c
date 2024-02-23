@@ -23,7 +23,7 @@ sint32 vfs_fd_get(uint32 id)
 }
 
 sint32 vfs_open_file(char *path, const char *mode)
-{ 
+{
   if (!path || !strlen(path))
   {
     return FS_INVALID_PARAMETER;
@@ -50,6 +50,7 @@ sint32 vfs_open_file(char *path, const char *mode)
   }
 
   PFILE file = &file_descriptors[fd];
+  memset(file, 0, sizeof(FILE));
 
   if (!strcmp(mode, "r"))
   {
@@ -67,7 +68,7 @@ sint32 vfs_open_file(char *path, const char *mode)
   {
     file->flags |= (FS_MODE_RW << FS_MODE);
   }
-  
+
   sint8 error = file_systems[device_id]->Open(filepath, file, mode);
   if (error)
   {
@@ -171,9 +172,9 @@ sint32 vfs_seek_file(sint32 fd, uint32 offset, uint8 whence)
   return result;
 }
 
-sint8 vfs_unlink(char* path)
+sint8 vfs_unlink(char *path)
 {
-  if(!path || !strlen(path))
+  if (!path || !strlen(path))
   {
     return FS_INVALID_PARAMETER;
   }

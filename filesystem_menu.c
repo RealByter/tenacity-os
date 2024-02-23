@@ -40,11 +40,10 @@ void process_command(char *command)
   {
     // sint32 fd = vfs_open_file(arg1, "r");
     sint32 fd = 0;
-    char* mode = "w";
     asm volatile("mov $1, %%eax\n\t"
                  "push %0\n\t"
                  "push %1\n\t"
-                 "int $128\n\t" : : "r"(mode), "r"(arg1) : "%eax");
+                 "int $128\n\t" : : "r"("w"), "r"(arg1) : "%eax");
     asm volatile("add $8, %%esp" : : : "%esp");
     asm volatile("mov %%eax, %0" : "=r"(fd) : : "%eax");
 
@@ -72,15 +71,20 @@ void process_command(char *command)
       printf("Path to file doesn't exist\n");
       return;
     }
-    vfs_close_file(fd);
+    // vfs_close_file(fd);
+    asm volatile("mov $4, %%eax\n\t"
+                 "push %0\n\t"
+                 "int $128\n\t" : : "r"(fd) : "%eax");
+    asm volatile("add $4, %%esp" : : : "%esp");
   }
   else if (!strcmp(command, "mkdir"))
   {
     // sint32 result = vfs_mkdir(arg1);
     sint32 result = 0;
     asm volatile("mov $6, %%eax\n\t"
-                 "mov %0, %%ebx\n\t"
-                 "int $128\n\t" : : "r"(arg1) : "%eax", "%ebx");
+                 "push %0\n\t"
+                 "int $128\n\t" : : "r"(arg1) : "%eax");
+    asm volatile("add $4, %%esp" : : : "%esp");
     asm volatile("mov %%eax, %0" : "=r"(result));
 
     switch (result)
@@ -118,9 +122,10 @@ void process_command(char *command)
     // sint32 fd = vfs_open_file(arg1, "w");
     sint32 fd = 0;
     asm volatile("mov $1, %%eax\n\t"
-                 "mov %0, %%ebx\n\t"
-                 "mov %1, %%ecx\n\t"
-                 "int $128\n\t" : : "r"(arg1), "r"("w") : "%eax", "%ebx", "ecx");
+                 "push %0\n\t"
+                 "push %1\n\t"
+                 "int $128\n\t" : : "r"("w"), "r"(arg1) : "%eax");
+    asm volatile("add $8, %%esp" : : : "%esp");
     asm volatile("mov %%eax, %0" : "=r"(fd));
     switch (fd)
     {
@@ -149,12 +154,13 @@ void process_command(char *command)
 
     // sint32 result = vfs_write_file(fd, arg2, strlen(arg2));
     sint32 result = 0;
-    // asm volatile("mov $3, %%al\n\t"
-    //              "mov %0, %%ah\n\t"
-    //              "mov %1, %%ecx\n\t"
-    //              "mov %2, %%edx\n\t"
-    //              "int $128\n\t" : : "r"((uint8)fd), "r"(arg2), "r"((uint8)strlen(arg2)) : "%ah", "%edx", "%ecx", "%al");
-    // asm volatile("mov %%eax, %0" : "=r"(result));
+    asm volatile("mov $3, %%eax\n\t"
+                 "push %0\n\t"
+                 "push %1\n\t"
+                 "push %2\n\t"
+                 "int $128\n\t" : : "r"(strlen(arg2)), "r"(arg2), "r"(fd) : "%eax");
+    asm volatile("add $12, %%esp" : : : "%esp");
+    asm volatile("mov %%eax, %0" : "=r"(result));
     switch (result)
     {
     case FS_INVALID_FD:
@@ -167,12 +173,25 @@ void process_command(char *command)
       printf("Can't write to a folder\n");
       return;
     }
+
+    vfs_close_file(fd);
+    // asm volatile("mov $4, %%eax\n\t"
+    //              "push %0\n\t"
+    //              "int $128\n\t" : : "r"(fd) : "%eax");
+    // asm volatile("add $4, %%esp" : : : "%esp");
   }
   else if (!strcmp(command, "print"))
   {
     uint8 buffer[1024];
     sint32 bytes_read = 0;
-    sint32 fd = vfs_open_file(arg1, "r");
+    // sint32 fd = vfs_open_file(arg1, "r");
+    sint32 fd = 0;
+    asm volatile("mov $1, %%eax\n\t"
+                 "push %0\n\t"
+                 "push %1\n\t"
+                 "int $128\n\t" : : "r"("r"), "r"(arg1) : "%eax");
+    asm volatile("add $8, %%esp" : : : "%esp");
+    asm volatile("mov %%eax, %0" : "=r"(fd) : : "%eax");
     switch (fd)
     {
     case FS_INVALID_PARAMETER:
@@ -203,7 +222,14 @@ void process_command(char *command)
 
     do
     {
-      bytes_read = vfs_read_file(fd, buffer, 1023);
+      // bytes_read = vfs_read_file(fd, buffer, 1023);
+      asm volatile("mov $2, %%eax\n\t"
+                   "push %0\n\t"
+                   "push %1\n\t"
+                   "push %2\n\t"
+                   "int $128\n\t" : : "r"(1023), "r"(buffer), "r"(fd) : "%eax");
+      asm volatile("add $12, %%esp" : : : "%esp");
+      asm volatile("mov %%eax, %0" : "=r"(bytes_read));
       if (bytes_read < 0)
       {
         switch (bytes_read)
@@ -225,12 +251,22 @@ void process_command(char *command)
       printf("%s", buffer);
     } while (bytes_read > 0);
 
-    vfs_close_file(fd);
+    // vfs_close_file(fd);
+    asm volatile("mov $4, %%eax\n\t"
+                 "push %0\n\t"
+                 "int $128\n\t" : : "r"(fd) : "%eax");
+    asm volatile("add $4, %%esp" : : : "%esp");
     printf("\n");
   }
   else if (!strcmp(command, "rm"))
   {
-    sint8 error = vfs_unlink(arg1);
+    // sint8 error = vfs_unlink(arg1);
+    sint8 error = 0;
+    asm volatile("mov $7, %%eax\n\t"
+                 "push %0\n\t"
+                 "int $128\n\t" : : "r"(arg1) : "%eax");
+    asm volatile("add $4, %%esp" : : : "%esp");
+    asm volatile("mov %%al, %0" : "=r"(error));
     switch (error) // the rest of the errors mean that the file doesn't exist either way so it doesn't matter
     {
     case FS_NON_EXISTENT_PATH:
@@ -258,7 +294,14 @@ void process_command(char *command)
       return;
     }
 
-    sint32 orig_fd = vfs_open_file(arg1, "r");
+    // sint32 orig_fd = vfs_open_file(arg1, "r");
+    sint32 orig_fd = 0;
+    asm volatile("mov $1, %%eax\n\t"
+                 "push %0\n\t"
+                 "push %1\n\t"
+                 "int $128\n\t" : : "r"("r"), "r"(arg1) : "%eax");
+    asm volatile("add $8, %%esp" : : : "%esp");
+    asm volatile("mov %%eax, %0" : "=r"(orig_fd) : : "%eax");
     switch (orig_fd)
     {
     case FS_INVALID_PARAMETER:
@@ -287,7 +330,14 @@ void process_command(char *command)
       return;
     }
 
-    sint32 copy_fd = vfs_open_file(arg2, "w");
+    // sint32 copy_fd = vfs_open_file(arg2, "w");
+    sint32 copy_fd = 0;
+    asm volatile("mov $1, %%eax\n\t"
+                 "push %0\n\t"
+                 "push %1\n\t"
+                 "int $128\n\t" : : "r"("w"), "r"(arg2) : "%eax");
+    asm volatile("add $8, %%esp" : : : "%esp");
+    asm volatile("mov %%eax, %0" : "=r"(copy_fd) : : "%eax");
     switch (copy_fd)
     {
     case FS_INVALID_PARAMETER:
@@ -315,10 +365,18 @@ void process_command(char *command)
 
     uint8 buffer[1024];
     sint32 bytes_read = 0;
+    sint32 result = 0;
 
     do
     {
-      bytes_read = vfs_read_file(orig_fd, buffer, 1024);
+      // bytes_read = vfs_read_file(orig_fd, buffer, 1024);
+      asm volatile("mov $2, %%eax\n\t"
+                   "push %0\n\t"
+                   "push %1\n\t"
+                   "push %2\n\t"
+                   "int $128\n\t" : : "r"(1024), "r"(buffer), "r"(orig_fd) : "%eax");
+      asm volatile("add $12, %%esp" : : : "%esp");
+      asm volatile("mov %%eax, %0" : "=r"(bytes_read));
       if (bytes_read < 0)
       {
         switch (bytes_read)
@@ -334,12 +392,17 @@ void process_command(char *command)
           break;
         }
 
-        vfs_close_file(orig_fd);
-        vfs_close_file(copy_fd);
-        return;
+        break;
       }
 
-      sint32 result = vfs_write_file(copy_fd, buffer, bytes_read);
+      // sint32 result = vfs_write_file(copy_fd, buffer, bytes_read);
+      asm volatile("mov $3, %%eax\n\t"
+                   "push %0\n\t"
+                   "push %1\n\t"
+                   "push %2\n\t"
+                   "int $128\n\t" : : "r"(bytes_read), "r"(buffer), "r"(copy_fd) : "%eax");
+      asm volatile("add $12, %%esp" : : : "%esp");
+      asm volatile("mov %%eax, %0" : "=r"(result));
       if (result)
       {
         switch (result)
@@ -355,15 +418,21 @@ void process_command(char *command)
           break;
         }
 
-        vfs_close_file(orig_fd);
-        vfs_close_file(copy_fd);
-        return;
+        break;
       }
 
     } while (bytes_read > 0);
 
-    vfs_close_file(orig_fd);
-    vfs_close_file(copy_fd);
+    // vfs_close_file(orig_fd);
+    asm volatile("mov $4, %%eax\n\t"
+                 "push %0\n\t"
+                 "int $128\n\t" : : "r"(orig_fd) : "%eax");
+    asm volatile("add $4, %%esp" : : : "%esp");
+    // vfs_close_file(copy_fd);
+    asm volatile("mov $4, %%eax\n\t"
+                 "push %0\n\t"
+                 "int $128\n\t" : : "r"(copy_fd) : "%eax");
+    asm volatile("add $4, %%esp" : : : "%esp");
   }
   else if (!strcmp(command, "cd"))
   {
