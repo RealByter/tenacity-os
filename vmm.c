@@ -164,7 +164,7 @@ void vmm_map_page(void *physical, void *virtual)
 
     pde_add_attribute(entry, PDE_PRESENT);
     pde_add_attribute(entry, PDE_WRITABLE);
-    if ((uint32)virtual < 0x80000000) // the kernel is higher half so below it is the user
+    if ((uint32) virtual < 0x80000000) // the kernel is higher half so below it is the user
     {
       pde_add_attribute(entry, PDE_USER);
     }
@@ -176,7 +176,7 @@ void vmm_map_page(void *physical, void *virtual)
 
   pte_add_attribute(page, PTE_PRESENT);
   pte_add_attribute(page, PTE_WRITABLE);
-  if ((uint32)virtual < 0x80000000) // the kernel is higher half so below it is the user
+  if ((uint32) virtual < 0x80000000) // the kernel is higher half so below it is the user
   {
     pte_add_attribute(page, PDE_USER);
   }
@@ -273,4 +273,61 @@ void *vmm_virtual_to_physical(void *virtual)
   }
 
   return pte_get_frame(page) + ((uint32) virtual & (PAGE_SIZE - 1));
+}
+
+uint8 vmm_create_page_table(page_directory_t *directory, virtual_addr virtual, uint32 flags)
+{
+  pde *page_directory = directory->entries;
+  if (page_directory[PAGE_DIRECTORY_INDEX(virtual)] == 0)
+  {
+    void *block = pmm_alloc_block();
+    if (!block)
+    {
+      printf("Couldn't allocate a block in vmm_create_page_table\n");
+      return 1;
+    }
+    page_directory[PAGE_DIRECTORY_INDEX(virtual)] = ((uint32)block) | flags;
+    memset((uint32 *)page_directory[PAGE_DIRECTORY_INDEX(virtual)], 0, PAGE_SIZE);
+    vmm_map_physical_address(directory, block, block, flags);
+  }
+}
+
+void vmm_map_physical_address(page_directory_t* directory, virtual_addr virtual, physical_addr physical, uint32 flags)
+{
+  pde* page_directory = directory->entries;
+  if(page_directory[PAGE_DIRECTORY_INDEX(virtual)] == 0)
+  {
+    vmm_create_page_table(directory, virtual, flags);
+  }
+  ((uint32*)(page_directory[PAGE_DIRECTORY_INDEX(22)] & ~0xfff))[PAGE_TABLE_INDEX(virtual)] = physical | flags;
+}
+
+void* vmm_get_physical_address(page_directory_t* directory, virtual_addr virtual)
+{
+  pde* page_directory = directory->entries;
+  if(page_directory[PAGE_DIRECTORY_INDEX(virtual)] == 0)
+  {
+    return 0;
+  }
+  else
+  {
+    return (void*)((uint32*)(page_directory[PAGE_DIRECTORY_INDEX(virtual)] & ~0xfff))[PAGE_TABLE_INDEX(virtual)];
+  }
+}
+
+page_directory_t* create_address_space()
+{
+  page_directory_t* directory = 0;
+
+  directory = (page_directory_t*)pmm_alloc_block();
+  if(!directory)
+  {
+    printf("Couldn't allocate a block for create_address_space\n");
+    return 0;
+  }
+  else
+  {
+    memset(directory, 0, sizeof(page_directory_t));
+    return directory;
+  }
 }

@@ -34,4 +34,8 @@ uint8 vmm_switch_page_directory(page_directory_t* directory);
 void vmm_flush_tlb_entry(virtual_addr addr);
 void vmm_map_page(void* physical, void* virtual);
 void* vmm_virtual_to_physical(void* virtual);
+uint8 vmm_create_page_table(page_directory_t* directory, virtual_addr virtual, uint32 flags);
+void vmm_map_physical_address(page_directory_t* directory, virtual_addr virtual, physical_addr physical, uint32 flags);
+void* vmm_get_physical_address(page_directory_t* directory, virtual_addr virtual);
+page_directory_t* create_address_space();
 void init_vmm();
