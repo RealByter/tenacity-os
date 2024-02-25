@@ -220,10 +220,10 @@ void pmm_print_info()
 void pmm_load_PDBR(physical_addr addr)
 {
   asm volatile(
-      "mov %[addr], %%eax\n\t"
+      "mov %0, %%eax\n\t"
       "mov %%eax, %%cr3\n\t"
       :
-      : [addr] "m"(addr)
+      : "r"(addr)
       : "%eax");
 }
 

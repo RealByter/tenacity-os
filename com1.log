@@ -1,20 +1,10 @@
-max blocks: 1048576; used or reserved blocks: 262489;
- Filesystem is EXT2!
-alloc1: 1064960
-alloc2: 1069056
-alloc3: 1073152
-free2
-alloc2: 1069056
-free2
-alloc4: 1077248
-alloc5: 1069056
-alloc6: 1085440
-virt prev: 0x0
-allocating a page in page fault handler for 0x70000005
-ptr: 0x70000005, value: 0xCAFEBABE
-virt after: 0x105005
-Hello World!
-size:5580;0x15CC, used:0, data: 0x80039011, curr: 0x80039000, prev: 0x0, next: 0x0
-Enter your command: proc
-Enter your command: L
-Enter your command: 
+max blocks: 1048576; used or reserved blocks: 262491;
+ here1
+here2
+Filesystem is EXT2!
+here3
+here4
+here5
+0x5A4D
+0x1
+proc_stack: 0x6000, entry_point: 0x1000

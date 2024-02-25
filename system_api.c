@@ -78,7 +78,7 @@ sint8 unlink(void* params)
 
 void print_hello_world()
 {
-  printf("Hello World!\n");
+  serial_write(SERIAL_COM1_BASE, "Hello World!", 13);
 }
 
 uint8 set_syscall(uint32 i, void *func)

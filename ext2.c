@@ -1022,7 +1022,7 @@ sint32 Read(void *file_data, uint8 *buffer, uint32 count)
 
 sint32 Write(void *file_data, uint8 *buffer, uint32 count)
 {
-  ext2_fd_data_t* data = (ext2_fd_data_t*)file_data;
+  ext2_fd_data_t *data = (ext2_fd_data_t *)file_data;
   uint32 size_to_allocate = data->inode.size;
   if (data->offset + count > data->inode.size)
   {
@@ -1155,20 +1155,27 @@ sint8 Close(void *file_data)
 
 void ext2_init()
 {
+  printf("here1\n");
   ide_read(0, sizeof(superblock_t), &sb);
-  ide_read(BLOCK_SIZE, sizeof(group_descriptor_t), &gd);
-  ide_read(gd.blockBitmap, BLOCKS_COUNT / BYTE_SIZE, block_bitmap);
-  ide_read(gd.inodeBitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap);
+  printf("here2\n");
   if (sb.magic != 0xEF53)
   {
     printf("Error! Filesystem is NOT EXT2!\n");
     printf("Initializing EXT2 Filesystem\n");
     ext2_firstInit();
+    return;
   }
   else
   {
     printf("Filesystem is EXT2!\n");
   }
+
+  ide_read(BLOCK_SIZE, sizeof(group_descriptor_t), &gd);
+  printf("here3\n");
+  ide_read(gd.blockBitmap, BLOCKS_COUNT / BYTE_SIZE, block_bitmap);
+  printf("here4\n");
+  ide_read(gd.inodeBitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap);
+  printf("here5\n");
 
   strcpy(ext2_filesystem.name, "ext2");
   ext2_filesystem.seekable = 1;

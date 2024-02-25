@@ -11,6 +11,7 @@ physical_addr current_pdbr = 0;
 
 uint32 page_fault_handler(registers_t *r)
 {
+  serial_write(SERIAL_COM1_BASE, "reached", 7);
   virtual_addr fault_addr = 0;
   asm volatile("mov %%cr2, %0" : "=r"(fault_addr));
 
@@ -150,7 +151,7 @@ void vmm_flush_tlb_entry(virtual_addr addr)
       : [addr] "m"(addr));
 }
 
-void vmm_map_page(page_directory_t* page_directory, void *physical, void *virtual)
+void vmm_map_page(page_directory_t *page_directory, void *physical, void *virtual)
 {
   pde *entry = vmm_pde_lookup(page_directory, virtual);
 
@@ -241,12 +242,10 @@ void init_vmm()
   pde_add_attribute(default_entry, PDE_PRESENT);
   pde_add_attribute(default_entry, (physical_addr)default_page_table);
 
-  
   register_interrupt_handler(PAGE_FAULT_VECTOR, page_fault_handler);
   current_pdbr = (physical_addr) & (page_directory->entries);
   vmm_switch_page_directory(page_directory);
   pmm_enable_paging();
-
 
   // NO IDEA WHY BUT IF I DON'T TO THESE, THE OS CRASHES
   printf(" ");
@@ -259,9 +258,9 @@ void init_vmm()
   pte fb_check = default_page_table->entries[184];
 }
 
-void *vmm_virtual_to_physical(void *virtual)
+void *vmm_virtual_to_physical(page_directory_t* directory, void *virtual)
 {
-  page_directory_t *page_directory = current_directory;
+  page_directory_t *page_directory = directory;
 
   pde *entry = vmm_pde_lookup(page_directory, virtual);
   if (*entry == 0)
@@ -319,7 +318,7 @@ void *vmm_get_physical_address(page_directory_t *directory, virtual_addr virtual
   }
 }
 
-page_directory_t *create_address_space()
+page_directory_t *vmm_create_address_space()
 {
   page_directory_t *directory = 0;
 
@@ -344,8 +343,8 @@ page_directory_t *vmm_get_current_directory()
 void vmm_copy_kernel(page_directory_t *directory)
 {
   // identity map higher half kernel
-  virtual_addr virt = 0xb0000000;
-  physical_addr phys = 0xb0000000;
+  virtual_addr virt = 0x80000000;
+  physical_addr phys = 0x80000000;
   for (uint32 i = 0; i < PAGES_PER_TABLE; i++)
   {
     vmm_map_physical_address(directory, virt + (i * PAGE_SIZE), phys + (i * PAGE_SIZE), PTE_WRITABLE | PTE_PRESENT);
@@ -353,7 +352,7 @@ void vmm_copy_kernel(page_directory_t *directory)
 
   ioapic_map_to_virtual(directory);
   lapic_map_to_virtual(directory);
-  // fb_map_to_virtual(directory);
+  fb_map_to_virtual(directory);
 
   vmm_map_physical_address(directory, directory, directory, PTE_PRESENT | PTE_WRITABLE);
 }

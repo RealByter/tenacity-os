@@ -1,5 +1,7 @@
+#pragma once
 #include "types.h"
 #include "paging.h"
+#include "vmm.h"
 
 #define HIGH_PRIORITY 1
 #define LOW_PRIORITY 0
@@ -7,11 +9,58 @@
 #define NUM_OF_CORES 2
 #define BSP_ID 0
 
-typedef enum {
-    READY,
-    RUNNING,
-    DEAD
+#define MAX_THREADS 10
+#define MAX_PROCESSES 10
+#define PROCESS_INVALID_ID -1
+
+
+typedef enum
+{
+  READY,
+  RUNNING,
+  DEAD
 } status_t;
+
+
+typedef struct trap_frame_t
+{
+  uint32 esp;
+  uint32 ebp;
+  uint32 eip;
+  uint32 edi;
+  uint32 esi;
+  uint32 eax;
+  uint32 ebx;
+  uint32 ecx;
+  uint32 edx;
+  uint32 flags;
+} trap_frame_t;
+
+typedef struct process_t process_t;
+
+typedef struct thread_t
+{
+  process_t *parent;
+  void *initial_stack;
+  void *stack_limit;
+  void *kernel_stack;
+  uint32 priority;
+  uint32 state;
+  trap_frame_t frame;
+  uint32 image_base;
+  uint32 image_size;
+} thread_t;
+
+typedef struct process_t
+{
+
+  uint32 id;
+  uint32 priority;
+  page_directory_t *page_directory;
+  status_t status;
+  uint32 thread_count;
+  thread_t threads[MAX_THREADS];
+} process_t;
 
 typedef struct thread_control_block_t
 {
@@ -19,15 +68,20 @@ typedef struct thread_control_block_t
   uint32 virtual_address_space;
   status_t status;
   uint32 stack_start;
-  struct thread_control_block_t* next_task;
-  PageTable* page_table;
+  struct thread_control_block_t *next_task;
+  PageTable *page_table;
   uint32 priority;
   uint32 id;
 } __attribute__((packed)) thread_control_block_t;
 
-typedef struct IPI_data {
-  enum {IPI_SWITCH_TASK, IPI_OTHER} type;
-  void* data;
+typedef struct IPI_data
+{
+  enum
+  {
+    IPI_SWITCH_TASK,
+    IPI_OTHER
+  } type;
+  void *data;
   uint8 done;
 } __attribute__((packed)) IPI_data;
 
@@ -39,3 +93,6 @@ void create_kernel_task(uint8 priority, void (*start_function)(void), uint32 arg
 uint32 schedule();
 extern uint32 get_core_id();
 void wait_ticks(uint32 amount);
+uint32 create_process(char* process_name);
+void execute_process();
+void terminate_process();
