@@ -2,6 +2,9 @@
 #include "string.h"
 #include "frame_buffer.h"
 #include "isr.h"
+#include "ioapic.h"
+#include "lapic.h"
+#include "frame_buffer.h"
 
 page_directory_t *current_directory = (void *)0;
 physical_addr current_pdbr = 0;
@@ -149,7 +152,7 @@ void vmm_flush_tlb_entry(virtual_addr addr)
 
 void vmm_map_page(void *physical, void *virtual)
 {
-  page_directory_t *page_directory = current_directory;
+  page_directory_t* page_directory = current_directory;
   pde *entry = vmm_pde_lookup(page_directory, virtual);
 
   if ((*entry & PTE_PRESENT) != PTE_PRESENT)
@@ -239,10 +242,12 @@ void init_vmm()
   pde_add_attribute(default_entry, PDE_PRESENT);
   pde_add_attribute(default_entry, (physical_addr)default_page_table);
 
+  
   register_interrupt_handler(PAGE_FAULT_VECTOR, page_fault_handler);
   current_pdbr = (physical_addr) & (page_directory->entries);
   vmm_switch_page_directory(page_directory);
   pmm_enable_paging();
+
 
   // NO IDEA WHY BUT IF I DON'T TO THESE, THE OS CRASHES
   printf(" ");
@@ -292,35 +297,35 @@ uint8 vmm_create_page_table(page_directory_t *directory, virtual_addr virtual, u
   }
 }
 
-void vmm_map_physical_address(page_directory_t* directory, virtual_addr virtual, physical_addr physical, uint32 flags)
+void vmm_map_physical_address(page_directory_t *directory, virtual_addr virtual, physical_addr physical, uint32 flags)
 {
-  pde* page_directory = directory->entries;
-  if(page_directory[PAGE_DIRECTORY_INDEX(virtual)] == 0)
+  pde *page_directory = directory->entries;
+  if (page_directory[PAGE_DIRECTORY_INDEX(virtual)] == 0)
   {
     vmm_create_page_table(directory, virtual, flags);
   }
-  ((uint32*)(page_directory[PAGE_DIRECTORY_INDEX(22)] & ~0xfff))[PAGE_TABLE_INDEX(virtual)] = physical | flags;
+  ((uint32 *)(page_directory[PAGE_DIRECTORY_INDEX(22)] & ~0xfff))[PAGE_TABLE_INDEX(virtual)] = physical | flags;
 }
 
-void* vmm_get_physical_address(page_directory_t* directory, virtual_addr virtual)
+void *vmm_get_physical_address(page_directory_t *directory, virtual_addr virtual)
 {
-  pde* page_directory = directory->entries;
-  if(page_directory[PAGE_DIRECTORY_INDEX(virtual)] == 0)
+  pde *page_directory = directory->entries;
+  if (page_directory[PAGE_DIRECTORY_INDEX(virtual)] == 0)
   {
     return 0;
   }
   else
   {
-    return (void*)((uint32*)(page_directory[PAGE_DIRECTORY_INDEX(virtual)] & ~0xfff))[PAGE_TABLE_INDEX(virtual)];
+    return (void *)((uint32 *)(page_directory[PAGE_DIRECTORY_INDEX(virtual)] & ~0xfff))[PAGE_TABLE_INDEX(virtual)];
   }
 }
 
-page_directory_t* create_address_space()
+page_directory_t *create_address_space()
 {
-  page_directory_t* directory = 0;
+  page_directory_t *directory = 0;
 
-  directory = (page_directory_t*)pmm_alloc_block();
-  if(!directory)
+  directory = (page_directory_t *)pmm_alloc_block();
+  if (!directory)
   {
     printf("Couldn't allocate a block for create_address_space\n");
     return 0;
@@ -330,4 +335,48 @@ page_directory_t* create_address_space()
     memset(directory, 0, sizeof(page_directory_t));
     return directory;
   }
+}
+
+page_directory_t *vmm_get_current_directory()
+{
+  return current_directory;
+}
+
+void vmm_copy_kernel(page_directory_t *directory)
+{
+  // identity map higher half kernel
+  virtual_addr virt = 0xb0000000;
+  physical_addr phys = 0xb0000000;
+  for (uint32 i = 0; i < PAGES_PER_TABLE; i++)
+  {
+    vmm_map_physical_address(directory, virt + (i * PAGE_SIZE), phys + (i * PAGE_SIZE), PTE_WRITABLE | PTE_PRESENT);
+  }
+
+  ioapic_map_to_virtual(directory);
+  lapic_map_to_virtual(directory);
+  // fb_map_to_virtual(directory);
+
+  vmm_map_physical_address(directory, directory, directory, PTE_PRESENT | PTE_WRITABLE);
+}
+
+void vmm_unmap_page_table(page_directory_t *directory, uint32 virt)
+{
+  pde *pagedir = directory->entries;
+  if (pagedir[virt >> 22] != 0)
+  {
+
+    /* get mapped frame */
+    void *frame = (void *)(pagedir[virt >> 22] & 0x7FFFF000);
+
+    /* unmap frame */
+    // pmm_free_block(frame);
+    pagedir[virt >> 22] = 0;
+  }
+}
+
+void vmm_unmap_physical_address(page_directory_t *directory, uint32 virt)
+{
+  pde *pagedir = directory->entries;
+  if (pagedir[virt >> 22] != 0)
+    vmm_unmap_page_table(directory, virt);
 }
