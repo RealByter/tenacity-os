@@ -1,6 +1,8 @@
 section .text
 
 global switch_to_task
+global change_registers
+global ret_to_user
 extern current_tasks_TCB
 extern get_core_id
 
@@ -31,6 +33,29 @@ switch_to_task:
   add esp, 8
   ret 
 
+change_registers:
+  mov ebp, esp
+
+  mov ax, [ebp + 4]
+  mov ds, ax
+  mov es, ax
+  mov fs, ax
+  mov gs, ax
+
+  ret
+
+ret_to_user:
+  mov ebp, esp
+
+  push 0x23
+  mov eax, [ebp + 4]
+  push eax
+  push 0x200
+  push 0x1b
+  mov eax, [ebp + 8]
+  push eax
+
+  iretd
 
 ; global get_core_id
 ; get_core_id:

@@ -5,6 +5,7 @@
 #include "io.h"
 #include "serial_port.h"
 #include "string.h"
+#include "vmm.h"
 
 
 #define FB_COMMAND_PORT 0x3D4
@@ -32,5 +33,6 @@ extern void fb_write_char(char character);
 void fb_delete_char();
 void fb_cursor_back();
 void fb_cursor_forward();
+void fb_map_to_virtual(page_directory_t* directory);
 
 #endif 

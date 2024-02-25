@@ -1,5 +1,6 @@
 #pragma once
 #include "types.h"
+#include "vmm.h"
 
 #define LAPIC_ID 0x20
 #define LAPIC_EOI 0xB0
@@ -21,4 +22,4 @@ void lapic_send_ipi(uint32 dest_id, uint8 vector);
 void activate_timer();
 void initialize_cores();
 void activate_lapic();
-void lapic_map_to_virtual();
+void lapic_map_to_virtual(page_directory_t* directory);

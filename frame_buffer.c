@@ -78,3 +78,10 @@ void fb_cursor_forward()
   cursor++;
   fb_move_cursor(cursor);
 }
+
+void fb_map_to_virtual(page_directory_t* directory)
+{
+  fb += 0xb0100000;
+  vmm_map_page(directory, 0xb0100000, 0xb8000);
+  // printf("here\n");
+}

@@ -4,6 +4,7 @@
 #define FS_TYPE_OF_FD 0
 #define FS_FILE 0
 #define FS_DIRECTORY 1
+#define FS_INVALID 2
 
 #define FS_MODE 2
 #define FS_MODE_READ 0

@@ -11,6 +11,7 @@
       "keyboard.h": "c",
       "serial_port.h": "c",
       "semaphore.h": "c",
-      "cmath": "c"
+      "cmath": "c",
+      "vmm.h": "c"
     },
 }
