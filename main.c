@@ -50,8 +50,9 @@ int main(multiboot_info_t *mbd, uint32 magic)
   pmm_print_info();
 
   init_vmm();
-  ioapic_map_to_virtual();
-  lapic_map_to_virtual();
+  ioapic_map_to_virtual(vmm_get_current_directory());
+  lapic_map_to_virtual(vmm_get_current_directory());
+  fb_map_to_virtual(vmm_get_current_directory());
   init_keyboard();
   ext2_init();
 

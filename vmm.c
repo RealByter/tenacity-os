@@ -150,9 +150,8 @@ void vmm_flush_tlb_entry(virtual_addr addr)
       : [addr] "m"(addr));
 }
 
-void vmm_map_page(void *physical, void *virtual)
+void vmm_map_page(page_directory_t* page_directory, void *physical, void *virtual)
 {
-  page_directory_t* page_directory = current_directory;
   pde *entry = vmm_pde_lookup(page_directory, virtual);
 
   if ((*entry & PTE_PRESENT) != PTE_PRESENT)
@@ -181,7 +180,7 @@ void vmm_map_page(void *physical, void *virtual)
   pte_add_attribute(page, PTE_WRITABLE);
   if ((uint32) virtual < 0x80000000) // the kernel is higher half so below it is the user
   {
-    pte_add_attribute(page, PDE_USER);
+    pte_add_attribute(page, PTE_USER);
   }
   pte_set_frame(page, (physical_addr)physical);
 }
