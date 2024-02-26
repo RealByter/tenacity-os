@@ -219,6 +219,7 @@ void pmm_print_info()
 
 void pmm_load_PDBR(physical_addr addr)
 {
+  printf("%x, %x\n", addr, vmm_virtual_to_physical(addr, 0x80001fa3));
   asm volatile(
       "mov %0, %%eax\n\t"
       "mov %%eax, %%cr3\n\t"

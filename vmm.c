@@ -275,7 +275,7 @@ void *vmm_virtual_to_physical(page_directory_t* directory, void *virtual)
     return 0;
   }
 
-  return pte_get_frame(page) + ((uint32) virtual & (PAGE_SIZE - 1));
+  return pte_get_frame(page) + ((uint32) virtual & ~(PAGE_SIZE));
 }
 
 uint8 vmm_create_page_table(page_directory_t *directory, virtual_addr virtual, uint32 flags)
@@ -347,14 +347,14 @@ void vmm_copy_kernel(page_directory_t *directory)
   physical_addr phys = 0x80000000;
   for (uint32 i = 0; i < PAGES_PER_TABLE; i++)
   {
-    vmm_map_physical_address(directory, virt + (i * PAGE_SIZE), phys + (i * PAGE_SIZE), PTE_WRITABLE | PTE_PRESENT);
+    vmm_map_page(directory, virt + (i * PAGE_SIZE), phys + (i * PAGE_SIZE));
   }
 
   ioapic_map_to_virtual(directory);
   lapic_map_to_virtual(directory);
   fb_map_to_virtual(directory);
 
-  vmm_map_physical_address(directory, directory, directory, PTE_PRESENT | PTE_WRITABLE);
+  vmm_map_page(directory, directory, directory);
 }
 
 void vmm_unmap_page_table(page_directory_t *directory, uint32 virt)

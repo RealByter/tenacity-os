@@ -86,7 +86,8 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // }
   // printf("seperation\n");
   ext2_init();
-  // sint32 fd = vfs_open_file("proc", "r");
+  // sint32 fd = vfs_open_file("proc", "w");
+  // vfs_write_file(fd, proc, 10000);
   // vfs_read_file(fd, proc, 10000);
   // for(uint32 i = 0; i < 10000; i++)
   // {

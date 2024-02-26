@@ -683,18 +683,19 @@ uint32 create_process(char *process_name)
   uint32 bytes_read = 0;
   ;
   /* load image into memory */
+  // printf("size: %d,%d\n", main_thread->image_size,main_thread->image_size / 512);
   for (i = 1; i <= main_thread->image_size / 512; i++)
   {
+    printf("cur: %x\n", memory + 512 * i);
     bytes_read = vfs_read_file(fd, memory + 512 * i, 512);
     if (bytes_read == 0)
       break;
   }
-  // printf("%x, %x\n", nt_headers->OptionalHeader.ImageBase, memory);
+  printf("image base: %x, memory: %x\n", nt_headers->OptionalHeader.ImageBase, memory);
   /* map page into address space */
-  vmm_map_physical_address(process->page_directory,
-                           nt_headers->OptionalHeader.ImageBase,
-                           (uint32)memory,
-                           PTE_PRESENT | PTE_WRITABLE | PTE_USER);
+  vmm_map_page(process->page_directory,
+               (uint32)memory,
+               nt_headers->OptionalHeader.ImageBase);
 
   /* load and map rest of image */
   i = 1;
@@ -712,10 +713,9 @@ uint32 create_process(char *process_name)
         break;
     }
     /* map page into process address space */
-    vmm_map_physical_address(process->page_directory,
-                             nt_headers->OptionalHeader.ImageBase + i * 4096,
-                             (uint32)cur,
-                             PTE_PRESENT | PTE_WRITABLE | PTE_USER);
+    vmm_map_page(process->page_directory,
+                 (uint32)cur,
+                 nt_headers->OptionalHeader.ImageBase + i * 4096);
     i++;
   }
 
@@ -725,10 +725,9 @@ uint32 create_process(char *process_name)
   void *stack_phys = (void *)pmm_alloc_block();
 
   /* map user process stack space */
-  vmm_map_physical_address(addressSpace,
-                           (uint32)stack,
-                           (uint32)stack_phys,
-                           PTE_PRESENT | PTE_WRITABLE | PTE_USER);
+  vmm_map_page(addressSpace,
+               (uint32)stack_phys,
+               (uint32)stack);
 
   /* final initialization */
   main_thread->initial_stack = stack;
@@ -762,8 +761,11 @@ void execute_process()
 
   /* switch to process address space */
   asm volatile("cli");
-  printf("proc_stack: %x, entry_point: %x\n", process_stack, entry_point);
-  pmm_load_PDBR((physical_addr)process->page_directory);
+  printf("proc_stack: %x,%x, entry_point: %x,%x\n", process_stack, vmm_virtual_to_physical(process->page_directory, process_stack), entry_point, vmm_virtual_to_physical(process->page_directory, entry_point));
+  printf("pagedir: %x\n", process->page_directory);
+  // vmm_map_page(process->page_directory, 0x80000000, 0x80000000);
+  vmm_switch_page_directory(process->page_directory);
+  // pmm_load_PDBR((physical_addr)process->page_directory);
   // uint32* ptr = 0x50000000;
   // *ptr = 0xCAFEBABE;
   serial_write(SERIAL_COM1_BASE, "passed", 6);
@@ -783,11 +785,11 @@ void execute_process()
   //              "push %1\n\t"
   //              "iretd" : : "r"(process_stack), "r"(entry_point) : "%ax", "%ds", "%es", "%fs", "gs");
   // change_registers(0x23);
+  serial_write(SERIAL_COM1_BASE, "changed registers\n", 18);
   ret_to_user(process_stack, entry_point);
   // asm volatile("push %0\n\t"
   //              "push %1\n\t"
   //              "jmp %2\n\t" : : "r"(entry_point), "r"(process_stack), "r"(ret_to_user) : "%esp");
-  serial_write(SERIAL_COM1_BASE, "changed registers\n", 18);
   // asm volatile(
   //     "push $0x23\n\t"
   //     "push %0\n\t"

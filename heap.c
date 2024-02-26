@@ -20,7 +20,7 @@ uint8 increase_size()
     printf("Failed to allocate a block for the heap\n");
     return 1;
   }
-  vmm_map_page(block, heap_start + size_used);
+  vmm_map_page(vmm_get_current_directory(), block, heap_start + size_used);
   size_used += 4096;
   return 0;
 }
