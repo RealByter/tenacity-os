@@ -101,4 +101,5 @@ void ioapic_write(uint32 index, uint32 low, uint32 high)
 void ioapic_map_to_virtual(page_directory_t *directory)
 {
   vmm_map_page(directory, ioregsel, ioregsel); // no need to map ioregwin since it's coming after ioregsel within the next 4096 bytes
+  printf("ioapicvtop %x, %x\n", vmm_virtual_to_physical(vmm_get_current_directory(), ioregsel), ioregsel);
 }

@@ -23,6 +23,8 @@ extern uint8 ap_trampoline_start;
 extern uint8 ap_trampoline_end;
 uint32 aprunning = 0;
 
+extern void kernel_process();
+
 int main(multiboot_info_t *mbd, uint32 magic)
 {
   init_gdt();
@@ -50,12 +52,12 @@ int main(multiboot_info_t *mbd, uint32 magic)
 
   pmm_deinit_region(&_KERNEL_START_, ((uint32)&_KERNEL_END_) - ((uint32)&_KERNEL_START_));
   pmm_print_info();
-
   init_vmm();
   ioapic_map_to_virtual(vmm_get_current_directory());
   lapic_map_to_virtual(vmm_get_current_directory());
   fb_map_to_virtual(vmm_get_current_directory());
   init_keyboard();
+  printf("something\n");
   // ext2_init();
   // char test[10000];
   // for (uint32 i = 0; i < 10000; i++)
@@ -85,7 +87,7 @@ int main(multiboot_info_t *mbd, uint32 magic)
   //   printf("%x", proc[i]);
   // }
   // printf("seperation\n");
-  ext2_init();
+  // ext2_init();
   // sint32 fd = vfs_open_file("proc", "w");
   // vfs_write_file(fd, proc, 10000);
   // vfs_read_file(fd, proc, 10000);
@@ -132,14 +134,17 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // printf("ptr: %x, value: %x\n", ptr, *ptr);
   // printf("virt after: %x\n", vmm_virtual_to_physical(ptr));
 
-  install_tss(5, 0x10, 0);
-  init_system_api();
+  // install_tss(5, 0x10, 0);
+  // init_system_api();
   // asm volatile("mov $0, %%eax\n\t"
   //              "int $128" : : : "%eax");
+  
+  // sint32 ret = create_process("proc");
+  // printf("%x\n", ret);
+  // execute_process();
 
-  sint32 ret = create_process("proc");
-  printf("%x\n", ret);
-  execute_process();
+  // create_kernel_process(kernel_process);
+  // execute_process();
 
   // uint32 allocated1 = malloc(128);
   // uint32 allocated2 = malloc(36);

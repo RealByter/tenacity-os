@@ -1,18 +1,18 @@
 #include "vmm_pte.h"
 
-void pte_add_attribute(pte* entry, uint32 attribute)
+void pte_add_attribute(pte *entry, uint32 attribute)
 {
   *entry |= attribute;
 }
 
-void pte_delete_attribute(pte* entry, uint32 attribute)
+void pte_delete_attribute(pte *entry, uint32 attribute)
 {
   *entry &= ~attribute;
 }
 
-void pte_set_frame(pte* entry, physical_addr addr)
+void pte_set_frame(pte *entry, physical_addr addr)
 {
-  *entry = (*entry & ~ PTE_FRAME) | addr;
+  *entry = (*entry & ~PTE_FRAME) | addr;
 }
 
 physical_addr pte_get_frame(pte entry)

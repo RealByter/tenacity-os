@@ -636,6 +636,7 @@ uint32 create_process(char *process_name)
   }
   dos_header = (IMAGE_DOS_HEADER *)buf;
   nt_headers = (IMAGE_NT_HEADERS *)(dos_header->e_lfanew + (uint32)buf);
+  printf("magic: %x\n", nt_headers->OptionalHeader.SizeOfImage);
 
   /* get process virtual address space */
   //        addressSpace = vmmngr_createAddressSpace ();
@@ -676,8 +677,8 @@ uint32 create_process(char *process_name)
   main_thread->frame.flags = 0x200;
 
   /* copy our 512 block read above and rest of 4k block */
-  memory = (unsigned char *)pmm_alloc_block();
-  memset(memory, 0, 4096);
+  memory = (unsigned char *)pmm_alloc_blocks(2);
+  memset(memory, 0, 4096 * 2);
   memcpy(memory, buf, 512);
 
   uint32 bytes_read = 0;
@@ -696,9 +697,10 @@ uint32 create_process(char *process_name)
   vmm_map_page(process->page_directory,
                (uint32)memory,
                nt_headers->OptionalHeader.ImageBase);
+  vmm_map_page(process->page_directory, (uint32)memory + 4096, nt_headers->OptionalHeader.ImageBase + 4096);
 
   /* load and map rest of image */
-  i = 1;
+  i = 2;
   bytes_read = 1;
   while (bytes_read > 0)
   {
@@ -739,8 +741,56 @@ uint32 create_process(char *process_name)
   return process->id;
 }
 
+uint32 create_kernel_process(void *function)
+{
+  page_directory_t *address_space = NULL;
+  process_t *process;
+  thread_t *main_thread = 0;
+  uint8 *memory = 0;
+  uint8 buf[512];
+  uint32 i = 0;
+
+  address_space = vmm_create_address_space();
+  if (!address_space)
+  {
+    printf("rip\n");
+  }
+
+  vmm_copy_kernel(address_space);
+
+  process = get_current_process();
+  process->id = 1;
+  process->page_directory = address_space;
+  process->priority = 1;
+  process->status = RUNNING;
+  process->thread_count = 1;
+
+  main_thread = &process->threads[0];
+  main_thread->kernel_stack = 0;
+  main_thread->parent = process;
+  main_thread->priority = 1;
+  main_thread->state = RUNNING;
+  main_thread->initial_stack = 0;
+  main_thread->stack_limit = (void *)((uint32)main_thread->initial_stack + 4096);
+  memset(&main_thread->frame, 0, sizeof(trap_frame_t));
+  main_thread->frame.eip = function;
+  main_thread->frame.flags = 0x200;
+  void *stack = (void *)0x81000000;
+  void *stack_phys = (void *)pmm_alloc_block();
+
+  vmm_map_page(address_space, stack_phys, stack);
+
+  main_thread->initial_stack = (uint32)stack + 4096;
+  main_thread->frame.esp = main_thread->initial_stack;
+  main_thread->frame.ebp = main_thread->frame.esp;
+  printf("stack_phys: %x\n", stack_phys);
+
+  return process->id;
+}
+
 extern change_registers(uint16 ax);
 extern ret_to_user(uint32 process_stack, uint32 entry_point);
+extern ret_to_kernel(uint32 process_stack, uint32 entry_point);
 
 void execute_process()
 {
@@ -770,7 +820,7 @@ void execute_process()
   // *ptr = 0xCAFEBABE;
   serial_write(SERIAL_COM1_BASE, "passed", 6);
   // printf("exists\n");
-  change_registers(0x23);
+  // change_registers(0x23);
 
   /* execute process in user mode */
   // asm volatile("mov $0x23, %%ax\n\t"
@@ -786,7 +836,8 @@ void execute_process()
   //              "iretd" : : "r"(process_stack), "r"(entry_point) : "%ax", "%ds", "%es", "%fs", "gs");
   // change_registers(0x23);
   serial_write(SERIAL_COM1_BASE, "changed registers\n", 18);
-  ret_to_user(process_stack, entry_point);
+  // ret_to_user(process_stack, entry_point);
+  ret_to_kernel(process_stack, entry_point);
   // asm volatile("push %0\n\t"
   //              "push %1\n\t"
   //              "jmp %2\n\t" : : "r"(entry_point), "r"(process_stack), "r"(ret_to_user) : "%esp");
@@ -828,8 +879,10 @@ void terminate_process()
   thread_t *p_thread = &cur->threads[i];
 
   /* get physical address of stack */
-  void *stack_frame = vmm_get_physical_address(cur->page_directory,
-                                               (uint32)p_thread->initial_stack);
+
+  serial_write(SERIAL_COM1_BASE, "terminating", 11);
+  void *stack_frame = vmm_virtual_to_physical(cur->page_directory,
+                                              (uint32)p_thread->initial_stack);
 
   /* unmap and release stack memory */
   vmm_unmap_physical_address(cur->page_directory, (uint32)p_thread->initial_stack);

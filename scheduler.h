@@ -94,5 +94,6 @@ uint32 schedule();
 extern uint32 get_core_id();
 void wait_ticks(uint32 amount);
 uint32 create_process(char* process_name);
+uint32 create_kernel_process(void* function);
 void execute_process();
 void terminate_process();

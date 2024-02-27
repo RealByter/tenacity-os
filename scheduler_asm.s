@@ -3,6 +3,7 @@ section .text
 global switch_to_task
 global change_registers
 global ret_to_user
+global ret_to_kernel
 extern current_tasks_TCB
 extern get_core_id
 
@@ -57,6 +58,27 @@ ret_to_user:
 
   iretd
 
+ret_to_kernel:
+  mov ebp, esp
+
+  push 0x10
+  mov eax, [ebp + 12]
+  push eax
+  push 0x200
+  push 0x08
+  mov eax, [ebp + 16]
+  push eax
+
+  iretd
+
+global kernel_process
+
+kernel_process:
+  mov eax, 0
+  int 0x80
+
+  mov eax, 8
+  int 0x80
 ; global get_core_id
 ; get_core_id:
 ; ; getting the Local APIC ID (not crucial to do here rn)
