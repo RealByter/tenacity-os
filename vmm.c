@@ -15,6 +15,7 @@ uint32 page_fault_handler(registers_t *r)
   serial_write(SERIAL_COM1_BASE, "reached", 7);
   virtual_addr fault_addr = 0;
   asm volatile("mov %%cr2, %0" : "=r"(fault_addr));
+  printf("err_code: %x\n", r->err_code);
 
   if (!r->err_code || r->err_code & 2) // read/write to non-present page
   {
@@ -156,56 +157,43 @@ void vmm_flush_tlb_entry(virtual_addr addr)
 void vmm_map_page(page_directory_t *page_directory, void *physical, void *virtual)
 {
   pde *entry = vmm_pde_lookup(page_directory, virtual);
-  // printf("entry: %x\n", entry);
   serial_write(SERIAL_COM1_BASE, "exists", 6);
+
+  uint32 pt_index = PAGE_DIRECTORY_INDEX((uint32) virtual);
+
+  // 0xFFC00000 is basically accessing the PTE's. By using the index and multiplying it by the size of a page we get the PTE of the table which is mapped to the physical address of it
+  virtual_addr table_virt = 0xFFC00000 + pt_index * PAGE_SIZE;
+
   if ((*entry & PTE_PRESENT) != PTE_PRESENT)
   {
     physical_addr table_phys = (physical_addr)pmm_alloc_block();
-    virtual_addr table_virt = 0xFFFFF000;
     if (!table_phys)
     {
       return;
     }
+    
+    // 0xFFFFF000 is basically accessing the PDE's. By using the index (and multiplying by the size of uint32 since each PDE is a uint32) we get the specific pde
+    pde *page_directory_entry = 0xFFFFF000 + pt_index * sizeof(uint32);
+    *page_directory_entry = table_phys | PDE_PRESENT | PDE_WRITABLE;
 
-    // printf("temp_pte:%x\n", *temp_pte);
-    printf("table_phys:%x\n", table_phys);
-    pte_set_frame(temp_pte, table_phys);
-    pte_add_attribute(temp_pte, PTE_PRESENT);
-    pte_add_attribute(temp_pte, PTE_WRITABLE);
-    // printf("temp_pte: %x\n", *temp_pte);
-    memset(table_virt, 0, sizeof(page_table_t));
-
-    pde_add_attribute(entry, PDE_PRESENT);
-    pde_add_attribute(entry, PDE_WRITABLE);
     if ((uint32) virtual < 0x80000000) // the kernel is higher half so below it is the user
     {
-      pde_add_attribute(entry, PDE_USER);
+      *page_directory_entry |= PDE_USER;
     }
-    pde_set_frame(entry, (physical_addr)table_phys);
+
+    memset(table_virt, 0, sizeof(page_table_t));
+  }
+  // I could also do it using the page_table_t but since I didn't use the page_directory_t I wanted to keep it the same. This is just accessing the PTE for the virtual address
+  uint32 pte_index = PAGE_TABLE_INDEX((uint32) virtual);
+  pte *page = table_virt + pte_index * sizeof(uint32);
+
+  *page = (uint32)physical | PTE_PRESENT | PTE_WRITABLE;
+  if ((uint32) virtual < 0x80000000) // the kernel is higher half so below it is the user
+  {
+    *page |= PTE_USER;
   }
 
-  printf("entry: %x\n", *entry);
-  // printf("page_get_physical_address: %x\n", PAGE_GET_PHYSICAL_ADDRESS(*entry));
-  page_table_t *page_table = (page_table_t *)PAGE_GET_PHYSICAL_ADDRESS(*entry);
-  // printf("page_table_addr: %x\n", page_table->entries);
-  pte *page_phys = &(page_table->entries[PAGE_TABLE_INDEX((uint32) virtual)]);
-  printf("page before: %x:%x\n", page_phys, *page_phys);
-  pte_set_frame(temp_pte, page_phys);
-  virtual_addr virt_page = 0xFFFFF000 + ((uint32)page_phys & (PAGE_SIZE - 1));
-  vmm_flush_tlb_entry(0xFFFFF000);
-  memset(virt_page, 0, sizeof(pte));
-  printf("page after: %x:%x\n", virt_page, *(uint32 *)virt_page);
-  pte_add_attribute(virt_page, PTE_PRESENT);
-  pte_add_attribute(virt_page, PTE_WRITABLE);
-  if ((uint32) virtual <= 0x80000000) // the kernel is higher half so below it is the user
-  {
-    pte_add_attribute(virt_page, PTE_USER);
-  }
-  pte_set_frame(virt_page, (physical_addr)physical);
-  pte_delete_attribute(temp_pte, PTE_PRESENT);
-  pte_delete_attribute(temp_pte, PTE_WRITABLE);
   vmm_flush_tlb_entry(virtual);
-  printf("page addr:%x page: %x\n", virt_page, *(uint32 *)virt_page);
 }
 
 void init_vmm()
@@ -215,20 +203,11 @@ void init_vmm()
   {
     return;
   }
-  page_table_t *temp_table = (page_table_t *)pmm_alloc_block();
-  if (!temp_table)
-  {
-    pmm_free_block(default_page_table);
-    return;
-  }
-
-  memset(temp_table, 0, sizeof(page_table_t));
 
   page_table_t *kernel_page_table = (page_table_t *)pmm_alloc_block();
   if (!kernel_page_table)
   {
     pmm_free_block(default_page_table);
-    pmm_free_block(temp_table);
     return;
   }
 
@@ -244,8 +223,6 @@ void init_vmm()
     default_page_table->entries[PAGE_TABLE_INDEX(virtual)] = page;
   }
 
-  temp_pte = &temp_table->entries[PAGE_TABLE_INDEX(0xFFFFF000)];
-
   // identity map higher half kernel
   for (uint32 i = 0, frame = 0x80000000, virtual = 0x80000000; i < PAGES_PER_TABLE; i++, frame += PAGE_SIZE, virtual += PAGE_SIZE)
   {
@@ -260,22 +237,23 @@ void init_vmm()
   if (!page_directory)
   {
     pmm_free_block(default_page_table);
-    pmm_free_block(temp_table);
     pmm_free_block(kernel_page_table);
     return;
   }
 
   memset(page_directory, 0, sizeof(page_directory_t));
+  page_directory->entries[1023] = (uint32)page_directory | 0x3; // 0x3 - PRESENT + WRITABLE
+  printf("recursive:%x\n", page_directory->entries[1023]);
 
   pde *kernel_entry = &(page_directory->entries[PAGE_DIRECTORY_INDEX(0x80000000)]);
   pde_add_attribute(kernel_entry, PDE_PRESENT);
   pde_add_attribute(kernel_entry, PDE_WRITABLE);
   pde_set_frame(kernel_entry, (physical_addr)kernel_page_table);
 
-  pde *temp_entry = &(page_directory->entries[PAGE_DIRECTORY_INDEX(0xFFFFF000)]);
-  pde_add_attribute(temp_entry, PDE_PRESENT);
-  pde_add_attribute(temp_entry, PDE_WRITABLE);
-  pde_set_frame(temp_entry, (physical_addr)temp_table);
+  // pde *temp_entry = &(page_directory->entries[PAGE_DIRECTORY_INDEX(0xFFFFF000)]);
+  // pde_add_attribute(temp_entry, PDE_PRESENT);
+  // pde_add_attribute(temp_entry, PDE_WRITABLE);
+  // pde_set_frame(temp_entry, (physical_addr)temp_table);
 
   pde *default_entry = &(page_directory->entries[PAGE_DIRECTORY_INDEX(0x00000000)]);
   pde_add_attribute(default_entry, PDE_PRESENT);
@@ -296,6 +274,8 @@ void init_vmm()
   default_page_table->entries[184] = framebuffer_page;
 
   pte fb_check = default_page_table->entries[184];
+
+  printf("recursive: %x\n", *((uint32 *)0xFFFFFFFC));
 }
 
 void *vmm_virtual_to_physical(page_directory_t *directory, void *virtual)

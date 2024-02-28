@@ -14,7 +14,7 @@ enum PDE_FLAGS
   PDE_4MB = 0x80,
   PDE_CPU_GLOBAL = 0x100,
   PDE_LV4_GLOBAL = 0x200,
-  PDE_FRAME = 0x7FFFF000
+  PDE_FRAME = 0xFFFFF000
 };
 
 typedef uint32 pde;
