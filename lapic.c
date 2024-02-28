@@ -135,5 +135,4 @@ void init_lapic()
 void lapic_map_to_virtual(page_directory_t *directory)
 {
   vmm_map_page(directory, LAPIC_BASE_ADDRESS, LAPIC_BASE_ADDRESS);
-  printf("lapicvtop %x, %x\n", vmm_virtual_to_physical(vmm_get_current_directory(), LAPIC_BASE_ADDRESS), LAPIC_BASE_ADDRESS);
 }

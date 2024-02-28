@@ -1,14 +1,2 @@
-max blocks: 1048576; used or reserved blocks: 262491;
-recursive:0x102003
-entry: 0x102800;0x101003, page_table: 0x101000, page: 0x80001001, frame:0x80001000, virt:0xFA3
-0x102000, 0x80001FA3
- recursive: 0x102023
-existsentry: 0x102FEC;0x103063, page_table: 0x103000, page: 0xFEC00003, frame:0xFEC00000, virt:0x0
-ioapicvtop 0xFEC00000, 0xFEC00000
-existsentry: 0x102FEC;0x103063, page_table: 0x103000, page: 0xFEE00003, frame:0xFEE00000, virt:0x0
-lapicvtop 0xFEE00000, 0xFEE00000
-existsentry: 0x102900;0x104063, page_table: 0x104000, page: 0xB8003, frame:0xB8000, virt:0x0
-vtop 0xB8000
-something
-Filesystem is EXT2!
+existsexistsexistsFilesystem is EXT2!
 Enter your command: 

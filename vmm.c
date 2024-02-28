@@ -243,7 +243,6 @@ void init_vmm()
 
   memset(page_directory, 0, sizeof(page_directory_t));
   page_directory->entries[1023] = (uint32)page_directory | 0x3; // 0x3 - PRESENT + WRITABLE
-  printf("recursive:%x\n", page_directory->entries[1023]);
 
   pde *kernel_entry = &(page_directory->entries[PAGE_DIRECTORY_INDEX(0x80000000)]);
   pde_add_attribute(kernel_entry, PDE_PRESENT);
@@ -266,16 +265,14 @@ void init_vmm()
   pmm_enable_paging();
 
   // NO IDEA WHY BUT IF I DON'T TO THESE, THE OS CRASHES
-  printf(" ");
-  fb_delete_char();
+  // printf(" ");
+  // fb_delete_char();
 
-  pte framebuffer_page;
-  pte_set_frame(&framebuffer_page, 0xb8000);
-  default_page_table->entries[184] = framebuffer_page;
+  // pte framebuffer_page;
+  // pte_set_frame(&framebuffer_page, 0xb8000);
+  // default_page_table->entries[184] = framebuffer_page;
 
-  pte fb_check = default_page_table->entries[184];
-
-  printf("recursive: %x\n", *((uint32 *)0xFFFFFFFC));
+  // pte fb_check = default_page_table->entries[184];
 }
 
 void *vmm_virtual_to_physical(page_directory_t *directory, void *virtual)
@@ -295,7 +292,7 @@ void *vmm_virtual_to_physical(page_directory_t *directory, void *virtual)
   {
     return 0;
   }
-  printf("entry: %x;%x, page_table: %x, page: %x, frame:%x, virt:%x\n", entry, *entry, page_table, page, pte_get_frame(page), ((uint32) virtual & (PAGE_SIZE - 1)));
+  // printf("entry: %x;%x, page_table: %x, page: %x, frame:%x, virt:%x\n", entry, *entry, page_table, page, pte_get_frame(page), ((uint32) virtual & (PAGE_SIZE - 1)));
   return pte_get_frame(page) + ((uint32) virtual & (PAGE_SIZE - 1));
 }
 

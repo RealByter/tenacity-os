@@ -89,5 +89,4 @@ void fb_map_to_virtual(page_directory_t *directory)
   fb += 0x90000000; // Add the offset to the physical frame buffer address
   // vmm_flush_tlb_entry(0x801b8000);
   // *((uint32*)0x900b8000) = 0xFFFFsFFFF; 
-  printf("vtop %x\n", vmm_virtual_to_physical(vmm_get_current_directory(), 0x900b8000));
 }

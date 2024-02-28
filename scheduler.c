@@ -820,7 +820,9 @@ void execute_process()
   // *ptr = 0xCAFEBABE;
   serial_write(SERIAL_COM1_BASE, "passed", 6);
   // printf("exists\n");
-  // change_registers(0x23);
+  asm volatile("cli");
+  change_registers(0x23);
+  asm volatile("sti");
 
   /* execute process in user mode */
   // asm volatile("mov $0x23, %%ax\n\t"

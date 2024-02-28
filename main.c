@@ -51,12 +51,12 @@ int main(multiboot_info_t *mbd, uint32 magic)
   }
 
   pmm_deinit_region(&_KERNEL_START_, ((uint32)&_KERNEL_END_) - ((uint32)&_KERNEL_START_));
-  pmm_print_info();
   init_vmm();
   ioapic_map_to_virtual(vmm_get_current_directory());
   lapic_map_to_virtual(vmm_get_current_directory());
   fb_map_to_virtual(vmm_get_current_directory());
   init_keyboard();
+
   // ext2_init();
   // char test[10000];
   // for (uint32 i = 0; i < 10000; i++)
