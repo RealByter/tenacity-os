@@ -1,25 +1,23 @@
 max blocks: 1048576; used or reserved blocks: 262491;
-pde_addr: 0x200
-0x103000, 0x1FA3
- pde_addr: 0x3FB
-entry: 0x103FEC
-existspage_get_physical_address: 0x104000
-page_table_addr: 0x104000
-page addr:0x104000 page: 0xFEC00003
-pde_addr: 0x3FB
-ioapicvtop 0x7EC00000, 0xFEC00000
-pde_addr: 0x3FB
-entry: 0x103FEC
-existspage_get_physical_address: 0x104000
-page_table_addr: 0x104000
-page addr:0x104800 page: 0xFEE00003
-pde_addr: 0x3FB
-lapicvtop 0x7EE00000, 0xFEE00000
-pde_addr: 0x240
-entry: 0x103900
-existspage_get_physical_address: 0x105000
-page_table_addr: 0x105000
-page addr:0x1052E0 page: 0xB8703
-pde_addr: 0x240
-vtop 0xB8000
-reached
+entry: 0x103800;0x102003, page_table: 0x102000, page: 0x80001001, frame:0x80001000, virt:0xFA3
+0x103000, 0x80001FA3
+ existstable_phys:0x104000
+entry: 0x104003
+page before: 0x104000
+page addr:0xFFFFF000 page: 0xFEC00003
+entry: 0x103FEC;0x104003, page_table: 0x104000, page: 0xFEC00003, frame:0xFEC00000, virt:0x0
+ioapicvtop 0xFEC00000, 0xFEC00000
+existsentry: 0x104003
+page before: 0x104800
+page addr:0xFFFFF800 page: 0xFEE00003
+entry: 0x103FEC;0x104003, page_table: 0x104000, page: 0xFEE00003, frame:0xFEE00000, virt:0x0
+lapicvtop 0xFEE00000, 0xFEE00000
+existstable_phys:0x105000
+entry: 0x105003
+page before: 0x1052E0
+page addr:0xFFFFF2E0 page: 0xB8003
+entry: 0x103900;0x105003, page_table: 0x105000, page: 0x746E6905, frame:0x746E6000, virt:0x0
+vtop 0x746E6000
+something
+reachedallocating a page in page fault handler for 0xFEC00000
+page: 0x104000

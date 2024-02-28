@@ -15,8 +15,6 @@ uint32 page_fault_handler(registers_t *r)
   serial_write(SERIAL_COM1_BASE, "reached", 7);
   virtual_addr fault_addr = 0;
   asm volatile("mov %%cr2, %0" : "=r"(fault_addr));
-  while (1)
-    ;
 
   if (!r->err_code || r->err_code & 2) // read/write to non-present page
   {
@@ -73,6 +71,7 @@ uint32 page_fault_handler(registers_t *r)
         pte_set_frame(page, frame);
         pte_add_attribute(page, PTE_PRESENT);
         pte_add_attribute(page, PTE_WRITABLE); // maybe sometime check the R/W bit and do it accordingly
+        printf("page: %x\n", page);
       }
       else // is mapped to an address that isn't mapped (in disk)
       {
@@ -125,7 +124,6 @@ pte *vmm_pte_lookup(page_table_t *page_table, virtual_addr addr)
 
 pde *vmm_pde_lookup(page_directory_t *page_directory, virtual_addr addr)
 {
-  printf("pde_addr: %x\n", PAGE_DIRECTORY_INDEX(addr));
   if (page_directory)
   {
     return &(page_directory->entries[PAGE_DIRECTORY_INDEX(addr)]);
@@ -158,8 +156,8 @@ void vmm_flush_tlb_entry(virtual_addr addr)
 void vmm_map_page(page_directory_t *page_directory, void *physical, void *virtual)
 {
   pde *entry = vmm_pde_lookup(page_directory, virtual);
-  printf("entry: %x\n", entry);
-    serial_write(SERIAL_COM1_BASE, "exists", 6);
+  // printf("entry: %x\n", entry);
+  serial_write(SERIAL_COM1_BASE, "exists", 6);
   if ((*entry & PTE_PRESENT) != PTE_PRESENT)
   {
     physical_addr table_phys = (physical_addr)pmm_alloc_block();
@@ -170,7 +168,7 @@ void vmm_map_page(page_directory_t *page_directory, void *physical, void *virtua
     }
 
     // printf("temp_pte:%x\n", *temp_pte);
-    // printf("table_phys:%x\n", table_phys);
+    printf("table_phys:%x\n", table_phys);
     pte_set_frame(temp_pte, table_phys);
     pte_add_attribute(temp_pte, PTE_PRESENT);
     pte_add_attribute(temp_pte, PTE_WRITABLE);
@@ -184,16 +182,18 @@ void vmm_map_page(page_directory_t *page_directory, void *physical, void *virtua
       pde_add_attribute(entry, PDE_USER);
     }
     pde_set_frame(entry, (physical_addr)table_phys);
-
-    pte_delete_attribute(temp_pte, PTE_PRESENT);
-    pte_delete_attribute(temp_pte, PTE_WRITABLE);
   }
 
-  printf("page_get_physical_address: %x\n", PAGE_GET_PHYSICAL_ADDRESS(*entry));
+  printf("entry: %x\n", *entry);
+  // printf("page_get_physical_address: %x\n", PAGE_GET_PHYSICAL_ADDRESS(*entry));
   page_table_t *page_table = (page_table_t *)PAGE_GET_PHYSICAL_ADDRESS(*entry);
-  printf("page_table_addr: %x\n", page_table->entries);
+  // printf("page_table_addr: %x\n", page_table->entries);
   pte *page = &(page_table->entries[PAGE_TABLE_INDEX((uint32) virtual)]);
-
+  printf("page before: %x\n", page);
+  pte_set_frame(temp_pte, page);
+  page = 0xFFFFF000 + ((uint32)page & (PAGE_SIZE - 1));
+  vmm_flush_tlb_entry(page);
+  memset(page, 0, sizeof(pte));
   pte_add_attribute(page, PTE_PRESENT);
   pte_add_attribute(page, PTE_WRITABLE);
   if ((uint32) virtual < 0x80000000) // the kernel is higher half so below it is the user
@@ -201,6 +201,8 @@ void vmm_map_page(page_directory_t *page_directory, void *physical, void *virtua
     pte_add_attribute(page, PTE_USER);
   }
   pte_set_frame(page, (physical_addr)physical);
+  pte_delete_attribute(temp_pte, PTE_PRESENT);
+  pte_delete_attribute(temp_pte, PTE_WRITABLE);
   printf("page addr:%x page: %x\n", page, *page);
 }
 
@@ -311,8 +313,8 @@ void *vmm_virtual_to_physical(page_directory_t *directory, void *virtual)
   {
     return 0;
   }
-
-  return pte_get_frame(page) + ((uint32) virtual & (PAGE_SIZE-1));
+  printf("entry: %x;%x, page_table: %x, page: %x, frame:%x, virt:%x\n", entry, *entry, page_table, page, pte_get_frame(page), ((uint32) virtual & (PAGE_SIZE - 1)));
+  return pte_get_frame(page) + ((uint32) virtual & (PAGE_SIZE - 1));
 }
 
 uint8 vmm_create_page_table(page_directory_t *directory, virtual_addr virtual, uint32 flags)
