@@ -188,22 +188,24 @@ void vmm_map_page(page_directory_t *page_directory, void *physical, void *virtua
   // printf("page_get_physical_address: %x\n", PAGE_GET_PHYSICAL_ADDRESS(*entry));
   page_table_t *page_table = (page_table_t *)PAGE_GET_PHYSICAL_ADDRESS(*entry);
   // printf("page_table_addr: %x\n", page_table->entries);
-  pte *page = &(page_table->entries[PAGE_TABLE_INDEX((uint32) virtual)]);
-  printf("page before: %x\n", page);
-  pte_set_frame(temp_pte, page);
-  page = 0xFFFFF000 + ((uint32)page & (PAGE_SIZE - 1));
-  vmm_flush_tlb_entry(page);
-  memset(page, 0, sizeof(pte));
-  pte_add_attribute(page, PTE_PRESENT);
-  pte_add_attribute(page, PTE_WRITABLE);
-  if ((uint32) virtual < 0x80000000) // the kernel is higher half so below it is the user
+  pte *page_phys = &(page_table->entries[PAGE_TABLE_INDEX((uint32) virtual)]);
+  printf("page before: %x:%x\n", page_phys, *page_phys);
+  pte_set_frame(temp_pte, page_phys);
+  virtual_addr virt_page = 0xFFFFF000 + ((uint32)page_phys & (PAGE_SIZE - 1));
+  vmm_flush_tlb_entry(0xFFFFF000);
+  memset(virt_page, 0, sizeof(pte));
+  printf("page after: %x:%x\n", virt_page, *(uint32 *)virt_page);
+  pte_add_attribute(virt_page, PTE_PRESENT);
+  pte_add_attribute(virt_page, PTE_WRITABLE);
+  if ((uint32) virtual <= 0x80000000) // the kernel is higher half so below it is the user
   {
-    pte_add_attribute(page, PTE_USER);
+    pte_add_attribute(virt_page, PTE_USER);
   }
-  pte_set_frame(page, (physical_addr)physical);
+  pte_set_frame(virt_page, (physical_addr)physical);
   pte_delete_attribute(temp_pte, PTE_PRESENT);
   pte_delete_attribute(temp_pte, PTE_WRITABLE);
-  printf("page addr:%x page: %x\n", page, *page);
+  vmm_flush_tlb_entry(virtual);
+  printf("page addr:%x page: %x\n", virt_page, *(uint32 *)virt_page);
 }
 
 void init_vmm()
