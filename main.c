@@ -142,9 +142,9 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // printf("%x\n", ret);
   // execute_process();
 
-  // create_kernel_process(kernel_process);
-  // execute_process();
-
+  create_kernel_process(kernel_process);
+  execute_process();
+  
   // uint32 allocated1 = malloc(128);
   // uint32 allocated2 = malloc(36);
   // uint32 allocated3 = malloc(48);

@@ -775,15 +775,15 @@ uint32 create_kernel_process(void *function)
   memset(&main_thread->frame, 0, sizeof(trap_frame_t));
   main_thread->frame.eip = function;
   main_thread->frame.flags = 0x200;
-  void *stack = (void *)0x81000000;
-  void *stack_phys = (void *)pmm_alloc_block();
+  void *stack = (void *)0x81000000; // DONT FORGET WHEN TRYING USER MODE
+  // void *stack_phys = (void *)pmm_alloc_block();
 
-  vmm_map_page(address_space, stack_phys, stack);
+  // vmm_map_page(address_space, stack_phys, stack);
 
   main_thread->initial_stack = (uint32)stack + 4096;
   main_thread->frame.esp = main_thread->initial_stack;
   main_thread->frame.ebp = main_thread->frame.esp;
-  printf("stack_phys: %x\n", stack_phys);
+  // printf("stack_phys: %x\n", stack_phys);
 
   return process->id;
 }
@@ -811,18 +811,20 @@ void execute_process()
 
   /* switch to process address space */
   asm volatile("cli");
-  printf("proc_stack: %x,%x, entry_point: %x,%x\n", process_stack, vmm_virtual_to_physical(process->page_directory, process_stack), entry_point, vmm_virtual_to_physical(process->page_directory, entry_point));
-  printf("pagedir: %x\n", process->page_directory);
+  // printf("proc_stack: %x,%x, entry_point: %x,%x\n", process_stack, vmm_virtual_to_physical(process->page_directory, process_stack), entry_point, vmm_virtual_to_physical(process->page_directory, entry_point));
+  // printf("pagedir: %x\n", process->page_directory);
   // vmm_map_page(process->page_directory, 0x80000000, 0x80000000);
   vmm_switch_page_directory(process->page_directory);
+  // Idk why I need to map the manually even though the kernel is copied but I hope that it won't bring trouble further down the road
+  ioapic_map_to_virtual(vmm_get_current_directory());
+  lapic_map_to_virtual(vmm_get_current_directory());
   // pmm_load_PDBR((physical_addr)process->page_directory);
   // uint32* ptr = 0x50000000;
   // *ptr = 0xCAFEBABE;
-  serial_write(SERIAL_COM1_BASE, "passed", 6);
   // printf("exists\n");
-  asm volatile("cli");
-  change_registers(0x23);
-  asm volatile("sti");
+  // asm volatile("cli");
+  // change_registers(0x23);
+  // asm volatile("sti");
 
   /* execute process in user mode */
   // asm volatile("mov $0x23, %%ax\n\t"
@@ -837,7 +839,6 @@ void execute_process()
   //              "push %1\n\t"
   //              "iretd" : : "r"(process_stack), "r"(entry_point) : "%ax", "%ds", "%es", "%fs", "gs");
   // change_registers(0x23);
-  serial_write(SERIAL_COM1_BASE, "changed registers\n", 18);
   // ret_to_user(process_stack, entry_point);
   ret_to_kernel(process_stack, entry_point);
   // asm volatile("push %0\n\t"
@@ -882,30 +883,29 @@ void terminate_process()
 
   /* get physical address of stack */
 
-  serial_write(SERIAL_COM1_BASE, "terminating", 11);
   void *stack_frame = vmm_virtual_to_physical(cur->page_directory,
                                               (uint32)p_thread->initial_stack);
 
   /* unmap and release stack memory */
-  vmm_unmap_physical_address(cur->page_directory, (uint32)p_thread->initial_stack);
+  vmm_unmap_physical_address(cur->page_directory, (uint32)p_thread->initial_stack); // TODO: checkout this function
   pmm_free_block(stack_frame);
 
   /* unmap and release image memory */
-  for (uint32 page = 0; page < p_thread->image_size / PAGE_SIZE; page++)
-  {
-    uint32 phys = 0;
-    uint32 virt = 0;
+  // for (uint32 page = 0; page < p_thread->image_size / PAGE_SIZE; page++)
+  // {
+  //   uint32 phys = 0;
+  //   uint32 virt = 0;
 
-    /* get virtual address of page */
-    virt = p_thread->image_base + (page * PAGE_SIZE);
+  //   /* get virtual address of page */
+  //   virt = p_thread->image_base + (page * PAGE_SIZE);
 
-    /* get physical address of page */
-    phys = (uint32)vmm_get_physical_address(cur->page_directory, virt);
+  //   /* get physical address of page */
+  //   phys = (uint32)vmm_get_physical_address(cur->page_directory, virt);
 
-    /* unmap and release page */
-    vmm_unmap_physical_address(cur->page_directory, virt);
-    pmm_free_block((void *)phys);
-  }
+  //   /* unmap and release page */
+  //   vmm_unmap_physical_address(cur->page_directory, virt);
+  //   pmm_free_block((void *)phys);
+  // }
 
   /* restore kernel selectors */
   // asm volatile("cli\n\t");
@@ -922,7 +922,7 @@ void terminate_process()
   /* return to kernel command shell */
   return_to_main();
 
-  printf("\nExit command recieved; demo halted");
+  printf("Exit command recieved; demo halted\n");
   for (;;)
     ;
 }

@@ -20,65 +20,15 @@ uint32 page_fault_handler(registers_t *r)
   if (!r->err_code || r->err_code & 2) // read/write to non-present page
   {
     printf("allocating a page in page fault handler for %x\n", fault_addr);
-    page_directory_t *page_directory = current_directory;
-    pde *entry = vmm_pde_lookup(page_directory, fault_addr);
-
-    if (!(*entry & PTE_PRESENT))
+    page_directory_t *page_directory = vmm_get_current_directory();
+    physical_addr page_block = pmm_alloc_block();
+    if (!page_block)
     {
-      page_table_t *page_table = (page_table_t *)pmm_alloc_block();
-      if (!page_table)
-      {
-        printf("Unable to allocate block for page table in page fault handler\n");
-        while (1)
-          ;
-      }
-
-      physical_addr frame = pmm_alloc_block();
-      if (!frame)
-      {
-        pmm_free_block(page_table);
-        printf("Unable to allocate block for page frame in page fault handler\n");
-        while (1)
-          ;
-      }
-
-      memset(page_table, 0, sizeof(page_table_t));
-
-      pde_add_attribute(entry, PDE_PRESENT);
-      pde_add_attribute(entry, PDE_WRITABLE);
-      pde_set_frame(entry, (physical_addr)page_table);
-
-      pte *page = &(page_table->entries[PAGE_TABLE_INDEX((uint32)fault_addr)]);
-
-      pte_set_frame(page, frame);
-      pte_add_attribute(page, PTE_PRESENT);
-      pte_add_attribute(page, PTE_WRITABLE); // maybe sometime check the R/W bit and do it accordingly
+      printf("Unable to allocate block for page frame in page fault handler\n");
+      while (1)
+        ;
     }
-    else
-    {
-      page_table_t *page_table = (page_table_t *)PAGE_GET_PHYSICAL_ADDRESS(*entry);
-      pte *page = &(page_table->entries[PAGE_TABLE_INDEX((uint32)fault_addr)]);
-
-      if (!(*page & PTE_FRAME) && !(*page & PTE_PRESENT)) // isn't mapped to any address
-      {
-        physical_addr frame = pmm_alloc_block();
-        if (!frame)
-        {
-          printf("Unable to allocate block for page frame in existing page table in page fault handler\n");
-          while (1)
-            ;
-        }
-
-        pte_set_frame(page, frame);
-        pte_add_attribute(page, PTE_PRESENT);
-        pte_add_attribute(page, PTE_WRITABLE); // maybe sometime check the R/W bit and do it accordingly
-        printf("page: %x\n", page);
-      }
-      else // is mapped to an address that isn't mapped (in disk)
-      {
-        // todo: use the swap file
-      }
-    }
+    vmm_map_page(vmm_get_current_directory(), page_block, fault_addr);
   }
   else
   {
@@ -171,7 +121,7 @@ void vmm_map_page(page_directory_t *page_directory, void *physical, void *virtua
     {
       return;
     }
-    
+
     // 0xFFFFF000 is basically accessing the PDE's. By using the index (and multiplying by the size of uint32 since each PDE is a uint32) we get the specific pde
     pde *page_directory_entry = 0xFFFFF000 + pt_index * sizeof(uint32);
     *page_directory_entry = table_phys | PDE_PRESENT | PDE_WRITABLE;
@@ -360,88 +310,8 @@ page_directory_t *vmm_get_current_directory()
 
 void vmm_copy_kernel(page_directory_t *directory)
 {
-  // identity map higher half kernel
-  // virtual_addr virt = 0x80000000;
-  // physical_addr phys = 0x80000000;
-  // for (uint32 i = 0; i < PAGES_PER_TABLE; i++)
-  // {
-  //   vmm_map_page(directory, virt + (i * PAGE_SIZE), phys + (i * PAGE_SIZE));
-  // }
-
-  // ioapic_map_to_virtual(directory);
-  // lapic_map_to_virtual(directory);
-  // fb_map_to_virtual(directory);
-
-  // vmm_map_page(directory, directory, directory);
-
-  page_table_t *default_page_table = (page_table_t *)pmm_alloc_block();
-  if (!default_page_table)
-  {
-    return;
-  }
-
-  page_table_t *kernel_page_table = (page_table_t *)pmm_alloc_block();
-  if (!kernel_page_table)
-  {
-    pmm_free_block(default_page_table);
-    return;
-  }
-
-  memset(default_page_table, 0, sizeof(page_table_t));
-  memset(kernel_page_table, 0, sizeof(page_table_t));
-
-  // identity map first 4mb
-  for (uint32 i = 0, frame = 0x00000000, virtual = 0x00000000; i < PAGES_PER_TABLE; i++, frame += PAGE_SIZE, virtual += PAGE_SIZE)
-  {
-    pte page;
-    pte_add_attribute(&page, PTE_PRESENT);
-    pte_set_frame(&page, frame);
-    default_page_table->entries[PAGE_TABLE_INDEX(virtual)] = page;
-  }
-
-  // identity map higher half kernel
-  for (uint32 i = 0, frame = 0x80000000, virtual = 0x80000000; i < PAGES_PER_TABLE; i++, frame += PAGE_SIZE, virtual += PAGE_SIZE)
-  {
-    pte page;
-    pte_add_attribute(&page, PTE_PRESENT);
-    pte_set_frame(&page, frame);
-    kernel_page_table->entries[PAGE_TABLE_INDEX(virtual)] = page;
-  }
-
-  // page_directory_t *page_directory = (page_directory_t *)pmm_alloc_block();
-  // if (!page_directory)
-  // {
-  //   pmm_free_block(default_page_table);
-  //   pmm_free_block(kernel_page_table);
-  //   return;
-  // }
-
-  memset(directory, 0, sizeof(page_directory_t));
-
-  pde *kernel_entry = &(directory->entries[PAGE_DIRECTORY_INDEX(0x80000000)]);
-  pde_add_attribute(kernel_entry, PDE_PRESENT);
-  pde_add_attribute(kernel_entry, PDE_WRITABLE);
-  pde_set_frame(kernel_entry, (physical_addr)kernel_page_table);
-
-  pde *default_entry = &(directory->entries[PAGE_DIRECTORY_INDEX(0x00000000)]);
-  pde_add_attribute(default_entry, PDE_PRESENT);
-  pde_add_attribute(default_entry, PDE_PRESENT);
-  pde_add_attribute(default_entry, (physical_addr)default_page_table);
-
-  // register_interrupt_handler(PAGE_FAULT_VECTOR, page_fault_handler);
-  // current_pdbr = (physical_addr) & (page_directory->entries);
-  // vmm_switch_page_directory(page_directory);
-  // pmm_enable_paging();
-
-  // NO IDEA WHY BUT IF I DON'T TO THESE, THE OS CRASHES
-  printf(" ");
-  fb_delete_char();
-
-  pte framebuffer_page;
-  pte_set_frame(&framebuffer_page, 0xb8000);
-  default_page_table->entries[184] = framebuffer_page;
-
-  pte fb_check = default_page_table->entries[184];
+  memcpy(directory, vmm_get_current_directory(), sizeof(page_directory_t));
+  directory->entries[1023] = (uint32)directory | 0x3;
 }
 
 void vmm_unmap_page_table(page_directory_t *directory, uint32 virt)
