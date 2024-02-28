@@ -1155,9 +1155,7 @@ sint8 Close(void *file_data)
 
 void ext2_init()
 {
-  printf("here1\n");
   ide_read(0, sizeof(superblock_t), &sb);
-  printf("here2\n");
   if (sb.magic != 0xEF53)
   {
     printf("Error! Filesystem is NOT EXT2!\n");
@@ -1171,11 +1169,8 @@ void ext2_init()
   }
 
   ide_read(BLOCK_SIZE, sizeof(group_descriptor_t), &gd);
-  printf("here3\n");
   ide_read(gd.blockBitmap, BLOCKS_COUNT / BYTE_SIZE, block_bitmap);
-  printf("here4\n");
   ide_read(gd.inodeBitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap);
-  printf("here5\n");
 
   strcpy(ext2_filesystem.name, "ext2");
   ext2_filesystem.seekable = 1;

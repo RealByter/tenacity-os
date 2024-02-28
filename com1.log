@@ -10,4 +10,5 @@ lapicvtop 0xFEE00000, 0xFEE00000
 existsentry: 0x102900;0x104063, page_table: 0x104000, page: 0xB8003, frame:0xB8000, virt:0x0
 vtop 0xB8000
 something
-Enter your command: Enter your command: Enter your command: 
+Filesystem is EXT2!
+Enter your command: 

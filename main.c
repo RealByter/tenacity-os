@@ -56,7 +56,6 @@ int main(multiboot_info_t *mbd, uint32 magic)
   ioapic_map_to_virtual(vmm_get_current_directory());
   lapic_map_to_virtual(vmm_get_current_directory());
   fb_map_to_virtual(vmm_get_current_directory());
-  printf("something\n");
   init_keyboard();
   // ext2_init();
   // char test[10000];
@@ -87,7 +86,7 @@ int main(multiboot_info_t *mbd, uint32 magic)
   //   printf("%x", proc[i]);
   // }
   // printf("seperation\n");
-  // ext2_init();
+  ext2_init();
   // sint32 fd = vfs_open_file("proc", "w");
   // vfs_write_file(fd, proc, 10000);
   // vfs_read_file(fd, proc, 10000);
@@ -134,8 +133,8 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // printf("ptr: %x, value: %x\n", ptr, *ptr);
   // printf("virt after: %x\n", vmm_virtual_to_physical(ptr));
 
-  // install_tss(5, 0x10, 0);
-  // init_system_api();
+  install_tss(5, 0x10, 0);
+  init_system_api();
   // asm volatile("mov $0, %%eax\n\t"
   //              "int $128" : : : "%eax");
   
