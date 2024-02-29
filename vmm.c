@@ -335,3 +335,27 @@ void vmm_unmap_physical_address(page_directory_t *directory, uint32 virt)
   if (pagedir[virt >> 22] != 0)
     vmm_unmap_page_table(directory, virt);
 }
+
+void vmm_free_physical_from_directory(page_directory_t* directory)
+{
+  page_table_t* current_table;
+  for(uint32 i = 1; i < 512; i++) // only until higher half (0x80000000) + There is something at 0;0 for some reason so we're going to ignore that
+  {
+    if(directory->entries[i] & PDE_PRESENT)
+    {
+      current_table = PAGE_GET_PHYSICAL_ADDRESS(directory->entries[i]);
+      for(uint32 j = 0; i < 1024; i++)
+      {
+        if(current_table->entries[j] & PTE_PRESENT)
+        {
+          printf("freed pte: %d, %d, %x, %x\n", i, j, current_table->entries[j], PAGE_GET_PHYSICAL_ADDRESS(current_table->entries[j]));
+          pmm_free_block(PAGE_GET_PHYSICAL_ADDRESS(current_table->entries[j]));
+        }
+        current_table->entries[j] = 0;
+      }
+      printf("freed pde\n");
+      pmm_free_block(PAGE_GET_PHYSICAL_ADDRESS(directory->entries[i]));
+      directory->entries[i] = 0;
+    }
+  }
+}

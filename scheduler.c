@@ -775,7 +775,7 @@ uint32 create_kernel_process(void *function)
   memset(&main_thread->frame, 0, sizeof(trap_frame_t));
   main_thread->frame.eip = function;
   main_thread->frame.flags = 0x200;
-  void *stack = (void *)0x81000000; // DONT FORGET WHEN TRYING USER MODE
+  void *stack = (void *)0x81000000; // DONT FORGET WHEN TRYING USER MODE OR MULTIPLE PROCESSES
   // void *stack_phys = (void *)pmm_alloc_block();
 
   // vmm_map_page(address_space, stack_phys, stack);
@@ -895,9 +895,10 @@ void terminate_process()
                                               (uint32)p_thread->initial_stack);
 
   /* unmap and release stack memory */
-  vmm_unmap_physical_address(cur->page_directory, (uint32)p_thread->initial_stack); // TODO: checkout this function
+  // vmm_unmap_physical_address(cur->page_directory, (uint32)p_thread->initial_stack); // TODO: checkout this function
   // pmm_free_block(stack_frame); // vmm_virtual_to_physical not working correctly as it results in 0
   // vmm_switch_page_directory(prev_page_directory);
+  vmm_free_physical_from_directory(cur->page_directory);
   /* unmap and release image memory */
   // for (uint32 page = 0; page < p_thread->image_size / PAGE_SIZE; page++)
   // {

@@ -39,5 +39,6 @@ void vmm_map_physical_address(page_directory_t* directory, virtual_addr virtual,
 void* vmm_get_physical_address(page_directory_t* directory, virtual_addr virtual);
 page_directory_t* vmm_create_address_space();
 page_directory_t* vmm_get_current_directory();
+void vmm_free_physical_from_directory(page_directory_t* directory);
 void vmm_copy_kernel(page_directory_t *directory);
 void init_vmm();
