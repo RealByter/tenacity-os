@@ -166,7 +166,8 @@ int main(multiboot_info_t *mbd, uint32 magic)
 
 void return_to_main()
 {
-  printf("returned!\n");
+  printf("Returned!\n");
+  run_filesystem_menu();
   while (1)
     ;
 }

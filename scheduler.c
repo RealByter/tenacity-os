@@ -753,7 +753,7 @@ uint32 create_kernel_process(void *function)
   address_space = vmm_create_address_space();
   if (!address_space)
   {
-    printf("rip\n");
+    return 0;
   }
 
   vmm_copy_kernel(address_space);
@@ -792,6 +792,8 @@ extern change_registers(uint16 ax);
 extern ret_to_user(uint32 process_stack, uint32 entry_point);
 extern ret_to_kernel(uint32 process_stack, uint32 entry_point);
 
+page_directory_t* prev_page_directory = NULL;
+
 void execute_process()
 {
   process_t *process = 0;
@@ -814,10 +816,13 @@ void execute_process()
   // printf("proc_stack: %x,%x, entry_point: %x,%x\n", process_stack, vmm_virtual_to_physical(process->page_directory, process_stack), entry_point, vmm_virtual_to_physical(process->page_directory, entry_point));
   // printf("pagedir: %x\n", process->page_directory);
   // vmm_map_page(process->page_directory, 0x80000000, 0x80000000);
+  prev_page_directory = vmm_get_current_directory();
   vmm_switch_page_directory(process->page_directory);
   // Idk why I need to map the manually even though the kernel is copied but I hope that it won't bring trouble further down the road
   ioapic_map_to_virtual(vmm_get_current_directory());
   lapic_map_to_virtual(vmm_get_current_directory());
+  init_keyboard();
+  
   // pmm_load_PDBR((physical_addr)process->page_directory);
   // uint32* ptr = 0x50000000;
   // *ptr = 0xCAFEBABE;
@@ -840,6 +845,7 @@ void execute_process()
   //              "iretd" : : "r"(process_stack), "r"(entry_point) : "%ax", "%ds", "%es", "%fs", "gs");
   // change_registers(0x23);
   // ret_to_user(process_stack, entry_point);
+  // printf("switched space address\n");
   ret_to_kernel(process_stack, entry_point);
   // asm volatile("push %0\n\t"
   //              "push %1\n\t"
@@ -873,6 +879,7 @@ extern void return_to_main();
 
 void terminate_process()
 {
+  // printf("returning\n");
   process_t *cur = &current_process;
   if (cur->id == PROCESS_INVALID_ID)
     return;
@@ -882,14 +889,15 @@ void terminate_process()
   thread_t *p_thread = &cur->threads[i];
 
   /* get physical address of stack */
-
+  // page_directory_t* prev_page_directory = cur->page_directory;
+  // cur->page_directory = 0xFFFFFFFD;
   void *stack_frame = vmm_virtual_to_physical(cur->page_directory,
                                               (uint32)p_thread->initial_stack);
 
   /* unmap and release stack memory */
   vmm_unmap_physical_address(cur->page_directory, (uint32)p_thread->initial_stack); // TODO: checkout this function
-  pmm_free_block(stack_frame);
-
+  // pmm_free_block(stack_frame); // vmm_virtual_to_physical not working correctly as it results in 0
+  // vmm_switch_page_directory(prev_page_directory);
   /* unmap and release image memory */
   // for (uint32 page = 0; page < p_thread->image_size / PAGE_SIZE; page++)
   // {

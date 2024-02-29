@@ -11,6 +11,8 @@ void *syscalls[MAX_SYSTEM_CALLS];
 uint32 service_dispatcher(registers_t *r)
 {
   uint32 i = r->eax;
+  vmm_flush_tlb_entry(0x900b8000); // not sure why it is needed and why specifically here but it fixes the issue
+  // printf(""); // this was the alternative to the above 
   if (i < MAX_SYSTEM_CALLS && syscalls[i] != 0)
   {
     void *syscall = syscalls[i];
@@ -80,7 +82,7 @@ sint8 unlink(void* params)
 
 void print_hello_world()
 {
-  serial_write(SERIAL_COM1_BASE, "Hello World!", 13);
+  printf("Hello World!\n");
 }
 
 uint8 set_syscall(uint32 i, void *func)

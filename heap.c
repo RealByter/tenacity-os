@@ -85,6 +85,10 @@ heap_block_t *allocate_new_block(uint32 size)
     temp = temp->next;
   }
   heap_block_t *new_block = (heap_block_t *)brk(size);
+  if(!new_block)
+  {
+    return NULL;
+  }
   new_block->metadata.used = USED;
   new_block->metadata.size = size;
   new_block->data = (uint8 *)new_block + sizeof(heap_block_t);
@@ -96,7 +100,7 @@ heap_block_t *allocate_new_block(uint32 size)
 
 void *malloc(uint32 size)
 {
-  if (size <= 0)
+  if (heap_size <= 0)
   {
     uint8 error = increase_size();
     if (error)
@@ -121,6 +125,10 @@ void *malloc(uint32 size)
     if (worst == NULL)
     {
       heap_block_t *new_block = allocate_new_block(size);
+      if(!new_block)
+      {
+        return NULL;
+      }
       return new_block->data;
     }
     else

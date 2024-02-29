@@ -76,8 +76,6 @@ global kernel_process
 kernel_process:
   mov eax, 0
   int 0x80
-  looping:
-    jmp looping
   mov eax, 8
   int 0x80
 ; global get_core_id
