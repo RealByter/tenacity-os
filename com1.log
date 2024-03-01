@@ -1,6 +1,10 @@
-existsexistsexistsFilesystem is EXT2!
-existsexistsHello World!
-endinginitial stack: 0x81001000
+Filesystem is EXT2!
+Hello World!
+endingfreed pde
+reachederr_code: 0x0
+allocating a page in page fault handler for 0x106000
 Returned!
-Enter your command: existsproc, file
+Enter your command: proc
+Enter your command: endingendingMZêendingendingendingendingendingendingendingendingendingendingending
+Enter your command: endingendingMZêendingendingendingendingendingendingendingendingendingendingending
 Enter your command: 

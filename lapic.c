@@ -134,5 +134,6 @@ void init_lapic()
 
 void lapic_map_to_virtual(page_directory_t *directory)
 {
-  vmm_map_page(directory, LAPIC_BASE_ADDRESS, LAPIC_BASE_ADDRESS);
+  uint32 general_flags = PTE_PRESENT | PTE_WRITABLE | PTE_DONT_UNMAP;
+  vmm_map_page_with_flags(directory, LAPIC_BASE_ADDRESS, LAPIC_BASE_ADDRESS, general_flags, general_flags);
 }

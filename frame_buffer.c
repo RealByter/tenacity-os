@@ -85,8 +85,9 @@ void fb_map_to_virtual(page_directory_t *directory)
   // clear_screen();
   // vmm_map_page(directory, 0xb8000, 0x60000000);
   // printf("here\n");
-  vmm_map_page(directory, 0xb8000, 0x900b8000); 
+  uint32 general_flags = PTE_PRESENT | PTE_WRITABLE | PTE_DONT_UNMAP;
+  vmm_map_page_with_flags(directory, 0xb8000, 0x900b8000, general_flags, general_flags);
   fb += 0x90000000; // Add the offset to the physical frame buffer address
   // vmm_flush_tlb_entry(0x801b8000);
-  // *((uint32*)0x900b8000) = 0xFFFFsFFFF; 
+  // *((uint32*)0x900b8000) = 0xFFFFsFFFF;
 }

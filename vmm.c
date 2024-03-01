@@ -104,10 +104,9 @@ void vmm_flush_tlb_entry(virtual_addr addr)
       : [addr] "m"(addr));
 }
 
-void vmm_map_page(page_directory_t *page_directory, void *physical, void *virtual)
+void vmm_map_page_with_flags(page_directory_t *page_directory, void *physical, void *virtual, uint32 pde_flags, uint32 pte_flags)
 {
   pde *entry = vmm_pde_lookup(page_directory, virtual);
-  serial_write(SERIAL_COM1_BASE, "exists", 6);
 
   uint32 pt_index = PAGE_DIRECTORY_INDEX((uint32) virtual);
 
@@ -124,7 +123,7 @@ void vmm_map_page(page_directory_t *page_directory, void *physical, void *virtua
 
     // 0xFFFFF000 is basically accessing the PDE's. By using the index (and multiplying by the size of uint32 since each PDE is a uint32) we get the specific pde
     pde *page_directory_entry = 0xFFFFF000 + pt_index * sizeof(uint32);
-    *page_directory_entry = table_phys | PDE_PRESENT | PDE_WRITABLE;
+    *page_directory_entry = table_phys | pde_flags;
 
     if ((uint32) virtual < 0x80000000) // the kernel is higher half so below it is the user
     {
@@ -137,13 +136,18 @@ void vmm_map_page(page_directory_t *page_directory, void *physical, void *virtua
   uint32 pte_index = PAGE_TABLE_INDEX((uint32) virtual);
   pte *page = table_virt + pte_index * sizeof(uint32);
 
-  *page = (uint32)physical | PTE_PRESENT | PTE_WRITABLE;
+  *page = (uint32)physical | pte_flags;
   if ((uint32) virtual < 0x80000000) // the kernel is higher half so below it is the user
   {
     *page |= PTE_USER;
   }
 
   vmm_flush_tlb_entry(virtual);
+}
+
+void vmm_map_page(page_directory_t *page_directory, void *physical, void *virtual)
+{
+  vmm_map_page_with_flags(page_directory, physical, virtual, PDE_PRESENT | PDE_WRITABLE, PTE_PRESENT | PTE_WRITABLE);
 }
 
 void init_vmm()
@@ -169,6 +173,7 @@ void init_vmm()
   {
     pte page;
     pte_add_attribute(&page, PTE_PRESENT);
+    pte_add_attribute(&page, PTE_DONT_UNMAP);
     pte_set_frame(&page, frame);
     default_page_table->entries[PAGE_TABLE_INDEX(virtual)] = page;
   }
@@ -179,6 +184,7 @@ void init_vmm()
     pte page;
     memset(&page, 0, sizeof(pte));
     pte_add_attribute(&page, PTE_PRESENT);
+    pte_add_attribute(&page, PTE_DONT_UNMAP);
     pte_set_frame(&page, frame);
     kernel_page_table->entries[PAGE_TABLE_INDEX(virtual)] = page;
   }
@@ -197,6 +203,7 @@ void init_vmm()
   pde *kernel_entry = &(page_directory->entries[PAGE_DIRECTORY_INDEX(0x80000000)]);
   pde_add_attribute(kernel_entry, PDE_PRESENT);
   pde_add_attribute(kernel_entry, PDE_WRITABLE);
+  pde_add_attribute(kernel_entry, PDE_DONT_UNMAP);
   pde_set_frame(kernel_entry, (physical_addr)kernel_page_table);
 
   // pde *temp_entry = &(page_directory->entries[PAGE_DIRECTORY_INDEX(0xFFFFF000)]);
@@ -207,6 +214,7 @@ void init_vmm()
   pde *default_entry = &(page_directory->entries[PAGE_DIRECTORY_INDEX(0x00000000)]);
   pde_add_attribute(default_entry, PDE_PRESENT);
   pde_add_attribute(default_entry, PDE_PRESENT);
+  pde_add_attribute(default_entry, PDE_DONT_UNMAP);
   pde_add_attribute(default_entry, (physical_addr)default_page_table);
 
   register_interrupt_handler(PAGE_FAULT_VECTOR, page_fault_handler);
@@ -336,19 +344,19 @@ void vmm_unmap_physical_address(page_directory_t *directory, uint32 virt)
     vmm_unmap_page_table(directory, virt);
 }
 
-void vmm_free_physical_from_directory(page_directory_t* directory)
+void vmm_free_physical_from_directory(page_directory_t *directory)
 {
-  page_table_t* current_table;
-  for(uint32 i = 1; i < 512; i++) // only until higher half (0x80000000) + There is something at 0;0 for some reason so we're going to ignore that
+  page_table_t *current_table;
+  for (uint32 i = 1; i < 1024; i++) // only until higher half (0x80000000) + There is something at 0;0 for some reason so we're going to ignore that
   {
-    if(directory->entries[i] & PDE_PRESENT)
+    if (directory->entries[i] & PDE_PRESENT && !(directory->entries[i] & PDE_DONT_UNMAP))
     {
       current_table = PAGE_GET_PHYSICAL_ADDRESS(directory->entries[i]);
-      for(uint32 j = 0; i < 1024; i++)
+      for (uint32 j = 0; i < 1024; i++)
       {
-        if(current_table->entries[j] & PTE_PRESENT)
+        if (current_table->entries[j] & PTE_PRESENT && !(current_table->entries[j] & PTE_DONT_UNMAP))
         {
-          printf("freed pte: %d, %d, %x, %x\n", i, j, current_table->entries[j], PAGE_GET_PHYSICAL_ADDRESS(current_table->entries[j]));
+          printf("freed pte: %d, %d, %x, %x, %x\n", i, j, current_table->entries[j], PAGE_GET_PHYSICAL_ADDRESS(current_table->entries[j]), current_table->entries[j] & PTE_DONT_UNMAP);
           pmm_free_block(PAGE_GET_PHYSICAL_ADDRESS(current_table->entries[j]));
         }
         current_table->entries[j] = 0;

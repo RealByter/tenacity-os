@@ -100,5 +100,6 @@ void ioapic_write(uint32 index, uint32 low, uint32 high)
 
 void ioapic_map_to_virtual(page_directory_t *directory)
 {
-  vmm_map_page(directory, ioregsel, ioregsel); // no need to map ioregwin since it's coming after ioregsel within the next 4096 bytes
+  uint32 general_flags = PTE_PRESENT | PTE_WRITABLE | PTE_DONT_UNMAP;
+  vmm_map_page_with_flags(directory, ioregsel, ioregsel, general_flags, general_flags); // no need to map ioregwin since it's coming after ioregsel within the next 4096 bytes
 }
