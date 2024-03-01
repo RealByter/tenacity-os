@@ -101,7 +101,7 @@ sint32 vfs_read_file(sint32 fd, uint8 *buffer, uint32 count)
   {
     return FS_INVALID_OPERATION;
   }
-
+  
   sint32 result = file_systems[file->device_id]->Read(file->fs_priv, buffer, count);
 
   return result;

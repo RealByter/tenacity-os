@@ -182,8 +182,8 @@ void ext2_firstInit()
 uint32 getInodeData(inode_t inode)
 {
   uint32 size = inode.size;
+printf("surviving\n");
   uint32 data = malloc(size);
-
   if (data == NULL)
   {
     return NULL;
@@ -1016,7 +1016,6 @@ sint32 Read(void *file_data, uint8 *buffer, uint32 count)
   free(content);
 
   data->offset += bytes_read;
-
   return bytes_read;
 }
 

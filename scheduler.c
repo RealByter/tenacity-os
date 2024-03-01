@@ -600,6 +600,8 @@ process_t *get_current_process()
 // //                             (uint32_t)addressSpace, PTE_PRESENT | PTE_WRITABLE);
 // // }
 
+page_directory_t *prev_page_directory = NULL;
+
 uint32 create_process(char *process_name)
 {
 
@@ -648,6 +650,11 @@ uint32 create_process(char *process_name)
     return 0;
   }
   vmm_copy_kernel(addressSpace);
+  prev_page_directory = vmm_get_current_directory();
+  vmm_switch_page_directory(addressSpace);
+  // lapic_map_to_virtual(vmm_get_current_directory());
+  // ioapic_map_to_virtual(vmm_get_current_directory());
+  // fb_map_to_virtual(vmm_get_current_directory());
   /*
     map kernel space into process address space.
     Only needed if creating new address space
@@ -687,12 +694,16 @@ uint32 create_process(char *process_name)
   // printf("size: %d,%d\n", main_thread->image_size,main_thread->image_size / 512);
   for (i = 1; i <= main_thread->image_size / 512; i++)
   {
-    printf("cur: %x\n", memory + 512 * i);
+  printf("printing %d\n", i);
     bytes_read = vfs_read_file(fd, memory + 512 * i, 512);
+  while(1);
     if (bytes_read == 0)
       break;
   }
-  printf("image base: %x, memory: %x\n", nt_headers->OptionalHeader.ImageBase, memory);
+  // printf("image base: %x, memory: %x\n", nt_headers->OptionalHeader.ImageBase, memory);
+
+  
+
   /* map page into address space */
   vmm_map_page(process->page_directory,
                (uint32)memory,
@@ -706,11 +717,16 @@ uint32 create_process(char *process_name)
   {
     /* allocate new frame */
     unsigned char *cur = (unsigned char *)pmm_alloc_block();
+    vmm_map_page(get_current_process(), cur, 0x150000);
+    vmm_flush_tlb_entry(0x150000);
+    cur = 0x150000;
     /* read block */
     int curBlock = 0;
     for (curBlock = 0; curBlock < 8; curBlock++)
     {
       bytes_read = vfs_read_file(fd, cur + 512 * curBlock, 512);
+      while (1)
+        ;
       if (bytes_read == 0)
         break;
     }
@@ -730,6 +746,8 @@ uint32 create_process(char *process_name)
   vmm_map_page(addressSpace,
                (uint32)stack_phys,
                (uint32)stack);
+
+  vmm_switch_page_directory(prev_page_directory);
 
   /* final initialization */
   main_thread->initial_stack = stack;
@@ -792,8 +810,6 @@ extern change_registers(uint16 ax);
 extern ret_to_user(uint32 process_stack, uint32 entry_point);
 extern ret_to_kernel(uint32 process_stack, uint32 entry_point);
 
-page_directory_t* prev_page_directory = NULL;
-
 void execute_process()
 {
   process_t *process = 0;
@@ -822,7 +838,7 @@ void execute_process()
   ioapic_map_to_virtual(vmm_get_current_directory());
   lapic_map_to_virtual(vmm_get_current_directory());
   init_keyboard();
-  
+
   // pmm_load_PDBR((physical_addr)process->page_directory);
   // uint32* ptr = 0x50000000;
   // *ptr = 0xCAFEBABE;

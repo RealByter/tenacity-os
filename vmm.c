@@ -12,11 +12,11 @@ physical_addr current_pdbr = 0;
 
 uint32 page_fault_handler(registers_t *r)
 {
+  while(1);
   serial_write(SERIAL_COM1_BASE, "reached", 7);
   virtual_addr fault_addr = 0;
   asm volatile("mov %%cr2, %0" : "=r"(fault_addr));
   printf("err_code: %x\n", r->err_code);
-
   if (!r->err_code || r->err_code & 2) // read/write to non-present page
   {
     printf("allocating a page in page fault handler for %x\n", fault_addr);
@@ -318,7 +318,7 @@ page_directory_t *vmm_get_current_directory()
 
 void vmm_copy_kernel(page_directory_t *directory)
 {
-  memcpy(directory, vmm_get_current_directory(), sizeof(page_directory_t));
+  memcpy(directory->entries, vmm_get_current_directory()->entries, sizeof(page_directory_t));
   directory->entries[1023] = (uint32)directory | 0x3;
 }
 

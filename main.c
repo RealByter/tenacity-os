@@ -138,11 +138,11 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // asm volatile("mov $0, %%eax\n\t"
   //              "int $128" : : : "%eax");
   
-  // sint32 ret = create_process("proc");
-  // printf("%x\n", ret);
+  sint32 ret = create_process("proc");
+  printf("%x\n", ret);
   // execute_process();
 
-  create_kernel_process(kernel_process);
+  // create_kernel_process(kernel_process);
   execute_process();
   
   // uint32 allocated1 = malloc(128);
