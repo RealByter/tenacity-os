@@ -30,7 +30,7 @@ uint32 page_fault_handler(registers_t *r)
       while (1)
         ;
     }
-    vmm_map_page(vmm_get_current_directory(), page_block, fault_addr);
+    vmm_map_page(page_block, fault_addr);
   }
   else
   {
@@ -102,7 +102,7 @@ void vmm_flush_tlb_entry(virtual_addr addr)
       : [addr] "m"(addr));
 }
 
-void vmm_map_page_with_flags(page_directory_t *page_directory, void *physical, void *virtual, uint32 pde_flags, uint32 pte_flags)
+void vmm_map_page_with_flags(void *physical, void *virtual, uint32 pde_flags, uint32 pte_flags)
 {
   pde *entry = vmm_pde_lookup(virtual);
 
@@ -143,9 +143,9 @@ void vmm_map_page_with_flags(page_directory_t *page_directory, void *physical, v
   vmm_flush_tlb_entry(virtual);
 }
 
-void vmm_map_page(page_directory_t *page_directory, void *physical, void *virtual)
+void vmm_map_page(void *physical, void *virtual)
 {
-  vmm_map_page_with_flags(page_directory, physical, virtual, PDE_PRESENT | PDE_WRITABLE, PTE_PRESENT | PTE_WRITABLE);
+  vmm_map_page_with_flags(physical, virtual, PDE_PRESENT | PDE_WRITABLE, PTE_PRESENT | PTE_WRITABLE);
 }
 
 void init_vmm()
@@ -301,7 +301,7 @@ page_directory_t *vmm_create_address_space()
   }
   else
   {
-    vmm_map_page(vmm_get_current_directory(), directory, 0x2000000);
+    vmm_map_page(directory, 0x2000000);
     directory = 0x2000000;
     memset(directory, 0, sizeof(page_directory_t));
     printf("virtual to physical: %x\n", vmm_virtual_to_physical(directory));

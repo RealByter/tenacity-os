@@ -684,15 +684,13 @@ uint32 create_process(char *process_name)
   asm volatile("jmp breakp");
   asm volatile("breakp:");
   prev_page_directory = vmm_get_current_directory();
-  vmm_switch_page_directory(addressSpace);
-  while (1)
-    ;
+  vmm_switch_page_directory(vmm_virtual_to_physical(addressSpace));
 
   /* copy our 512 block read above and rest of 4k block */
   memory = (unsigned char *)pmm_alloc_blocks(5);
   for (uint32 i = 0; i < 5; i++)
   {
-    vmm_map_page(vmm_get_current_directory(), memory + i * 4096, 0x1500000 + i * 4096);
+    vmm_map_page(memory + i * 4096, 0x1500000 + i * 4096);
   }
   printf("virt to phys: %x\n", vmm_virtual_to_physical(0x1500000));
   memory = 0x1500000;
@@ -714,10 +712,8 @@ uint32 create_process(char *process_name)
   // printf("image base: %x, memory: %x\n", nt_headers->OptionalHeader.ImageBase, memory);
 
   /* map page into address space */
-  vmm_map_page(process->page_directory,
-               (uint32)memory,
-               nt_headers->OptionalHeader.ImageBase);
-  vmm_map_page(process->page_directory, (uint32)memory + 4096, nt_headers->OptionalHeader.ImageBase + 4096);
+  vmm_map_page((uint32)memory, nt_headers->OptionalHeader.ImageBase);
+  vmm_map_page((uint32)memory + 4096, nt_headers->OptionalHeader.ImageBase + 4096);
 
   printf("still standing\n");
 
@@ -728,7 +724,7 @@ uint32 create_process(char *process_name)
   {
     /* allocate new frame */
     unsigned char *cur = (unsigned char *)pmm_alloc_block();
-    vmm_map_page(get_current_process(), cur, 0x1500000);
+    vmm_map_page(cur, 0x1500000);
     vmm_flush_tlb_entry(0x1500000);
     cur = 0x1500000;
     /* read block */
@@ -743,9 +739,7 @@ uint32 create_process(char *process_name)
         break;
     }
     /* map page into process address space */
-    vmm_map_page(process->page_directory,
-                 (uint32)cur,
-                 nt_headers->OptionalHeader.ImageBase + i * 4096);
+    vmm_map_page((uint32)cur, nt_headers->OptionalHeader.ImageBase + i * 4096);
     i++;
   }
 
@@ -755,9 +749,7 @@ uint32 create_process(char *process_name)
   void *stack_phys = (void *)pmm_alloc_block();
 
   /* map user process stack space */
-  vmm_map_page(addressSpace,
-               (uint32)stack_phys,
-               (uint32)stack);
+  vmm_map_page((uint32)stack_phys, (uint32)stack);
 
   vmm_switch_page_directory(prev_page_directory);
 
