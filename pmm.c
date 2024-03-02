@@ -225,6 +225,7 @@ void pmm_load_PDBR(physical_addr addr)
       :
       : "r"(addr)
       : "%eax");
+    printf("still standing\n");
 }
 
 void pmm_enable_paging()

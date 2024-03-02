@@ -998,7 +998,7 @@ sint8 Open(char *file_path, PFILE file, const char *mode)
 
   file->fs_priv = data;
   file->size = data->inode.size;
-  printf("size: %x\n", data->inode.size);
+  printf("size: %x\n", &data->inode.size);
   return 0;
 }
 

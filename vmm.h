@@ -29,12 +29,12 @@ typedef struct page_directory_t
 uint8 vmm_alloc_page(pte* entry);
 void vmm_free_page(pte* entry);
 pte* vmm_pte_lookup(page_table_t* pt, virtual_addr addr);
-pde* vmm_pde_lookup(page_directory_t* pd, virtual_addr addr);
+pde* vmm_pde_lookup(virtual_addr addr);
 uint8 vmm_switch_page_directory(page_directory_t* directory);
 void vmm_flush_tlb_entry(virtual_addr addr);
 void vmm_map_page_with_flags(page_directory_t* page_directory, void* physical, void* virtual, uint32 pde_flags, uint32 pte_flags);
 void vmm_map_page(page_directory_t* page_directory, void* physical, void* virtual);
-void* vmm_virtual_to_physical(page_directory_t* directory, void* virtual);
+void* vmm_virtual_to_physical(void* virtual);
 uint8 vmm_create_page_table(page_directory_t* directory, virtual_addr virtual, uint32 flags);
 void vmm_map_physical_address(page_directory_t* directory, virtual_addr virtual, physical_addr physical, uint32 flags);
 void* vmm_get_physical_address(page_directory_t* directory, virtual_addr virtual);

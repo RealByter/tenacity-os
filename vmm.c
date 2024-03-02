@@ -9,6 +9,7 @@
 page_directory_t *current_directory = (void *)0;
 pte *temp_pte = NULL;
 physical_addr current_pdbr = 0;
+const page_directory_t *recursive_directory = 0xFFFFF000;
 
 uint32 page_fault_handler(registers_t *r)
 {
@@ -74,13 +75,9 @@ pte *vmm_pte_lookup(page_table_t *page_table, virtual_addr addr)
   return 0;
 }
 
-pde *vmm_pde_lookup(page_directory_t *page_directory, virtual_addr addr)
+pde *vmm_pde_lookup(virtual_addr addr)
 {
-  if (page_directory)
-  {
-    return &(page_directory->entries[PAGE_DIRECTORY_INDEX(addr)]);
-  }
-  return 0;
+  return &(recursive_directory->entries[PAGE_DIRECTORY_INDEX(addr)]);
 }
 
 uint8 vmm_switch_page_directory(page_directory_t *directory)
@@ -107,7 +104,7 @@ void vmm_flush_tlb_entry(virtual_addr addr)
 
 void vmm_map_page_with_flags(page_directory_t *page_directory, void *physical, void *virtual, uint32 pde_flags, uint32 pte_flags)
 {
-  pde *entry = vmm_pde_lookup(page_directory, virtual);
+  pde *entry = vmm_pde_lookup(virtual);
 
   uint32 pt_index = PAGE_DIRECTORY_INDEX((uint32) virtual);
 
@@ -234,25 +231,22 @@ void init_vmm()
   // pte fb_check = default_page_table->entries[184];
 }
 
-void *vmm_virtual_to_physical(page_directory_t *directory, void *virtual)
+void *vmm_virtual_to_physical(void *virtual)
 {
-  page_directory_t *page_directory = directory;
-
-  pde *entry = vmm_pde_lookup(page_directory, virtual);
+  pde *entry = vmm_pde_lookup(virtual);
   if (*entry == 0)
   {
     return 0;
   }
 
-  page_table_t *page_table = (page_table_t *)PAGE_GET_PHYSICAL_ADDRESS(*entry);
-  pte page = page_table->entries[PAGE_TABLE_INDEX((uint32) virtual)];
+  pte* page = 0xFFC00000 + PAGE_DIRECTORY_INDEX((uint32)virtual) * PAGE_SIZE + PAGE_TABLE_INDEX((uint32)virtual) * sizeof(uint32);
 
-  if (page == 0)
+  if (*page == 0)
   {
     return 0;
   }
   // printf("entry: %x;%x, page_table: %x, page: %x, frame:%x, virt:%x\n", entry, *entry, page_table, page, pte_get_frame(page), ((uint32) virtual & (PAGE_SIZE - 1)));
-  return pte_get_frame(page) + ((uint32) virtual & (PAGE_SIZE - 1));
+  return pte_get_frame(*page) + ((uint32) virtual & (PAGE_SIZE - 1));
 }
 
 uint8 vmm_create_page_table(page_directory_t *directory, virtual_addr virtual, uint32 flags)
@@ -307,7 +301,10 @@ page_directory_t *vmm_create_address_space()
   }
   else
   {
+    vmm_map_page(vmm_get_current_directory(), directory, 0x2000000);
+    directory = 0x2000000;
     memset(directory, 0, sizeof(page_directory_t));
+    printf("virtual to physical: %x\n", vmm_virtual_to_physical(directory));
     return directory;
   }
 }
@@ -319,8 +316,9 @@ page_directory_t *vmm_get_current_directory()
 
 void vmm_copy_kernel(page_directory_t *directory)
 {
-  memcpy(directory->entries, vmm_get_current_directory()->entries, sizeof(page_directory_t));
-  directory->entries[1023] = (uint32)directory | 0x3;
+  printf("memcpy: %x, %x, %d, %x, %x\n", directory, vmm_get_current_directory(), sizeof(page_directory_t), vmm_virtual_to_physical(0xFFFFF000), vmm_virtual_to_physical(directory));
+  memcpy(directory, recursive_directory, sizeof(page_directory_t));
+  directory->entries[1023] = (uint32)vmm_virtual_to_physical(directory) | 0x3;
 }
 
 void vmm_unmap_page_table(page_directory_t *directory, uint32 virt)

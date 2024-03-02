@@ -2,11 +2,13 @@
 Addr Low: 0xF0000, Addr High: 0x0, Length Low: 0x10000, Length High: 0x0, Type: 2
 Addr Low: 0x100000, Addr High: 0x0, Length Low: 0xBFEE0000, Length High: 0x0, Type: 1
 Addr Low: 0xBFFE0000, Addr High: 0x0, Length Low: 0x20000, Length High: 0x0, Type: 2
+still standing
 Filesystem is EXT2!
-got back: 87, 0xDB20
+still standing
+got back: 87, 0xDB20
 size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x0
-size: 0x2710
-fds: 0x800180E0, 0x800180E0
+size: 0x8003C081
+fds: 0x800180E0, 0x102000
 data: 0x2710
 got back: 10000, 0xDB40
 size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
@@ -14,9 +16,6 @@ size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, nex
 crushed before
 0x5A4D
 magic: 0x5000
-virt to phys: 0x109000
-printing 1, 0, 40
-fds: 0x800180E0, 0x800180E0
-data: 0x1954403
-got back: 26559491, 0x5000000
-size:1836412428;0x6D756E0C, used:0, data: 0xFD40400, curr: 0x8003B000, prev: 0x392112, next: 0x91020000
+virtual to physical: 0x108000
+addressSpace: 0x2000000
+memcpy: 0x2000000, 0x102000, 4096, 0x102000, 0x108000

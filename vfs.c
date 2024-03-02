@@ -77,6 +77,7 @@ sint32 vfs_open_file(char *path, const char *mode)
   }
   file->device_id = device_id;
   file->id = fd_id++;
+
   return fd;
 }
 
