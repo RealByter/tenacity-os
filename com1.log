@@ -9,12 +9,10 @@ still standing
 size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x0
 size: 0x8003C081
 fds: 0x800180E0, 0x102000
-data: 0x2710
 got back: 10000, 0xDB40
 size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
 size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x0
-crushed before
-0x5A4D
+0x5A4D
 magic: 0x5000
 virtual to physical: 0x108000
 addressSpace: 0x2000000
@@ -23,170 +21,131 @@ still standing
 virt to phys: 0x10A000
 printing 1, 0, 40
 fds: 0x800180E0, 0x108000
-data: 0x2710
 got back: 10000, 0xDB40
 size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
 size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
 size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-crushed before
-printing 2, 0, 40
+printing 2, 0, 40
 fds: 0x800180E0, 0x108000
-data: 0x2710
 got back: 10000, 0xDB40
 size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
 size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
 size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-crushed before
-printing 3, 0, 40
+printing 3, 0, 40
 fds: 0x800180E0, 0x108000
-data: 0x2710
 got back: 10000, 0xDB40
 size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
 size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
 size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-crushed before
-printing 4, 0, 40
+printing 4, 0, 40
 fds: 0x800180E0, 0x108000
-data: 0x2710
 got back: 10000, 0xDB40
 size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
 size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
 size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-crushed before
-printing 5, 0, 40
+printing 5, 0, 40
 fds: 0x800180E0, 0x108000
-data: 0x2710
 got back: 10000, 0xDB40
 size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
 size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
 size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-crushed before
-printing 6, 0, 40
+printing 6, 0, 40
 fds: 0x800180E0, 0x108000
-data: 0x2710
 got back: 10000, 0xDB40
 size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
 size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
 size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-crushed before
-printing 7, 0, 40
+printing 7, 0, 40
 fds: 0x800180E0, 0x108000
-data: 0x2710
 got back: 10000, 0xDB40
 size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
 size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
 size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-crushed before
-printing 8, 0, 40
+printing 8, 0, 40
 fds: 0x800180E0, 0x108000
-data: 0x2710
 got back: 10000, 0xDB40
 size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
 size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
 size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-crushed before
-printing 9, 0, 40
+printing 9, 0, 40
 fds: 0x800180E0, 0x108000
-data: 0x2710
 got back: 10000, 0xDB40
 size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
 size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
 size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-crushed before
-printing 10, 0, 40
+printing 10, 0, 40
 fds: 0x800180E0, 0x108000
-data: 0x2710
 got back: 10000, 0xDB40
 size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
 size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
 size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-crushed before
-printing 11, 0, 40
+printing 11, 0, 40
 fds: 0x800180E0, 0x108000
-data: 0x2710
 got back: 10000, 0xDB40
 size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
 size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
 size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-crushed before
-printing 12, 0, 40
+printing 12, 0, 40
 fds: 0x800180E0, 0x108000
-data: 0x2710
 got back: 10000, 0xDB40
 size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
 size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
 size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-crushed before
-printing 13, 0, 40
+printing 13, 0, 40
 fds: 0x800180E0, 0x108000
-data: 0x2710
 got back: 10000, 0xDB40
 size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
 size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
 size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-crushed before
-printing 14, 0, 40
+printing 14, 0, 40
 fds: 0x800180E0, 0x108000
-data: 0x2710
 got back: 10000, 0xDB40
 size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
 size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
 size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-crushed before
-printing 15, 0, 40
+printing 15, 0, 40
 fds: 0x800180E0, 0x108000
-data: 0x2710
 got back: 10000, 0xDB40
 size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
 size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
 size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-crushed before
-printing 16, 0, 40
+printing 16, 0, 40
 fds: 0x800180E0, 0x108000
-data: 0x2710
 got back: 10000, 0xDB40
 size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
 size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
 size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-crushed before
-printing 17, 0, 40
+printing 17, 0, 40
 fds: 0x800180E0, 0x108000
-data: 0x2710
 got back: 10000, 0xDB40
 size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
 size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
 size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-crushed before
-printing 18, 0, 40
+printing 18, 0, 40
 fds: 0x800180E0, 0x108000
-data: 0x2710
 got back: 10000, 0xDB40
 size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
 size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
 size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-crushed before
-printing 19, 0, 40
+printing 19, 0, 40
 fds: 0x800180E0, 0x108000
-data: 0x2710
 got back: 10000, 0xDB40
 size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
 size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
 size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-crushed before
-printing 20, 0, 40
+printing 20, 0, 40
 fds: 0x800180E0, 0x108000
-data: 0x2710
 got back: 10000, 0xDB40
 size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
 size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
 size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-crushed before
-still standing
+still standing
 not crushing
 fds: 0x800180E0, 0x108000
-data: 0x2710
 got back: 10000, 0xDB40
 size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
 size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
 size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-crushed before
+still standing
+0x1
+executing

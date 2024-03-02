@@ -733,8 +733,6 @@ uint32 create_process(char *process_name)
     {
       printf("not crushing\n");
       bytes_read = vfs_read_file(fd, cur + 512 * curBlock, 512);
-      while (1)
-        ;
       if (bytes_read == 0)
         break;
     }
@@ -750,7 +748,6 @@ uint32 create_process(char *process_name)
 
   /* map user process stack space */
   vmm_map_page((uint32)stack_phys, (uint32)stack);
-
   vmm_switch_page_directory(prev_page_directory);
 
   /* final initialization */
@@ -817,6 +814,8 @@ extern ret_to_kernel(uint32 process_stack, uint32 entry_point);
 
 void execute_process()
 {
+  printf("executing\n");
+  while(1);
   process_t *process = 0;
   uint32 entry_point = 0;
   uint32 process_stack = 0;
