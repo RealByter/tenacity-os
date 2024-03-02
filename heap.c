@@ -15,13 +15,14 @@ heap_block_t *head_block = NULL;
 uint8 increase_size()
 {
   physical_addr block = pmm_alloc_block();
+  printf("block: %x\n", block);
   if (!block)
   {
     printf("Failed to allocate a block for the heap\n");
     return 1;
   }
   uint32 general_flags = PTE_PRESENT | PTE_WRITABLE | PTE_DONT_UNMAP;
-  vmm_map_page_with_flags(vmm_get_current_directory(), block, heap_start + size_used, general_flags, general_flags);
+  vmm_map_page_with_flags(block, heap_start + size_used, general_flags, general_flags);
   size_used += 4096;
   return 0;
 }
@@ -100,7 +101,8 @@ heap_block_t *allocate_new_block(uint32 size)
 }
 
 void *malloc(uint32 size)
-{
+{ 
+  printf("heap block: %x, %x\n", &head_block->next, vmm_virtual_to_physical(head_block));
   heap_print_blocks();
   if (heap_size <= 0)
   {

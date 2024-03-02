@@ -2,150 +2,99 @@
 Addr Low: 0xF0000, Addr High: 0x0, Length Low: 0x10000, Length High: 0x0, Type: 2
 Addr Low: 0x100000, Addr High: 0x0, Length Low: 0xBFEE0000, Length High: 0x0, Type: 1
 Addr Low: 0xBFFE0000, Addr High: 0x0, Length Low: 0x20000, Length High: 0x0, Type: 2
-still standing
+still standing pmm
 Filesystem is EXT2!
-still standing
-got back: 87, 0xDB20
-size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x0
+got back: 87, 0xDB20
+heap block: 0x9, 0x0
+block: 0x105000
+heap block: 0x8003B009, 0x8003B000
+size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x0
+block: 0x106000
 size: 0x8003C081
-fds: 0x800180E0, 0x102000
+fds: 0x800180E0, 0x800180E0
+data: 0x2710
 got back: 10000, 0xDB40
+heap block: 0x8003B009, 0x106000
 size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
 size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x0
-0x5A4D
+block: 0x107000
+crushed before
+0x5A4D
 magic: 0x5000
 virtual to physical: 0x108000
-addressSpace: 0x2000000
 memcpy: 0x2000000, 0x102000, 4096, 0x102000, 0x108000
-still standing
-virt to phys: 0x10A000
+----------before------------
+size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
+size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
+size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
+still standing pmm
+-----------after------------
+size:51118080;0x30C0000, used:101, data: 0x65031000, curr: 0x8003B000, prev: 0x52007862, next: 0x261F
+size:0;0x0, used:0, data: 0x0, curr: 0x261F, prev: 0x0, next: 0x0
+new addr space: 0x108000
+heap block: 0x8003B009, 0x106000
+size:51118080;0x30C0000, used:101, data: 0x65031000, curr: 0x8003B000, prev: 0x52007862, next: 0x261F
+size:0;0x0, used:0, data: 0x0, curr: 0x261F, prev: 0x0, next: 0x0
+block: 0x10A000
+ptr: 0x80040813
+virt to phys: 0x10B000
 printing 1, 0, 40
-fds: 0x800180E0, 0x108000
-got back: 10000, 0xDB40
-size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
-size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
-size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-printing 2, 0, 40
-fds: 0x800180E0, 0x108000
-got back: 10000, 0xDB40
-size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
-size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
-size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-printing 3, 0, 40
-fds: 0x800180E0, 0x108000
-got back: 10000, 0xDB40
-size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
-size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
-size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-printing 4, 0, 40
-fds: 0x800180E0, 0x108000
-got back: 10000, 0xDB40
-size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
-size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
-size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-printing 5, 0, 40
-fds: 0x800180E0, 0x108000
-got back: 10000, 0xDB40
-size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
-size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
-size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-printing 6, 0, 40
-fds: 0x800180E0, 0x108000
-got back: 10000, 0xDB40
-size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
-size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
-size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-printing 7, 0, 40
-fds: 0x800180E0, 0x108000
-got back: 10000, 0xDB40
-size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
-size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
-size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-printing 8, 0, 40
-fds: 0x800180E0, 0x108000
-got back: 10000, 0xDB40
-size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
-size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
-size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-printing 9, 0, 40
-fds: 0x800180E0, 0x108000
-got back: 10000, 0xDB40
-size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
-size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
-size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-printing 10, 0, 40
-fds: 0x800180E0, 0x108000
-got back: 10000, 0xDB40
-size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
-size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
-size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-printing 11, 0, 40
-fds: 0x800180E0, 0x108000
-got back: 10000, 0xDB40
-size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
-size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
-size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-printing 12, 0, 40
-fds: 0x800180E0, 0x108000
-got back: 10000, 0xDB40
-size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
-size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
-size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-printing 13, 0, 40
-fds: 0x800180E0, 0x108000
-got back: 10000, 0xDB40
-size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
-size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
-size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-printing 14, 0, 40
-fds: 0x800180E0, 0x108000
-got back: 10000, 0xDB40
-size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
-size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
-size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-printing 15, 0, 40
-fds: 0x800180E0, 0x108000
-got back: 10000, 0xDB40
-size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
-size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
-size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-printing 16, 0, 40
-fds: 0x800180E0, 0x108000
-got back: 10000, 0xDB40
-size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
-size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
-size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-printing 17, 0, 40
-fds: 0x800180E0, 0x108000
-got back: 10000, 0xDB40
-size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
-size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
-size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-printing 18, 0, 40
-fds: 0x800180E0, 0x108000
-got back: 10000, 0xDB40
-size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
-size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
-size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-printing 19, 0, 40
-fds: 0x800180E0, 0x108000
-got back: 10000, 0xDB40
-size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
-size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
-size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-printing 20, 0, 40
-fds: 0x800180E0, 0x108000
-got back: 10000, 0xDB40
-size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
-size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
-size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-still standing
-not crushing
-fds: 0x800180E0, 0x108000
-got back: 10000, 0xDB40
-size:87;0x57, used:0, data: 0x8003B011, curr: 0x8003B000, prev: 0x0, next: 0x8003C068
-size:104;0x68, used:1, data: 0x8003C079, curr: 0x8003C068, prev: 0x8003B000, next: 0x8003D0E1
-size:10000;0x2710, used:0, data: 0x8003D0F2, curr: 0x8003D0E1, prev: 0x8003C068, next: 0x0
-still standing
-0x1
-executing
+fds: 0x800180E0, 0x800180E0
+data: 0xEA007002
+got back: 3925897218, 0x8910200
+heap block: 0x8003B009, 0x106000
+size:51118080;0x30C0000, used:101, data: 0x65031000, curr: 0x8003B000, prev: 0x52007862, next: 0x261F
+size:0;0x0, used:0, data: 0x0, curr: 0x261F, prev: 0x0, next: 0x80040802
+size:32;0x20, used:1, data: 0x80040813, curr: 0x80040802, prev: 0x261F, next: 0x0
+block: 0x111000
+IDE_ERROR: LBA address 0xD600 is greater than the available drive sectors
+IDE_ERROR: LBA address 0xD601 is greater than the available drive sectors
+IDE_ERROR: LBA address 0xD922 is greater than the available drive sectors
+IDE_ERROR: LBA address 0xD923 is greater than the available drive sectors
+IDE_ERROR: LBA address 0x6800 is greater than the available drive sectors
+IDE_ERROR: LBA address 0x6801 is greater than the available drive sectors
+IDE_ERROR: LBA address 0x7042 is greater than the available drive sectors
+IDE_ERROR: LBA address 0x7043 is greater than the available drive sectors
+IDE_ERROR: LBA address 0xE6D2 is greater than the available drive sectors
+IDE_ERROR: LBA address 0xE6D3 is greater than the available drive sectors
+IDE_ERROR: LBA address 0xDEE4 is greater than the available drive sectors
+IDE_ERROR: LBA address 0xDEE5 is greater than the available drive sectors
+IDE_ERROR: LBA address 0xDAC2 is greater than the available drive sectors
+IDE_ERROR: LBA address 0xDAC3 is greater than the available drive sectors
+IDE_ERROR: LBA address 0xDCC2 is greater than the available drive sectors
+IDE_ERROR: LBA address 0xDCC3 is greater than the available drive sectors
+IDE_ERROR: LBA address 0xE440 is greater than the available drive sectors
+IDE_ERROR: LBA address 0xE441 is greater than the available drive sectors
+IDE_ERROR: LBA address 0xD240 is greater than the available drive sectors
+IDE_ERROR: LBA address 0xD241 is greater than the available drive sectors
+IDE_ERROR: LBA address 0x9E88 is greater than the available drive sectors
+IDE_ERROR: LBA address 0x9E89 is greater than the available drive sectors
+IDE_ERROR: LBA address 0xDEDA is greater than the available drive sectors
+IDE_ERROR: LBA address 0xDEDB is greater than the available drive sectors
+IDE_ERROR: LBA address 0x8AA0 is greater than the available drive sectors
+IDE_ERROR: LBA address 0x8AA1 is greater than the available drive sectors
+IDE_ERROR: LBA address 0x9ED8 is greater than the available drive sectors
+IDE_ERROR: LBA address 0x9ED9 is greater than the available drive sectors
+IDE_ERROR: LBA address 0xA000 is greater than the available drive sectors
+IDE_ERROR: LBA address 0xA001 is greater than the available drive sectors
+IDE_ERROR: LBA address 0x8000 is greater than the available drive sectors
+IDE_ERROR: LBA address 0x8001 is greater than the available drive sectors
+IDE_ERROR: LBA address 0xE85C is greater than the available drive sectors
+IDE_ERROR: LBA address 0xE85D is greater than the available drive sectors
+IDE_ERROR: LBA address 0xE45C is greater than the available drive sectors
+IDE_ERROR: LBA address 0xE45D is greater than the available drive sectors
+IDE_ERROR: LBA address 0xC2E8 is greater than the available drive sectors
+IDE_ERROR: LBA address 0xC2E9 is greater than the available drive sectors
+IDE_ERROR: LBA address 0xCA5C is greater than the available drive sectors
+IDE_ERROR: LBA address 0xCA5D is greater than the available drive sectors
+IDE_ERROR: LBA address 0xE4CC is greater than the available drive sectors
+IDE_ERROR: LBA address 0xE4CD is greater than the available drive sectors
+IDE_ERROR: LBA address 0x6000 is greater than the available drive sectors
+IDE_ERROR: LBA address 0x6001 is greater than the available drive sectors
+IDE_ERROR: LBA address 0xD25C is greater than the available drive sectors
+IDE_ERROR: LBA address 0xD25D is greater than the available drive sectors
+IDE_ERROR: LBA address 0xC2E8 is greater than the available drive sectors
+IDE_ERROR: LBA address 0xC2E9 is greater than the available drive sectors
+IDE_ERROR: LBA address 0x8000 is greater than the available drive sectors
+IDE_ERROR: LBA address 0x8001 is greater than the available drive sectors
+crushed before

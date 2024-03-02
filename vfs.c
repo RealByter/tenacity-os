@@ -83,7 +83,7 @@ sint32 vfs_open_file(char *path, const char *mode)
 
 sint32 vfs_read_file(sint32 fd, uint8 *buffer, uint32 count)
 {
-  printf("fds: %x, %x\n", file_descriptors, vmm_virtual_to_physical(vmm_get_current_directory(), file_descriptors));
+  printf("fds: %x, %x\n", file_descriptors, vmm_virtual_to_physical(file_descriptors));
   if (fd < 0 || fd >= MAX_OPENED_FILES)
   {
     return FS_INVALID_FD;

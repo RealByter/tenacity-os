@@ -369,3 +369,13 @@ void vmm_free_physical_from_directory(page_directory_t *directory)
     }
   }
 }
+
+void vmm_print_current_directory()
+{
+  vmm_flush_tlb_entry(0xFFFFF000);
+  for(uint32 i = 0; i < 1024; i++)
+  {
+    printf("%x\n", recursive_directory->entries[i]);
+  }
+  // printf("\n");
+}

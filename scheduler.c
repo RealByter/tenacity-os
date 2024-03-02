@@ -611,8 +611,8 @@ uint32 create_process(char *process_name)
   page_directory_t *addressSpace = 0;
   process_t *process = 0;
   thread_t *main_thread = 0;
-  unsigned char *memory = 0;
-  unsigned char buf[512];
+  uint8 *memory = 0;
+  uint8 buf[512];
   uint32 i = 0;
 
   /* open file */
@@ -633,7 +633,6 @@ uint32 create_process(char *process_name)
   if (!validate_image(buf))
   {
     vfs_close_file(fd);
-    printf("here3\n");
     return 0;
   }
   dos_header = (IMAGE_DOS_HEADER *)buf;
@@ -646,10 +645,8 @@ uint32 create_process(char *process_name)
   if (!addressSpace)
   {
     vfs_close_file(fd);
-    printf("here4\n");
     return 0;
   }
-  printf("addressSpace: %x\n", addressSpace);
   vmm_copy_kernel(addressSpace);
   // lapic_map_to_virtual(vmm_get_current_directory());
   // ioapic_map_to_virtual(vmm_get_current_directory());
@@ -683,9 +680,20 @@ uint32 create_process(char *process_name)
   main_thread->frame.flags = 0x200;
   asm volatile("jmp breakp");
   asm volatile("breakp:");
+  // uint32 ptr_before = malloc(32);
+  // printf("ptr_before: %x\n", ptr_before);
+  // free(ptr_before);
   prev_page_directory = vmm_get_current_directory();
+  printf("----------before------------\n");
+  heap_print_blocks();
+  // vmm_print_current_directory();
   vmm_switch_page_directory(vmm_virtual_to_physical(addressSpace));
-
+  // vmm_print_current_directory();
+  printf("-----------after------------\n");
+  heap_print_blocks();
+  printf("new addr space: %x\n", vmm_virtual_to_physical(addressSpace));
+  uint32 ptr = malloc(32);
+  printf("ptr: %x\n", ptr);
   /* copy our 512 block read above and rest of 4k block */
   memory = (unsigned char *)pmm_alloc_blocks(5);
   for (uint32 i = 0; i < 5; i++)
@@ -705,17 +713,15 @@ uint32 create_process(char *process_name)
   {
     printf("printing %d, %d, %d\n", i, fd, main_thread->image_size / 512);
     bytes_read = vfs_read_file(fd, memory + 512 * i, 512);
-    // while(1);
     if (bytes_read == 0)
       break;
   }
   // printf("image base: %x, memory: %x\n", nt_headers->OptionalHeader.ImageBase, memory);
 
   /* map page into address space */
-  vmm_map_page((uint32)memory, nt_headers->OptionalHeader.ImageBase);
-  vmm_map_page((uint32)memory + 4096, nt_headers->OptionalHeader.ImageBase + 4096);
-
-  printf("still standing\n");
+  vmm_map_page((uint32)vmm_virtual_to_physical(memory), nt_headers->OptionalHeader.ImageBase);
+  printf("mapping memory: %x to: %x\n", nt_headers->OptionalHeader.ImageBase + 4096, (uint32)vmm_virtual_to_physical(memory) + 4096);
+  vmm_map_page((uint32)vmm_virtual_to_physical(memory) + 4096, nt_headers->OptionalHeader.ImageBase + 4096);
 
   /* load and map rest of image */
   i = 2;
@@ -725,19 +731,18 @@ uint32 create_process(char *process_name)
     /* allocate new frame */
     unsigned char *cur = (unsigned char *)pmm_alloc_block();
     vmm_map_page(cur, 0x1500000);
-    vmm_flush_tlb_entry(0x1500000);
     cur = 0x1500000;
     /* read block */
     int curBlock = 0;
     for (curBlock = 0; curBlock < 8; curBlock++)
     {
-      printf("not crushing\n");
       bytes_read = vfs_read_file(fd, cur + 512 * curBlock, 512);
       if (bytes_read == 0)
         break;
     }
     /* map page into process address space */
-    vmm_map_page((uint32)cur, nt_headers->OptionalHeader.ImageBase + i * 4096);
+    printf("mapping to: %x\n", nt_headers->OptionalHeader.ImageBase + i * 4096);
+    vmm_map_page((uint32)vmm_virtual_to_physical(cur), nt_headers->OptionalHeader.ImageBase + i * 4096);
     i++;
   }
 
@@ -770,13 +775,17 @@ uint32 create_kernel_process(void *function)
   uint32 i = 0;
 
   address_space = vmm_create_address_space();
-  while (1)
-    ;
   if (!address_space)
   {
     return 0;
   }
   vmm_copy_kernel(address_space);
+  // prev_page_directory = vmm_get_current_directory();
+  // vmm_switch_page_directory(vmm_virtual_to_physical(address_space));
+  // uint32 ptr = malloc(32);
+  // printf("ptr: %x\n", ptr);
+  // free(ptr);
+  // vmm_switch_page_directory(prev_page_directory);
 
   process = get_current_process();
   process->id = 1;
@@ -815,7 +824,6 @@ extern ret_to_kernel(uint32 process_stack, uint32 entry_point);
 void execute_process()
 {
   printf("executing\n");
-  while(1);
   process_t *process = 0;
   uint32 entry_point = 0;
   uint32 process_stack = 0;
@@ -837,19 +845,18 @@ void execute_process()
   // printf("pagedir: %x\n", process->page_directory);
   // vmm_map_page(process->page_directory, 0x80000000, 0x80000000);
   prev_page_directory = vmm_get_current_directory();
-  vmm_switch_page_directory(process->page_directory);
+  vmm_switch_page_directory(vmm_virtual_to_physical(process->page_directory));
   // Idk why I need to map the manually even though the kernel is copied but I hope that it won't bring trouble further down the road
-  ioapic_map_to_virtual(vmm_get_current_directory());
-  lapic_map_to_virtual(vmm_get_current_directory());
-  init_keyboard();
+  // ioapic_map_to_virtual(vmm_get_current_directory());
+  // lapic_map_to_virtual(vmm_get_current_directory());
+  // init_keyboard();
 
   // pmm_load_PDBR((physical_addr)process->page_directory);
   // uint32* ptr = 0x50000000;
   // *ptr = 0xCAFEBABE;
   // printf("exists\n");
-  // asm volatile("cli");
-  // change_registers(0x23);
-  // asm volatile("sti");
+  change_registers(0x23);
+  asm volatile("sti");
 
   /* execute process in user mode */
   // asm volatile("mov $0x23, %%ax\n\t"
@@ -866,7 +873,8 @@ void execute_process()
   // change_registers(0x23);
   // ret_to_user(process_stack, entry_point);
   // printf("switched space address\n");
-  ret_to_kernel(process_stack, entry_point);
+  ret_to_user(process_stack, entry_point);
+  // ret_to_kernel(process_stack, entry_point);
   // asm volatile("push %0\n\t"
   //              "push %1\n\t"
   //              "jmp %2\n\t" : : "r"(entry_point), "r"(process_stack), "r"(ret_to_user) : "%esp");

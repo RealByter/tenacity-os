@@ -133,7 +133,7 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // *ptr = 0xCAFEBABE;
   // printf("ptr: %x, value: %x\n", ptr, *ptr);
   // printf("virt after: %x\n", vmm_virtual_to_physical(ptr));
-  vmm_switch_page_directory(vmm_get_current_directory());
+  // vmm_switch_page_directory(vmm_get_current_directory());
   install_tss(5, 0x10, 0);
   init_system_api();
   // asm volatile("mov $0, %%eax\n\t"
