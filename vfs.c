@@ -1,5 +1,6 @@
 #include "vfs.h"
 #include "string.h"
+#include "vmm.h"
 
 #define DEFAULT_DEVICE 0
 
@@ -81,6 +82,7 @@ sint32 vfs_open_file(char *path, const char *mode)
 
 sint32 vfs_read_file(sint32 fd, uint8 *buffer, uint32 count)
 {
+  printf("fds: %x, %x\n", file_descriptors, vmm_virtual_to_physical(vmm_get_current_directory(), file_descriptors));
   if (fd < 0 || fd >= MAX_OPENED_FILES)
   {
     return FS_INVALID_FD;
@@ -101,7 +103,7 @@ sint32 vfs_read_file(sint32 fd, uint8 *buffer, uint32 count)
   {
     return FS_INVALID_OPERATION;
   }
-  
+
   sint32 result = file_systems[file->device_id]->Read(file->fs_priv, buffer, count);
 
   return result;

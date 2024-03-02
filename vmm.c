@@ -12,7 +12,8 @@ physical_addr current_pdbr = 0;
 
 uint32 page_fault_handler(registers_t *r)
 {
-  while(1);
+  while (1)
+    ;
   serial_write(SERIAL_COM1_BASE, "reached", 7);
   virtual_addr fault_addr = 0;
   asm volatile("mov %%cr2, %0" : "=r"(fault_addr));
@@ -349,7 +350,7 @@ void vmm_free_physical_from_directory(page_directory_t *directory)
   page_table_t *current_table;
   for (uint32 i = 1; i < 1024; i++) // only until higher half (0x80000000) + There is something at 0;0 for some reason so we're going to ignore that
   {
-    if (directory->entries[i] & PDE_PRESENT && !(directory->entries[i] & PDE_DONT_UNMAP))
+    if (directory->entries[i] & PDE_PRESENT)
     {
       current_table = PAGE_GET_PHYSICAL_ADDRESS(directory->entries[i]);
       for (uint32 j = 0; i < 1024; i++)
@@ -361,9 +362,12 @@ void vmm_free_physical_from_directory(page_directory_t *directory)
         }
         current_table->entries[j] = 0;
       }
-      printf("freed pde\n");
-      pmm_free_block(PAGE_GET_PHYSICAL_ADDRESS(directory->entries[i]));
-      directory->entries[i] = 0;
+      if (!(directory->entries[i] & PDE_DONT_UNMAP))
+      {
+        printf("freed pde\n");
+        pmm_free_block(PAGE_GET_PHYSICAL_ADDRESS(directory->entries[i]));
+        directory->entries[i] = 0;
+      }
     }
   }
 }

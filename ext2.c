@@ -182,7 +182,7 @@ void ext2_firstInit()
 uint32 getInodeData(inode_t inode)
 {
   uint32 size = inode.size;
-printf("surviving\n");
+  printf("got back: %d, %x\n", size, inode);
   uint32 data = malloc(size);
   if (data == NULL)
   {
@@ -998,6 +998,7 @@ sint8 Open(char *file_path, PFILE file, const char *mode)
 
   file->fs_priv = data;
   file->size = data->inode.size;
+  printf("size: %x\n", data->inode.size);
   return 0;
 }
 
@@ -1010,8 +1011,9 @@ sint32 Read(void *file_data, uint8 *buffer, uint32 count)
   {
     bytes_read = bytes_remaining < 0 ? 0 : bytes_remaining; // prevent negative
   }
-
+  // printf("data: %x\n", data->inode.size);
   uint32 content = getInodeData(data->inode); // todo: read only n amount of bytes
+  printf("crushed before\n");
   memcpy(buffer, content + data->offset, bytes_read);
   free(content);
 
