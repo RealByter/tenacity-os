@@ -724,9 +724,9 @@ uint32 create_process(char *process_name)
   {
     /* allocate new frame */
     unsigned char *cur = (unsigned char *)pmm_alloc_block();
-    vmm_map_page(get_current_process(), cur, 0x150000);
-    vmm_flush_tlb_entry(0x150000);
-    cur = 0x150000;
+    vmm_map_page(get_current_process(), cur, 0x1500000);
+    vmm_flush_tlb_entry(0x1500000);
+    cur = 0x1500000;
     /* read block */
     int curBlock = 0;
     for (curBlock = 0; curBlock < 8; curBlock++)
