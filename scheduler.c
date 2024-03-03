@@ -677,7 +677,7 @@ uint32 create_process(char *process_name)
   main_thread->image_size = nt_headers->OptionalHeader.SizeOfImage;
   memset(&main_thread->frame, 0, sizeof(trap_frame_t));
   main_thread->frame.eip = nt_headers->OptionalHeader.AddressOfEntryPoint + nt_headers->OptionalHeader.ImageBase;
-  main_thread->frame.flags = 0x200;
+  main_thread->frame.flags = 0x202;
 
   vmm_copy_kernel(address_space);
   prev_page_directory = vmm_get_current_directory();
@@ -780,7 +780,7 @@ uint32 create_kernel_process(void *function)
   main_thread->stack_limit = (void *)((uint32)main_thread->initial_stack + 4096);
   memset(&main_thread->frame, 0, sizeof(trap_frame_t));
   main_thread->frame.eip = function;
-  main_thread->frame.flags = 0x200;
+  main_thread->frame.flags = 0x202;
   void *stack = (void *)0x81000000; // DONT FORGET WHEN TRYING USER MODE OR MULTIPLE PROCESSES
   // void *stack_phys = (void *)pmm_alloc_block();
 
