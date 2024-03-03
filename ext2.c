@@ -1013,8 +1013,9 @@ sint32 Read(void *file_data, uint8 *buffer, uint32 count)
   }
   printf("data: %x\n", data->inode.size);
   uint32 content = getInodeData(data->inode); // todo: read only n amount of bytes
-  printf("crushed before\n");
+  printf("content: %x, buffer: %x, content + data->offset: %d, bytes_read: %d, data: %x\n", content, buffer, content + data->offset, bytes_read, data->offset);
   memcpy(buffer, content + data->offset, bytes_read);
+  printf("crushed before\n");
   free(content);
 
   data->offset += bytes_read;

@@ -608,12 +608,18 @@ uint32 create_process(char *process_name)
   IMAGE_DOS_HEADER *dos_header = 0;
   IMAGE_NT_HEADERS *nt_headers = 0;
   sint32 fd;
-  page_directory_t *addressSpace = 0;
+  page_directory_t *address_space = 0;
   process_t *process = 0;
   thread_t *main_thread = 0;
   uint8 *memory = 0;
   uint8 buf[512];
   uint32 i = 0;
+
+  address_space = vmm_create_address_space();
+  if (!address_space)
+  {
+    return 0;
+  }
 
   /* open file */
   fd = vfs_open_file(process_name, "r");
@@ -641,13 +647,13 @@ uint32 create_process(char *process_name)
 
   /* get process virtual address space */
   //        addressSpace = vmmngr_createAddressSpace ();
-  addressSpace = vmm_create_address_space();
-  if (!addressSpace)
-  {
-    vfs_close_file(fd);
-    return 0;
-  }
-  vmm_copy_kernel(addressSpace);
+  // addressSpace = vmm_create_address_space();
+  // if (!addressSpace)
+  // {
+  //   vfs_close_file(fd);
+  //   return 0;
+  // }
+  // vmm_copy_kernel(addressSpace);
   // lapic_map_to_virtual(vmm_get_current_directory());
   // ioapic_map_to_virtual(vmm_get_current_directory());
   // fb_map_to_virtual(vmm_get_current_directory());
@@ -660,7 +666,7 @@ uint32 create_process(char *process_name)
   /* create PCB */
   process = get_current_process();
   process->id = 1;
-  process->page_directory = addressSpace;
+  process->page_directory = address_space;
   process->priority = 1;
   process->status = RUNNING;
   process->thread_count = 1;
@@ -683,17 +689,10 @@ uint32 create_process(char *process_name)
   // uint32 ptr_before = malloc(32);
   // printf("ptr_before: %x\n", ptr_before);
   // free(ptr_before);
+  vmm_copy_kernel(address_space);
   prev_page_directory = vmm_get_current_directory();
-  printf("----------before------------\n");
-  heap_print_blocks();
-  // vmm_print_current_directory();
-  vmm_switch_page_directory(vmm_virtual_to_physical(addressSpace));
-  // vmm_print_current_directory();
-  printf("-----------after------------\n");
-  heap_print_blocks();
-  printf("new addr space: %x\n", vmm_virtual_to_physical(addressSpace));
-  uint32 ptr = malloc(32);
-  printf("ptr: %x\n", ptr);
+  vmm_switch_page_directory(vmm_virtual_to_physical(address_space));
+
   /* copy our 512 block read above and rest of 4k block */
   memory = (unsigned char *)pmm_alloc_blocks(5);
   for (uint32 i = 0; i < 5; i++)

@@ -9,21 +9,22 @@
 
 void *heap_start = NULL;
 uint32 heap_size = 0;
-unsigned long size_used = 0;
+uint32 size_used = 0;
 heap_block_t *head_block = NULL;
 
 uint8 increase_size()
 {
   physical_addr block = pmm_alloc_block();
-  printf("block: %x\n", block);
+  printf("increasing block: %x, size: %d, heap_size: %d\n", block, size_used, heap_size);
   if (!block)
   {
     printf("Failed to allocate a block for the heap\n");
     return 1;
   }
   uint32 general_flags = PTE_PRESENT | PTE_WRITABLE | PTE_DONT_UNMAP;
-  vmm_map_page_with_flags(block, heap_start + size_used, general_flags, general_flags);
-  size_used += 4096;
+  vmm_map_page_with_flags(block, heap_start + heap_size, general_flags, general_flags);
+  // printf("inc virt to phys: %x\n", heap_start);
+  heap_size += 4096;
   return 0;
 }
 
@@ -35,9 +36,10 @@ void init_heap(void *start_addr)
 void *brk(uint32 size)
 {
   void *addr = NULL;
-  while (size <= 0 || heap_size - size_used <= size + sizeof(heap_block_t))
+  while (heap_size - size_used <= size + sizeof(heap_block_t))
   {
-    uint8 error = increase_size(0);
+    printf("from brk: heap_size: %d, size_used: %d, size: %d, left_size: %d, right side: %d\n", heap_size, size_used, size, heap_size - size_used, size + sizeof(heap_block_t));
+    uint8 error = increase_size();
     if (error)
     {
       return NULL;
@@ -46,6 +48,7 @@ void *brk(uint32 size)
 
   addr = heap_start + size_used;
   size_used += size + sizeof(heap_block_t);
+  printf("increasing size: %d\n", size_used);
   return addr;
 }
 
@@ -74,8 +77,10 @@ heap_block_t *worst_fit(int size)
       fit->metadata.used = USED;
       return fit;
     }
+
     fit = fit->next;
   }
+
   return NULL;
 }
 
@@ -101,8 +106,8 @@ heap_block_t *allocate_new_block(uint32 size)
 }
 
 void *malloc(uint32 size)
-{ 
-  printf("heap block: %x, %x\n", &head_block->next, vmm_virtual_to_physical(head_block));
+{
+  printf("heap block: %x, %x, size used: %d\n", &head_block->next, vmm_virtual_to_physical(head_block), size_used);
   heap_print_blocks();
   if (heap_size <= 0)
   {
@@ -121,6 +126,8 @@ void *malloc(uint32 size)
     head_block->next = NULL;
     head_block->prev = NULL;
     head_block->data = (uint8 *)head_block + sizeof(heap_block_t);
+    heap_print_blocks();
+    printf("size after first malloc: %d\n", size_used);
     return head_block->data;
   }
   else
@@ -133,10 +140,12 @@ void *malloc(uint32 size)
       {
         return NULL;
       }
+      heap_print_blocks();
       return new_block->data;
     }
     else
     {
+      heap_print_blocks();
       return worst->data;
     }
   }
