@@ -385,15 +385,12 @@ uint8 validate_image(void *image)
 
   /* validate program file */
   dosHeader = (IMAGE_DOS_HEADER *)image;
-  printf("%x\n", dosHeader->e_magic);
   if (dosHeader->e_magic != IMAGE_DOS_SIGNATURE)
   {
-    printf("here1\n");
     return 0;
   }
   if (dosHeader->e_lfanew == 0)
   {
-    printf("here2\n");
     return 0;
   }
 
@@ -625,12 +622,10 @@ uint32 create_process(char *process_name)
   fd = vfs_open_file(process_name, "r");
   if (fd == FS_INVALID)
   {
-    printf("here1\n");
     return 0;
   }
   if (fd == FS_DIRECTORY)
   {
-    printf("here2\n");
     return 0;
   }
 
@@ -643,7 +638,6 @@ uint32 create_process(char *process_name)
   }
   dos_header = (IMAGE_DOS_HEADER *)buf;
   nt_headers = (IMAGE_NT_HEADERS *)(dos_header->e_lfanew + (uint32)buf);
-  printf("magic: %x\n", nt_headers->OptionalHeader.SizeOfImage);
 
   /* get process virtual address space */
   //        addressSpace = vmmngr_createAddressSpace ();
@@ -684,11 +678,7 @@ uint32 create_process(char *process_name)
   memset(&main_thread->frame, 0, sizeof(trap_frame_t));
   main_thread->frame.eip = nt_headers->OptionalHeader.AddressOfEntryPoint + nt_headers->OptionalHeader.ImageBase;
   main_thread->frame.flags = 0x200;
-  asm volatile("jmp breakp");
-  asm volatile("breakp:");
-  // uint32 ptr_before = malloc(32);
-  // printf("ptr_before: %x\n", ptr_before);
-  // free(ptr_before);
+
   vmm_copy_kernel(address_space);
   prev_page_directory = vmm_get_current_directory();
   vmm_switch_page_directory(vmm_virtual_to_physical(address_space));
@@ -699,7 +689,6 @@ uint32 create_process(char *process_name)
   {
     vmm_map_page(memory + i * 4096, 0x1500000 + i * 4096);
   }
-  printf("virt to phys: %x\n", vmm_virtual_to_physical(0x1500000));
   memory = 0x1500000;
   memset(memory, 0, 4096 * 5);
   memcpy(memory, buf, 512);
@@ -707,19 +696,15 @@ uint32 create_process(char *process_name)
   uint32 bytes_read = 0;
   ;
   /* load image into memory */
-  // printf("size: %d,%d\n", main_thread->image_size,main_thread->image_size / 512);
   for (i = 1; i <= main_thread->image_size / 512; i++)
   {
-    printf("printing %d, %d, %d\n", i, fd, main_thread->image_size / 512);
     bytes_read = vfs_read_file(fd, memory + 512 * i, 512);
     if (bytes_read == 0)
       break;
   }
-  // printf("image base: %x, memory: %x\n", nt_headers->OptionalHeader.ImageBase, memory);
 
   /* map page into address space */
   vmm_map_page((uint32)vmm_virtual_to_physical(memory), nt_headers->OptionalHeader.ImageBase);
-  printf("mapping memory: %x to: %x\n", nt_headers->OptionalHeader.ImageBase + 4096, (uint32)vmm_virtual_to_physical(memory) + 4096);
   vmm_map_page((uint32)vmm_virtual_to_physical(memory) + 4096, nt_headers->OptionalHeader.ImageBase + 4096);
 
   /* load and map rest of image */
@@ -740,7 +725,6 @@ uint32 create_process(char *process_name)
         break;
     }
     /* map page into process address space */
-    printf("mapping to: %x\n", nt_headers->OptionalHeader.ImageBase + i * 4096);
     vmm_map_page((uint32)vmm_virtual_to_physical(cur), nt_headers->OptionalHeader.ImageBase + i * 4096);
     i++;
   }
@@ -779,12 +763,6 @@ uint32 create_kernel_process(void *function)
     return 0;
   }
   vmm_copy_kernel(address_space);
-  // prev_page_directory = vmm_get_current_directory();
-  // vmm_switch_page_directory(vmm_virtual_to_physical(address_space));
-  // uint32 ptr = malloc(32);
-  // printf("ptr: %x\n", ptr);
-  // free(ptr);
-  // vmm_switch_page_directory(prev_page_directory);
 
   process = get_current_process();
   process->id = 1;
@@ -811,7 +789,6 @@ uint32 create_kernel_process(void *function)
   main_thread->initial_stack = (uint32)stack + 4096;
   main_thread->frame.esp = main_thread->initial_stack;
   main_thread->frame.ebp = main_thread->frame.esp;
-  // printf("stack_phys: %x\n", stack_phys);
 
   return process->id;
 }
@@ -840,84 +817,27 @@ void execute_process()
 
   /* switch to process address space */
   asm volatile("cli");
-  // printf("proc_stack: %x,%x, entry_point: %x,%x\n", process_stack, vmm_virtual_to_physical(process->page_directory, process_stack), entry_point, vmm_virtual_to_physical(process->page_directory, entry_point));
-  // printf("pagedir: %x\n", process->page_directory);
-  // vmm_map_page(process->page_directory, 0x80000000, 0x80000000);
   prev_page_directory = vmm_get_current_directory();
   vmm_switch_page_directory(vmm_virtual_to_physical(process->page_directory));
-  // Idk why I need to map the manually even though the kernel is copied but I hope that it won't bring trouble further down the road
-  // ioapic_map_to_virtual(vmm_get_current_directory());
-  // lapic_map_to_virtual(vmm_get_current_directory());
-  // init_keyboard();
 
-  // pmm_load_PDBR((physical_addr)process->page_directory);
-  // uint32* ptr = 0x50000000;
-  // *ptr = 0xCAFEBABE;
-  // printf("exists\n");
   change_registers(0x23);
   asm volatile("sti");
 
-  /* execute process in user mode */
-  // asm volatile("mov $0x23, %%ax\n\t"
-  //              "mov %%ax, %%ds\n\t"
-  //              "mov %%ax, %%es\n\t"
-  //              "mov %%ax, %%fs\n\t"
-  //              "mov %%ax, %%gs\n\t"
-  //              "push $0x23\n\t"
-  //              "push %0\n\t"
-  //              "push 0x200\n\t"
-  //              "push $0x1b\n\t"
-  //              "push %1\n\t"
-  //              "iretd" : : "r"(process_stack), "r"(entry_point) : "%ax", "%ds", "%es", "%fs", "gs");
-  // change_registers(0x23);
-  // ret_to_user(process_stack, entry_point);
-  // printf("switched space address\n");
   ret_to_user(process_stack, entry_point);
   // ret_to_kernel(process_stack, entry_point);
-  // asm volatile("push %0\n\t"
-  //              "push %1\n\t"
-  //              "jmp %2\n\t" : : "r"(entry_point), "r"(process_stack), "r"(ret_to_user) : "%esp");
-  // asm volatile(
-  //     "push $0x23\n\t"
-  //     "push %0\n\t"
-  //     "push 0x200\n\t"
-  //     "push $0x1b\n\t"
-  //     "push %1\n\t"
-  //     "iretd" : : "r"(process_stack), "r"(entry_point));
-  // __asm {
-  //               mov     ax, 0x23		; user mode data selector is 0x20 (GDT entry 3). Also sets RPL to 3
-  //               mov     ds, ax
-  //               mov     es, ax
-  //               mov     fs, ax
-  //               mov     gs, ax
-  //               ;
-  //               ; create stack frame
-  //               ;
-  //               push   0x23			; SS, notice it uses same selector as above
-  //               push   [procStack]		; stack
-  //               push    0x200			; EFLAGS
-  //               push    0x1b			; CS, user mode code selector is 0x18. With RPL 3 this is 0x1b
-  //               push    [entryPoint]	; EIP
-  //               iretd
-  // }
 }
 
 extern void return_to_main();
 
 void terminate_process()
 {
-  // printf("returning\n");
   process_t *cur = &current_process;
   if (cur->id == PROCESS_INVALID_ID)
     return;
 
-  /* release threads */
   int i = 0;
   thread_t *p_thread = &cur->threads[i];
 
-  /* get physical address of stack */
-  // page_directory_t* prev_page_directory = cur->page_directory;
-  // cur->page_directory = 0xFFFFFFFD;
   void *stack_frame = vmm_virtual_to_physical((uint32)p_thread->initial_stack);
 
   /* unmap and release stack memory */
@@ -958,6 +878,5 @@ void terminate_process()
   return_to_main();
 
   printf("Exit command recieved; demo halted\n");
-  for (;;)
-    ;
+  while(1);
 }

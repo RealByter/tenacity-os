@@ -304,7 +304,6 @@ page_directory_t *vmm_create_address_space()
     vmm_map_page(directory, 0x2000000);
     directory = 0x2000000;
     memset(directory, 0, sizeof(page_directory_t));
-    printf("virtual to physical: %x\n", vmm_virtual_to_physical(directory));
     return directory;
   }
 }
@@ -316,7 +315,6 @@ page_directory_t *vmm_get_current_directory()
 
 void vmm_copy_kernel(page_directory_t *directory)
 {
-  printf("memcpy: %x, %x, %d, %x, %x\n", directory, vmm_get_current_directory(), sizeof(page_directory_t), vmm_virtual_to_physical(0xFFFFF000), vmm_virtual_to_physical(directory));
   memcpy(directory, recursive_directory, sizeof(page_directory_t));
   directory->entries[1023] = (uint32)vmm_virtual_to_physical(directory) | 0x3;
 }

@@ -44,7 +44,7 @@ int main(multiboot_info_t *mbd, uint32 magic)
   for (uint8 i = sizeof(multiboot_memory_map_t); i < mbd->mmap_length - sizeof(multiboot_memory_map_t); i += sizeof(multiboot_memory_map_t))
   {
     multiboot_memory_map_t *mmmt = (multiboot_memory_map_t *)(mbd->mmap_addr + i);
-    printf("Addr Low: %x, Addr High: %x, Length Low: %x, Length High: %x, Type: %d\n", mmmt->addr_low, mmmt->addr_high, mmmt->len_low, mmmt->len_high, mmmt->type);
+    // printf("Addr Low: %x, Addr High: %x, Length Low: %x, Length High: %x, Type: %d\n", mmmt->addr_low, mmmt->addr_high, mmmt->len_low, mmmt->len_high, mmmt->type);
     if (mmmt->type == MULTIBOOT_MEMORY_AVAILABLE)
     {
       pmm_init_region(mmmt->addr_low, mmmt->len_low);
@@ -140,7 +140,7 @@ int main(multiboot_info_t *mbd, uint32 magic)
   //              "int $128" : : : "%eax");
   
   sint32 ret = create_process("proc");
-  printf("%x\n", ret);
+  // printf("%x\n", ret);
   // execute_process();
 
   // create_kernel_process(kernel_process);

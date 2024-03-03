@@ -15,7 +15,6 @@ heap_block_t *head_block = NULL;
 uint8 increase_size()
 {
   physical_addr block = pmm_alloc_block();
-  printf("increasing block: %x, size: %d, heap_size: %d\n", block, size_used, heap_size);
   if (!block)
   {
     printf("Failed to allocate a block for the heap\n");
@@ -23,7 +22,6 @@ uint8 increase_size()
   }
   uint32 general_flags = PTE_PRESENT | PTE_WRITABLE | PTE_DONT_UNMAP;
   vmm_map_page_with_flags(block, heap_start + heap_size, general_flags, general_flags);
-  // printf("inc virt to phys: %x\n", heap_start);
   heap_size += 4096;
   return 0;
 }
@@ -38,7 +36,6 @@ void *brk(uint32 size)
   void *addr = NULL;
   while (heap_size - size_used <= size + sizeof(heap_block_t))
   {
-    printf("from brk: heap_size: %d, size_used: %d, size: %d, left_size: %d, right side: %d\n", heap_size, size_used, size, heap_size - size_used, size + sizeof(heap_block_t));
     uint8 error = increase_size();
     if (error)
     {
@@ -48,7 +45,6 @@ void *brk(uint32 size)
 
   addr = heap_start + size_used;
   size_used += size + sizeof(heap_block_t);
-  printf("increasing size: %d\n", size_used);
   return addr;
 }
 
@@ -107,8 +103,6 @@ heap_block_t *allocate_new_block(uint32 size)
 
 void *malloc(uint32 size)
 {
-  printf("heap block: %x, %x, size used: %d\n", &head_block->next, vmm_virtual_to_physical(head_block), size_used);
-  heap_print_blocks();
   if (heap_size <= 0)
   {
     uint8 error = increase_size();
@@ -126,8 +120,6 @@ void *malloc(uint32 size)
     head_block->next = NULL;
     head_block->prev = NULL;
     head_block->data = (uint8 *)head_block + sizeof(heap_block_t);
-    heap_print_blocks();
-    printf("size after first malloc: %d\n", size_used);
     return head_block->data;
   }
   else
@@ -140,12 +132,10 @@ void *malloc(uint32 size)
       {
         return NULL;
       }
-      heap_print_blocks();
       return new_block->data;
     }
     else
     {
-      heap_print_blocks();
       return worst->data;
     }
   }
