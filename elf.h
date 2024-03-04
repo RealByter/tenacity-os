@@ -59,4 +59,4 @@ enum Elf_Type
 #define EM_386 (3)     // x86 Machine Type
 #define EV_CURRENT (1) // ELF Current Version
 
-// bool elf_check_file(Elf32_Ehdr *hdr);
+uint8 elf_check_file(Elf32_Ehdr *hdr);

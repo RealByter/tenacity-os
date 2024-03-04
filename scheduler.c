@@ -7,6 +7,7 @@
 #include "image.h"
 #include "vfs.h"
 #include "user_interface.h"
+#include "elf.h"
 
 thread_control_block_t *current_tasks_TCB[NUM_OF_CORES]; // Each index corresponds to a core id
 thread_control_block_t *first_high_priority_task_TCB;
@@ -631,7 +632,12 @@ uint32 create_process(char *process_name)
 
   /* read 512 bytes into buffer */
   vfs_read_file(fd, buf, 512);
-  if (!validate_image(buf))
+  // if (!validate_image(buf))
+  // {
+  //   vfs_close_file(fd);
+  //   return 0;
+  // }
+  if(!elf_check_file(buf))
   {
     vfs_close_file(fd);
     return 0;
