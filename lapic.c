@@ -3,7 +3,6 @@
 #include "serial_port.h"
 #include "isr.h"
 #include "scheduler.h"
-#include "vmm.h"
 
 uint32 LAPIC_BASE_ADDRESS = 0;
 extern uint32 LAPIC_BASE_ADDRESS;
@@ -116,9 +115,9 @@ void initialize_cores()
     {
       __asm__ __volatile__("pause" : : : "memory");
     } while (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) & (1 << 12)); // wait for delivery
-    printf("before%d",j);
+    printf("before%d", j);
     wait_ticks(2); // wait 200 usec
-    printf("after%d",j);
+    printf("after%d", j);
   }
   printf("finished");
 }
@@ -133,7 +132,8 @@ void init_lapic()
   // disable_timer();
 }
 
-void lapic_map_to_virtual()
+void lapic_map_to_virtual(page_directory_t *directory)
 {
-  vmm_map_page(LAPIC_BASE_ADDRESS, LAPIC_BASE_ADDRESS);
+  uint32 general_flags = PTE_PRESENT | PTE_WRITABLE | PTE_DONT_UNMAP;
+  vmm_map_page_with_flags(LAPIC_BASE_ADDRESS, LAPIC_BASE_ADDRESS, general_flags, general_flags);
 }

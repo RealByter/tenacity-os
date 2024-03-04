@@ -14,7 +14,8 @@ enum PTE_FLAGS
   PTE_PAT = 0x80,
   PTE_CPU_GLOBAL = 0x100,
   PTE_LV4_GLOBAL = 0x200,
-  PTE_FRAME = 0x7FFFF000 
+  PTE_DONT_UNMAP = 0x800,
+  PTE_FRAME = 0xFFFFF000 
 };
 
 typedef uint32 pte;

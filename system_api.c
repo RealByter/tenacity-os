@@ -2,14 +2,17 @@
 #include "isr.h"
 #include "user_interface.h"
 #include "vfs.h"
+#include "scheduler.h"
 
-#define MAX_SYSTEM_CALLS 8
+#define MAX_SYSTEM_CALLS 9
 
 void *syscalls[MAX_SYSTEM_CALLS];
 
 uint32 service_dispatcher(registers_t *r)
 {
   uint32 i = r->eax;
+  vmm_flush_tlb_entry(0x900b8000); // not sure why it is needed and why specifically here but it fixes the issue
+  // printf(""); // this was the alternative to the above 
   if (i < MAX_SYSTEM_CALLS && syscalls[i] != 0)
   {
     void *syscall = syscalls[i];
@@ -18,6 +21,7 @@ uint32 service_dispatcher(registers_t *r)
                  "add $4, %%esp\n\t" : : "r"((uint32)r + sizeof(registers_t)), "r"(syscall) : "%esp");
     asm volatile("mov %%eax, %0" : "=r"(r->eax));
   }
+  serial_write(SERIAL_COM1_BASE, "ending", 6);
 }
 
 sint32 open(void *params)
@@ -104,5 +108,6 @@ void init_system_api()
   set_syscall(5, lseek);
   set_syscall(6, mkdir);
   set_syscall(7, unlink);
+  set_syscall(8, terminate_process);
   register_interrupt_handler(0x80, service_dispatcher);
 }

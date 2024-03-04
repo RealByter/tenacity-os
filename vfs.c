@@ -1,5 +1,6 @@
 #include "vfs.h"
 #include "string.h"
+#include "vmm.h"
 
 #define DEFAULT_DEVICE 0
 
@@ -76,6 +77,7 @@ sint32 vfs_open_file(char *path, const char *mode)
   }
   file->device_id = device_id;
   file->id = fd_id++;
+
   return fd;
 }
 

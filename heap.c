@@ -9,7 +9,7 @@
 
 void *heap_start = NULL;
 uint32 heap_size = 0;
-unsigned long size_used = 0;
+uint32 size_used = 0;
 heap_block_t *head_block = NULL;
 
 uint8 increase_size()
@@ -20,8 +20,9 @@ uint8 increase_size()
     printf("Failed to allocate a block for the heap\n");
     return 1;
   }
-  vmm_map_page(block, heap_start + size_used);
-  size_used += 4096;
+  uint32 general_flags = PTE_PRESENT | PTE_WRITABLE | PTE_DONT_UNMAP;
+  vmm_map_page_with_flags(block, heap_start + heap_size, general_flags, general_flags);
+  heap_size += 4096;
   return 0;
 }
 
@@ -33,9 +34,9 @@ void init_heap(void *start_addr)
 void *brk(uint32 size)
 {
   void *addr = NULL;
-  while (size <= 0 || heap_size - size_used <= size + sizeof(heap_block_t))
+  while (heap_size - size_used <= size + sizeof(heap_block_t))
   {
-    uint8 error = increase_size(0);
+    uint8 error = increase_size();
     if (error)
     {
       return NULL;
@@ -61,7 +62,7 @@ heap_block_t *worst_fit(int size)
         next->metadata.size = fit->metadata.size - size - sizeof(heap_block_t);
         next->next = fit->next;
         next->prev = fit;
-        next->data = (uint8*)next + sizeof(heap_block_t);
+        next->data = (uint8 *)next + sizeof(heap_block_t);
         fit->next = next;
         if (next->next != NULL)
         {
@@ -72,8 +73,10 @@ heap_block_t *worst_fit(int size)
       fit->metadata.used = USED;
       return fit;
     }
+
     fit = fit->next;
   }
+
   return NULL;
 }
 
@@ -85,6 +88,10 @@ heap_block_t *allocate_new_block(uint32 size)
     temp = temp->next;
   }
   heap_block_t *new_block = (heap_block_t *)brk(size);
+  if (!new_block)
+  {
+    return NULL;
+  }
   new_block->metadata.used = USED;
   new_block->metadata.size = size;
   new_block->data = (uint8 *)new_block + sizeof(heap_block_t);
@@ -96,7 +103,7 @@ heap_block_t *allocate_new_block(uint32 size)
 
 void *malloc(uint32 size)
 {
-  if (size <= 0)
+  if (heap_size <= 0)
   {
     uint8 error = increase_size();
     if (error)
@@ -121,6 +128,10 @@ void *malloc(uint32 size)
     if (worst == NULL)
     {
       heap_block_t *new_block = allocate_new_block(size);
+      if (!new_block)
+      {
+        return NULL;
+      }
       return new_block->data;
     }
     else
@@ -162,7 +173,7 @@ void free(void *ptr)
   }
   else if (heap_block->next != NULL && heap_block->next->metadata.used == FREE)
   {
-    heap_block_t *next_block = heap_block->next;  
+    heap_block_t *next_block = heap_block->next;
     heap_block->metadata.size += next_block->metadata.size + sizeof(heap_block_t);
     heap_block->next = next_block->next;
     if (next_block->next != NULL)
