@@ -92,10 +92,38 @@ enum ShT_Attributes
   SHF_ALLOC = 0x02  // Exists in memory
 };
 
+typedef struct
+{
+  Elf32_Word st_name;
+  Elf32_Addr st_value;
+  Elf32_Word st_size;
+  uint8 st_info;
+  uint8 st_other;
+  Elf32_Half st_shndx;
+} Elf32_Sym;
+
+#define ELF32_ST_BIND(INFO) ((INFO) >> 4)
+#define ELF32_ST_TYPE(INFO) ((INFO) & 0x0F)
+
+enum StT_Bindings
+{
+  STB_LOCAL = 0,  // Local scope
+  STB_GLOBAL = 1, // Global scope
+  STB_WEAK = 2    // Weak, (ie. __attribute__((weak)))
+};
+
+enum StT_Types
+{
+  STT_NOTYPE = 0, // No type
+  STT_OBJECT = 1, // Variables, arrays, etc.
+  STT_FUNC = 2    // Methods or functions
+};
+
 uint8 elf_check_file(Elf32_Ehdr *hdr);
 uint8 elf_check_supported(Elf32_Ehdr *hdr);
 void *elf_load_rel(Elf32_Ehdr *hdr);
 Elf32_Shdr *elf_sheader(Elf32_Ehdr *hdr);
-Elf32_Shdr *elf_section(Elf32_Ehdr *hdr, uint32 i);
+Elf32_Shdr *elf_section(Elf32_Ehdr *hdr, sint32 i);
 char *elf_str_table(Elf32_Ehdr *hdr);
 char *elf_lookup_string(Elf32_Ehdr *hdr, int offset);
+sint32 elf_get_symval(Elf32_Ehdr *hdr, int table, uint32 i);

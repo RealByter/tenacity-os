@@ -91,7 +91,7 @@ Elf32_Shdr *elf_sheader(Elf32_Ehdr *hdr)
   return (Elf32_Shdr *)((int)hdr + hdr->e_shoff);
 }
 
-Elf32_Shdr *elf_section(Elf32_Ehdr *hdr, uint32 i)
+Elf32_Shdr *elf_section(Elf32_Ehdr *hdr, sint32 i)
 {
   return &elf_sheader(hdr)[i];
 }
@@ -113,4 +113,67 @@ char *elf_lookup_string(Elf32_Ehdr *hdr, int offset)
     return NULL;
   }
   return strtab + offset;
+}
+
+void *elf_lookup_symbol(const char *name)
+{
+  return NULL;
+}
+
+sint32 elf_get_symval(Elf32_Ehdr *hdr, sint32 table, uint32 i)
+{
+  if (table == SHN_UNDEF || i == SHN_UNDEF)
+  {
+    return 0;
+  }
+  Elf32_Shdr *symtab = elf_section(hdr, table);
+
+  uint32 symtab_entries = symtab->sh_size / symtab->sh_entsize;
+  if (i >= symtab_entries)
+  {
+    printf("Symbol Index out of Range (%d:%u).\n", table, i);
+    return ELF_RELOC_ERR;
+  }
+
+  sint32 symaddr = (sint32)hdr + symtab->sh_offset;
+  Elf32_Sym *symbol = &((Elf32_Sym *)symaddr)[i];
+
+  if (symbol->st_shndx == SHN_UNDEF)
+  {
+    // External symbol, lookup value
+    Elf32_Shdr *strtab = elf_section(hdr, symtab->sh_link);
+    const char *name = (const char *)hdr + strtab->sh_offset + symbol->st_name;
+
+    void *target = elf_lookup_symbol(name);
+
+    if (target == NULL)
+    {
+      // Extern symbol not found
+      if (ELF32_ST_BIND(symbol->st_info) & STB_WEAK)
+      {
+        // Weak symbol initialized as 0
+        return 0;
+      }
+      else
+      {
+        ERROR("Undefined External Symbol : %s.\n", name);
+        return ELF_RELOC_ERR;
+      }
+    }
+    else
+    {
+      return (sint32)target;
+    }
+  }
+  else if (symbol->st_shndx == SHN_ABS)
+  {
+    // Absolute symbol
+    return symbol->st_value;
+  }
+  else
+  {
+    // Internally defined symbol
+    Elf32_Shdr *target = elf_section(hdr, symbol->st_shndx);
+    return (sint32)hdr + symbol->st_value + target->sh_offset;
+  }
 }
