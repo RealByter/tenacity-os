@@ -63,5 +63,54 @@ uint8 elf_check_supported(Elf32_Ehdr *hdr)
     printf("Unsupported ELF File type: %x.\n", hdr->e_type);
     return 0;
   }
+  printf("type: %x\n", hdr->e_type);
   return 1;
+}
+
+void *elf_load_rel(Elf32_Ehdr *hdr)
+{
+  uint32 result;
+  result = elf_load_stage1(hdr);
+  if (result == ELF_RELOC_ERR)
+  {
+    printf("Unable to load ELF file.\n");
+    return NULL;
+  }
+  result = elf_load_stage2(hdr);
+  if (result == ELF_RELOC_ERR)
+  {
+    printf("Unable to load ELF file.\n");
+    return NULL;
+  }
+  // TODO : Parse the program header (if present)
+  return (void *)hdr->e_entry;
+}
+
+Elf32_Shdr *elf_sheader(Elf32_Ehdr *hdr)
+{
+  return (Elf32_Shdr *)((int)hdr + hdr->e_shoff);
+}
+
+Elf32_Shdr *elf_section(Elf32_Ehdr *hdr, uint32 i)
+{
+  return &elf_sheader(hdr)[i];
+}
+
+char *elf_str_table(Elf32_Ehdr *hdr)
+{
+  if (hdr->e_shstrndx == SHN_UNDEF)
+  {
+    return NULL;
+  }
+  return (char *)hdr + elf_section(hdr, hdr->e_shstrndx)->sh_offset;
+}
+
+char *elf_lookup_string(Elf32_Ehdr *hdr, int offset)
+{
+  char *strtab = elf_str_table(hdr);
+  if (strtab == NULL)
+  {
+    return NULL;
+  }
+  return strtab + offset;
 }

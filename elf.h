@@ -1,11 +1,11 @@
 #pragma once
 #include "types.h"
 
-typedef uint16 Elf32_Half;   // Unsigned half int
-typedef uint32 Elf32_Off;    // Unsigned offset
-typedef uint32 Elf32_Addr;   // Unsigned address
-typedef uint32 Elf32_Word;   // Unsigned int
-typedef sint32 Elf32_Sword;  // Signed int
+typedef uint16 Elf32_Half;  // Unsigned half int
+typedef uint32 Elf32_Off;   // Unsigned offset
+typedef uint32 Elf32_Addr;  // Unsigned address
+typedef uint32 Elf32_Word;  // Unsigned int
+typedef sint32 Elf32_Sword; // Signed int
 
 #define ELF_NIDENT 16
 
@@ -59,5 +59,43 @@ enum Elf_Type
 #define EM_386 (3)     // x86 Machine Type
 #define EV_CURRENT (1) // ELF Current Version
 
+typedef struct
+{
+  Elf32_Word sh_name;
+  Elf32_Word sh_type;
+  Elf32_Word sh_flags;
+  Elf32_Addr sh_addr;
+  Elf32_Off sh_offset;
+  Elf32_Word sh_size;
+  Elf32_Word sh_link;
+  Elf32_Word sh_info;
+  Elf32_Word sh_addralign;
+  Elf32_Word sh_entsize;
+} Elf32_Shdr;
+
+#define SHN_UNDEF (0x00) // Undefined/Not present
+
+enum ShT_Types
+{
+  SHT_NULL = 0,     // Null section
+  SHT_PROGBITS = 1, // Program information
+  SHT_SYMTAB = 2,   // Symbol table
+  SHT_STRTAB = 3,   // String table
+  SHT_RELA = 4,     // Relocation (w/ addend)
+  SHT_NOBITS = 8,   // Not present in file
+  SHT_REL = 9,      // Relocation (no addend)
+};
+
+enum ShT_Attributes
+{
+  SHF_WRITE = 0x01, // Writable section
+  SHF_ALLOC = 0x02  // Exists in memory
+};
+
 uint8 elf_check_file(Elf32_Ehdr *hdr);
 uint8 elf_check_supported(Elf32_Ehdr *hdr);
+void *elf_load_rel(Elf32_Ehdr *hdr);
+Elf32_Shdr *elf_sheader(Elf32_Ehdr *hdr);
+Elf32_Shdr *elf_section(Elf32_Ehdr *hdr, uint32 i);
+char *elf_str_table(Elf32_Ehdr *hdr);
+char *elf_lookup_string(Elf32_Ehdr *hdr, int offset);
