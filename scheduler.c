@@ -637,7 +637,7 @@ uint32 create_process(char *process_name)
   //   vfs_close_file(fd);
   //   return 0;
   // }
-  if(!elf_check_file(buf))
+  if(!elf_check_supported(buf))
   {
     vfs_close_file(fd);
     return 0;

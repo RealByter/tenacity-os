@@ -1,7 +1,11 @@
-ENTRY(_start)
+ENTRY(main)
 
 SECTIONS {
-    . = 0x0;
+    . = 0;
+    .headers : {
+        *(.headers)
+    }
+
     .text : {
         *(.text)
         *(.rodata)
@@ -13,10 +17,5 @@ SECTIONS {
 
     .bss : {
         *(.bss)
-    }
-
-    . = 0x0;
-    .headers : {
-        *(.headers)
     }
 }

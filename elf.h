@@ -60,3 +60,4 @@ enum Elf_Type
 #define EV_CURRENT (1) // ELF Current Version
 
 uint8 elf_check_file(Elf32_Ehdr *hdr);
+uint8 elf_check_supported(Elf32_Ehdr *hdr);
