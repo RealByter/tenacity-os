@@ -1,23 +1,22 @@
-ENTRY(main)
-SECTIONS
-{
-    . = 0x0; /* Set image base to 0 */
-    . = ALIGN(0x200); /* Align sections to 512 bytes */
+ENTRY(_start)
 
-    .text :
-    {
+SECTIONS {
+    . = 0x0;
+    .text : {
         *(.text)
+        *(.rodata)
     }
 
-    . = ALIGN(0x200);
-    .data :
-    {
+    .data : {
         *(.data)
     }
 
-    . = ALIGN(0x200);
-    .bss :
-    {
+    .bss : {
         *(.bss)
+    }
+
+    . = 0x0;
+    .headers : {
+        *(.headers)
     }
 }

@@ -80,8 +80,8 @@ int main(multiboot_info_t *mbd, uint32 magic)
   //   printf("%c", test[i]);
   // }
   // vfs_close_file(fd);
-  // uint8 proc[10000];
-  // ide_read(0, 10000, proc);
+  // uint8 proc[14000];
+  // ide_read(0, 14000, proc);
   // for(uint32 i = 0; i < 10000; i++)
   // {
   //   printf("%x", proc[i]);
@@ -89,7 +89,7 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // printf("seperation\n");
   ext2_init();
   // sint32 fd = vfs_open_file("proc", "w");
-  // vfs_write_file(fd, proc, 10000);
+  // vfs_write_file(fd, proc, 14000);
   // vfs_read_file(fd, proc, 10000);
   // for(uint32 i = 0; i < 10000; i++)
   // {
@@ -140,11 +140,11 @@ int main(multiboot_info_t *mbd, uint32 magic)
   //              "int $128" : : : "%eax");
   
   sint32 ret = create_process("proc");
-  // printf("%x\n", ret);
-  // execute_process();
+  printf("%x\n", ret);
+  execute_process();
 
   // create_kernel_process(kernel_process);
-  execute_process();
+  // execute_process();
   
   // uint32 allocated1 = malloc(128);
   // uint32 allocated2 = malloc(36);

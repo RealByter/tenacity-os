@@ -1,0 +1,1 @@
+gcc -m32 -nostartfiles -nostdlib -nostdinc -fno-builtin -fno-stack-protector -ffreestanding -nodefaultlibs -o proc proc.c
