@@ -80,13 +80,17 @@ pde *vmm_pde_lookup(virtual_addr addr)
   return &(recursive_directory->entries[PAGE_DIRECTORY_INDEX(addr)]);
 }
 
-uint8 vmm_switch_page_directory(page_directory_t *directory)
+uint8 vmm_switch_page_directory(physical_addr directory)
 {
   if (!directory)
   {
     return 0;
   }
 
+  page_directory_t* virtual = 0x30000000;
+  vmm_map_page(directory, virtual);
+  memcpy(virtual->entries[512], &recursive_directory->entries[512], sizeof(page_directory_t) / 2); // copy the kernel mappings
+  
   current_directory = directory;
   pmm_load_PDBR(directory);
   return 1;
@@ -146,6 +150,31 @@ void vmm_map_page_with_flags(void *physical, void *virtual, uint32 pde_flags, ui
 void vmm_map_page(void *physical, void *virtual)
 {
   vmm_map_page_with_flags(physical, virtual, PDE_PRESENT | PDE_WRITABLE, PTE_PRESENT | PTE_WRITABLE);
+}
+
+void vmm_unmap_page(void* virtual)
+{
+  pde *entry = vmm_pde_lookup(virtual);
+
+  if(*entry & PDE_PRESENT)
+  {
+    uint32 pt_index = PAGE_DIRECTORY_INDEX((uint32)virtual);
+    virtual_addr table_virt = 0xFFC00000 + pt_index * PAGE_SIZE;
+
+    uint32 pte_index = PAGE_TABLE_INDEX((uint32)virtual);
+    pte* page = table_virt + pte_index * sizeof(uint32);
+
+    if(*page & PTE_PRESENT)
+    {
+      physical_addr block = PAGE_GET_PHYSICAL_ADDRESS(*page);
+      *page = 0;
+
+      vmm_flush_tlb_entry(virtual);
+      pmm_free_block(block);
+    }
+
+    // TODO: If there isn't any other page in the page table, deallocate it as well
+  }
 }
 
 void init_vmm()
