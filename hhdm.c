@@ -29,12 +29,24 @@ void init_hhdm(uint32 size, virtual_addr bitmap)
   hhdm_size = size;
   hhdm_bitmap = bitmap;
   hhdm_max_pages = size / PAGE_SIZE + 1; // to be sure
+  
+  for (uint32 i = bitmap; i <= bitmap + hhdm_max_pages / PAGES_PER_BYTE; i += PAGE_SIZE)
+  {
+    vmm_map_page(i, i); // identity map the bitmap
+  }
+  sint32 bitmap_frame = (bitmap - (uint32)hhdm_start) / PAGE_SIZE;
+  for (uint32 i = bitmap_frame; i <= bitmap_frame + (hhdm_max_pages / PAGES_PER_BYTE) / PAGE_SIZE; i++)
+  {
+    set_bit(hhdm_bitmap, (i - (uint32)hhdm_start) / PAGE_SIZE);
+    hhdm_used_pages++;
+  }
+
   memset(hhdm_bitmap, 0, hhdm_max_pages / PAGES_PER_BYTE);
 }
 
 void hhdm_deinit_region(virtual_addr base, uint32 size)
 {
-  uint32 align = base / PAGE_SIZE;
+  uint32 align = (base - (uint32)hhdm_start) / PAGE_SIZE;
   uint32 pages = page_align(size) / PAGE_SIZE;
 
   for (; pages > 0; pages--)

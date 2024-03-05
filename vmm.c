@@ -52,10 +52,12 @@ uint8 vmm_switch_page_directory(physical_addr directory)
     return 0;
   }
 
-  page_directory_t* virtual = 0x30000000;
-  vmm_map_page(directory, virtual);
-  memcpy(virtual->entries[512], &recursive_directory->entries[512], sizeof(page_directory_t) / 2); // copy the kernel mappings
-  
+  if (current_directory != NULL)
+  {
+    page_directory_t *virtual = hhdm_assign_page(directory);
+    memcpy(virtual->entries[512], &recursive_directory->entries[512], sizeof(page_directory_t) / 2); // copy the kernel mappings
+  }
+
   current_directory = directory;
   pmm_load_PDBR(directory);
   return 1;
@@ -117,17 +119,17 @@ void vmm_map_page(void *physical, void *virtual)
   vmm_map_page_with_flags(physical, virtual, PDE_PRESENT | PDE_WRITABLE, PTE_PRESENT | PTE_WRITABLE);
 }
 
-void vmm_unmap_page(void* virtual)
+void vmm_unmap_page(void *virtual)
 {
   pde *entry = vmm_pde_lookup(virtual);
 
-  if(*entry & PDE_PRESENT)
+  if (*entry & PDE_PRESENT)
   {
-    uint32 pt_index = PAGE_DIRECTORY_INDEX((uint32)virtual);
+    uint32 pt_index = PAGE_DIRECTORY_INDEX((uint32) virtual);
     virtual_addr table_virt = 0xFFC00000 + pt_index * PAGE_SIZE;
 
-    uint32 pte_index = PAGE_TABLE_INDEX((uint32)virtual);
-    pte* page = table_virt + pte_index * sizeof(uint32);
+    uint32 pte_index = PAGE_TABLE_INDEX((uint32) virtual);
+    pte *page = table_virt + pte_index * sizeof(uint32);
 
     *page = 0;
     // if(*page & PTE_PRESENT)
@@ -182,8 +184,6 @@ void init_vmm()
     pte_set_frame(&page, frame);
     kernel_page_table->entries[PAGE_TABLE_INDEX(virtual)] = page;
   }
-  init_hhdm(0xFFFFFFFF - 0x80000000, virtual); // higher half
-  hhdm_deinit_region(0x80000000, virtual - 0x1000 - 0x80000000); // the 0x1000 because virtual was increased by 0x1000 after the loop
 
   page_directory_t *page_directory = (page_directory_t *)pmm_alloc_block();
   if (!page_directory)
@@ -212,6 +212,9 @@ void init_vmm()
   current_pdbr = (physical_addr) & (page_directory->entries);
   vmm_switch_page_directory(page_directory);
   pmm_enable_paging();
+
+  init_hhdm(0xFFFFFFFF - 0x80000000, virtual);                   // higher half
+  hhdm_deinit_region(0x80000000, virtual - 0x1000 - 0x80000000); // the 0x1000 because virtual was increased by 0x1000 after the loop
 }
 
 void *vmm_virtual_to_physical(void *virtual)
@@ -222,7 +225,7 @@ void *vmm_virtual_to_physical(void *virtual)
     return 0;
   }
 
-  pte* page = 0xFFC00000 + PAGE_DIRECTORY_INDEX((uint32)virtual) * PAGE_SIZE + PAGE_TABLE_INDEX((uint32)virtual) * sizeof(uint32);
+  pte *page = 0xFFC00000 + PAGE_DIRECTORY_INDEX((uint32) virtual) * PAGE_SIZE + PAGE_TABLE_INDEX((uint32) virtual) * sizeof(uint32);
 
   if (*page == 0)
   {
@@ -292,7 +295,7 @@ void vmm_free_physical_from_directory(page_directory_t *directory)
 void vmm_print_current_directory()
 {
   vmm_flush_tlb_entry(0xFFFFF000);
-  for(uint32 i = 0; i < 1024; i++)
+  for (uint32 i = 0; i < 1024; i++)
   {
     printf("%x\n", recursive_directory->entries[i]);
   }
