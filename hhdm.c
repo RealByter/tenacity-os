@@ -29,7 +29,7 @@ void init_hhdm(uint32 size, virtual_addr bitmap)
   hhdm_size = size;
   hhdm_bitmap = bitmap;
   hhdm_max_pages = size / PAGE_SIZE + 1; // to be sure
-  
+
   for (uint32 i = bitmap; i <= bitmap + hhdm_max_pages / PAGES_PER_BYTE; i += PAGE_SIZE)
   {
     vmm_map_page(i, i); // identity map the bitmap
@@ -195,4 +195,16 @@ void *hhdm_unassign_pages(virtual_addr addr, uint32 num)
     hhdm_unassign_page(addr + i * PAGE_SIZE);
   }
   return start_block;
+}
+
+void hhdm_map_page(void *physical, void *virtual)
+{
+  hhdm_map_page_with_flags(physical, virtual, PDE_PRESENT | PDE_WRITABLE, PTE_PRESENT | PTE_WRITABLE);
+}
+
+void hhdm_map_page_with_flags(void *physical, void *virtual, uint32 pde_flags, uint32 pte_flags)
+{
+  vmm_map_page_with_flags(physical, virtual, pde_flags, pte_flags);
+  set_bit(hhdm_bitmap, ((uint32)virtual - (uint32)hhdm_start) / PAGE_SIZE);
+  hhdm_used_pages++;
 }
