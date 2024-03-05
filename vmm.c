@@ -5,6 +5,7 @@
 #include "ioapic.h"
 #include "lapic.h"
 #include "frame_buffer.h"
+#include "hhdm.h"
 
 page_directory_t *current_directory = (void *)0;
 pte *temp_pte = NULL;
