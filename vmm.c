@@ -56,6 +56,7 @@ uint8 vmm_switch_page_directory(physical_addr directory)
   {
     page_directory_t *virtual = hhdm_assign_page(directory);
     memcpy(virtual->entries[512], &recursive_directory->entries[512], sizeof(page_directory_t) / 2); // copy the kernel mappings
+    hhdm_unassign_page(virtual);
   }
 
   current_directory = directory;
