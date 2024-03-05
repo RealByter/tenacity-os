@@ -416,186 +416,11 @@ uint8 validate_image(void *image)
   return 1;
 }
 
-// // uint8 load_image(char *appname, page_directory_t *space, virtual_addr *image_base, uint32 *image_size, virtual_addr *entry)
-// // {
-
-// //   unsigned char buf[512];
-// //   IMAGE_DOS_HEADER *dosHeader;
-// //   IMAGE_NT_HEADERS *ntHeaders;
-// //   sint32 fd;
-// //   unsigned int i;
-// //   unsigned char *memory;
-
-// //   /* open file */
-// //   fd = vfs_open_file(appname, "r");
-// //   if (fd == FS_INVALID)
-// //     return 0;
-// //   if (fd == FS_DIRECTORY)
-// //     return 0;
-
-// //   /* read 512 bytes into buffer */
-// //   vfs_read_file(fd, buf, 512);
-// //   if (!validate_image(buf))
-// //   {
-// //     volCloseFile(fd);
-// //     return 0;
-// //   }
-// //   dosHeader = (IMAGE_DOS_HEADER *)buf;
-// //   ntHeaders = (IMAGE_NT_HEADERS *)(dosHeader->e_lfanew + (uint32_t)buf);
-
-// //   /* allocate frame for the block we are about to read. */
-// //   memory = (unsigned char *)pmmngr_alloc_block();
-
-// //   /* copy the 512 bytes we just read and rest of page. */
-// //   memcpy(memory, buf, 512);
-// //   uint32 bytes_read = 1;
-// //   for (i = 1; i <= ntHeaders->OptionalHeader.SizeOfImage / 512; i++)
-// //   {
-// //     bytes_read = vfs_read_file(fd, memory + 512 * i, 512);
-// //     if (bytes_read == 0)
-// //       break;
-// //   }
-
-// //   /* map first 4k block. */
-// //   vmm_map_physical_address(space, ntHeaders->OptionalHeader.ImageBase,
-// //                             (uint32_t)memory, PTE_PRESENT | PTE_WRITABLE | PTE_USER);
-
-// //   /* load rest of image */
-// //   i = 1;
-// //   bytes_read = 1;
-// //   while (bytes_read > 0)
-// //   {
-
-// //     /* allocate new frame */
-// //     unsigned char *cur = (unsigned char *)pmmngr_alloc_block();
-
-// //     /* read block */
-// //     int curBlock = 0;
-// //     for (curBlock = 0; curBlock < 8; curBlock++)
-// //     {
-// //       bytes_read = vfs_read_file(fd, cur + 512 * curBlock, 512);
-// //       if (bytes_read == 0)
-// //         break;
-// //     }
-// //     /* map page into process address space */
-// //     vmm_map_physical_address(space, ntHeaders->OptionalHeader.ImageBase + i * 4096,
-// //                              (uint32_t)cur, PTE_PRESENT | PTE_WRITABLE | PTE_USER);
-// //     i++;
-// //   }
-
-// //   /* output paramaters. */
-// //   if (image_base)
-// //     *image_base = ntHeaders->OptionalHeader.ImageBase;
-// //   if (image_size)
-// //     *image_size = ntHeaders->OptionalHeader.SizeOfImage;
-// //   if (entry)
-// //     *entry = ntHeaders->OptionalHeader.AddressOfEntryPoint;
-
-// //   /* close file. */
-// //   vfs_close_file(fd);
-// //   return 1;
-// // }
-
-// // uint8 create_user_stack(page_directory_t* space) {
-
-// // 	/* this will call our address space allocator
-// // 	to reserve area in user space. Until then,
-// // 	return error. */
-
-// // 	return 0;
-// // }
-
-// // process_t* add_process(process_t p) {
-// // 	for (uint32 c = 0; c < MAX_PROCESSES; c++) {
-// // 		/* id's of -1 are free. */
-// // 		if (process_list[c].id != PROCESS_INVALID_ID) {
-// // 			process_list[c] = p;
-// // 			return &process_list[c];
-// // 		}
-// // 	}
-// // 	return 0;
-// // }
-
-// // uint8 create_process(char *process_name)
-// // {
-// //   page_directory_t *address_space;
-// //   process_t process;
-// //   virtual_addr base;
-// //   virtual_addr entry;
-// //   uint32 size;
-
-// //   address_space = create_address_space();
-
-// //   if(!load_image(process_name, address_space, &base, &size, &entry))
-// //   {
-// //     return 0;
-// //   }
-
-// //   if(!create_user_stack(address_space))
-// //   {
-// //     return 0;
-// //   }
-
-// //   process.image_base = 0;
-// //   process.page_directory = address_space;
-
-// //   process.thread_count = 0;
-
-// //   process.threads[0].parent =
-// // }
 
 process_t *get_current_process()
 {
   return &current_process;
 }
-
-// // void mapKernelSpace(page_directory_t *addressSpace)
-// // {
-// //   uint32_t virtualAddr;
-// //   uint32_t physAddr;
-// //   /*
-// //     default flags. Note USER bit not set to prevent user mode access
-// //   */
-// //   int flags = PTE_PRESENT | PTE_WRITABLE;
-// //   /*
-// //     map kernel stack space (at idenitity mapped 0x8000-0x9fff)
-// //   */
-// //   vmm_map_physical_address(addressSpace, 0x8000, 0x8000, flags);
-// //   vmm_map_physical_address(addressSpace, 0x9000, 0x9000, flags);
-// //   /*
-// //     identity map kernel image (7 pages at 2GB)
-// //   */
-// //   virtualAddr = 0xb0000000;
-// //   physAddr = 0xb0000000;
-// //   for (uint32_t i = 0; i < 10; i++)
-// //   {
-// //     vmm_map_physical_address(addressSpace,
-// //                               virtualAddr + (i * PAGE_SIZE),
-// //                               physAddr + (i * PAGE_SIZE),
-// //                               flags);
-// //   }
-// //   /*
-// //     map display memory for debug minidriver
-// //     idenitity mapped 0xa0000-0xBF000.
-// //     Note:
-// //       A better alternative is to have a driver associated
-// //       with the physical memory range map it. This should be automatic;
-// //       through an IO manager or driver manager.
-// //   */
-// //   virtualAddr = 0xa0000;
-// //   physAddr = 0xa0000;
-// //   for (uint32_t i = 0; i < 31; i++)
-// //   {
-// //     vmm_map_physical_address(addressSpace,
-// //                               virtualAddr + (i * PAGE_SIZE),
-// //                               physAddr + (i * PAGE_SIZE),
-// //                               flags);
-// //   }
-
-// //   /* map page directory itself into its address space */
-// //   vmm_map_physical_address(addressSpace, (uint32_t)addressSpace,
-// //                             (uint32_t)addressSpace, PTE_PRESENT | PTE_WRITABLE);
-// // }
 
 page_directory_t *prev_page_directory = NULL;
 
@@ -638,24 +463,6 @@ uint32 create_process(char *process_name)
   }
   dos_header = (IMAGE_DOS_HEADER *)buf;
   nt_headers = (IMAGE_NT_HEADERS *)(dos_header->e_lfanew + (uint32)buf);
-
-  /* get process virtual address space */
-  //        addressSpace = vmmngr_createAddressSpace ();
-  // addressSpace = vmm_create_address_space();
-  // if (!addressSpace)
-  // {
-  //   vfs_close_file(fd);
-  //   return 0;
-  // }
-  // vmm_copy_kernel(addressSpace);
-  // lapic_map_to_virtual(vmm_get_current_directory());
-  // ioapic_map_to_virtual(vmm_get_current_directory());
-  // fb_map_to_virtual(vmm_get_current_directory());
-  /*
-    map kernel space into process address space.
-    Only needed if creating new address space
-  */
-  // mapKernelSpace (addressSpace);
 
   /* create PCB */
   process = get_current_process();
@@ -842,34 +649,11 @@ void terminate_process()
 
   /* unmap and release stack memory */
   // vmm_unmap_physical_address(cur->page_directory, (uint32)p_thread->initial_stack); // TODO: checkout this function
-  // pmm_free_block(stack_frame); // vmm_virtual_to_physical not working correctly as it results in 0
+
   // vmm_switch_page_directory(prev_page_directory);
-  vmm_free_physical_from_directory(cur->page_directory);
+  // vmm_free_physical_from_directory(cur->page_directory);
   /* unmap and release image memory */
-  // for (uint32 page = 0; page < p_thread->image_size / PAGE_SIZE; page++)
-  // {
-  //   uint32 phys = 0;
-  //   uint32 virt = 0;
-
-  //   /* get virtual address of page */
-  //   virt = p_thread->image_base + (page * PAGE_SIZE);
-
-  //   /* get physical address of page */
-  //   phys = (uint32)vmm_get_physical_address(cur->page_directory, virt);
-
-  //   /* unmap and release page */
-  //   vmm_unmap_physical_address(cur->page_directory, virt);
-  //   pmm_free_block((void *)phys);
-  // }
-
-  /* restore kernel selectors */
-  // asm volatile("cli\n\t");
-  //              "mov $0x10, %%eax\n\t"
-  //              "mov %%ax, %%ds\n\t"
-  //              "mov %%ax, %%es\n\t"
-  //              "mov %%ax, %%fs\n\t"
-  //              "mov %%ax, %%gs\n\t"
-  //              "sti\n\t" : : : "%eax", "%ax", "ds", "es", "fs", "gs");
+  
   asm volatile("cli");
   change_registers(0x10);
   asm volatile("sti");
