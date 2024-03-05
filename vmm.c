@@ -5,9 +5,9 @@
 #include "ioapic.h"
 #include "lapic.h"
 #include "frame_buffer.h"
+#include "hhdm.h"
 
 page_directory_t *current_directory = (void *)0;
-pte *temp_pte = NULL;
 physical_addr current_pdbr = 0;
 const page_directory_t *recursive_directory = 0xFFFFF000;
 
@@ -40,41 +40,6 @@ uint32 page_fault_handler(registers_t *r)
   }
 }
 
-uint8 vmm_alloc_page(pte *entry)
-{
-  void *ptr = pmm_alloc_block();
-  if (!ptr)
-  {
-    return 0;
-  }
-
-  pte_set_frame(entry, (physical_addr)ptr);
-  pte_add_attribute(entry, PTE_PRESENT);
-
-  return 1;
-}
-
-void vmm_free_page(pte *entry)
-{
-  void *ptr = (void *)pte_get_frame(*entry);
-
-  if (ptr)
-  {
-    pmm_free_block(ptr);
-  }
-
-  pte_delete_attribute(entry, PTE_PRESENT);
-}
-
-pte *vmm_pte_lookup(page_table_t *page_table, virtual_addr addr)
-{
-  if (page_table)
-  {
-    return &(page_table->entries[PAGE_TABLE_INDEX(addr)]);
-  }
-  return 0;
-}
-
 pde *vmm_pde_lookup(virtual_addr addr)
 {
   return &(recursive_directory->entries[PAGE_DIRECTORY_INDEX(addr)]);
@@ -87,10 +52,12 @@ uint8 vmm_switch_page_directory(physical_addr directory)
     return 0;
   }
 
-  page_directory_t* virtual = 0x30000000;
-  vmm_map_page(directory, virtual);
-  memcpy(virtual->entries[512], &recursive_directory->entries[512], sizeof(page_directory_t) / 2); // copy the kernel mappings
-  
+  if (current_directory != NULL)
+  {
+    page_directory_t *virtual = hhdm_assign_page(directory);
+    memcpy(virtual->entries[512], &recursive_directory->entries[512], sizeof(page_directory_t) / 2); // copy the kernel mappings
+  }
+
   current_directory = directory;
   pmm_load_PDBR(directory);
   return 1;
@@ -106,7 +73,7 @@ void vmm_flush_tlb_entry(virtual_addr addr)
       : [addr] "m"(addr));
 }
 
-void vmm_map_page_with_flags(void *physical, void *virtual, uint32 pde_flags, uint32 pte_flags)
+physical_addr vmm_map_page_with_flags(void *physical, void *virtual, uint32 pde_flags, uint32 pte_flags)
 {
   pde *entry = vmm_pde_lookup(virtual);
 
@@ -152,26 +119,27 @@ void vmm_map_page(void *physical, void *virtual)
   vmm_map_page_with_flags(physical, virtual, PDE_PRESENT | PDE_WRITABLE, PTE_PRESENT | PTE_WRITABLE);
 }
 
-void vmm_unmap_page(void* virtual)
+void vmm_unmap_page(void *virtual)
 {
   pde *entry = vmm_pde_lookup(virtual);
 
-  if(*entry & PDE_PRESENT)
+  if (*entry & PDE_PRESENT)
   {
-    uint32 pt_index = PAGE_DIRECTORY_INDEX((uint32)virtual);
+    uint32 pt_index = PAGE_DIRECTORY_INDEX((uint32) virtual);
     virtual_addr table_virt = 0xFFC00000 + pt_index * PAGE_SIZE;
 
-    uint32 pte_index = PAGE_TABLE_INDEX((uint32)virtual);
-    pte* page = table_virt + pte_index * sizeof(uint32);
+    uint32 pte_index = PAGE_TABLE_INDEX((uint32) virtual);
+    pte *page = table_virt + pte_index * sizeof(uint32);
 
-    if(*page & PTE_PRESENT)
-    {
-      physical_addr block = PAGE_GET_PHYSICAL_ADDRESS(*page);
-      *page = 0;
+    *page = 0;
+    // if(*page & PTE_PRESENT)
+    // {
+    //   physical_addr block = PAGE_GET_PHYSICAL_ADDRESS(*page);
+    //   *page = 0;
 
-      vmm_flush_tlb_entry(virtual);
-      pmm_free_block(block);
-    }
+    //   vmm_flush_tlb_entry(virtual);
+    //   pmm_free_block(block);
+    // }
 
     // TODO: If there isn't any other page in the page table, deallocate it as well
   }
@@ -206,7 +174,8 @@ void init_vmm()
   }
 
   // identity map higher half kernel
-  for (uint32 i = 0, frame = 0x80000000, virtual = 0x80000000; i < PAGES_PER_TABLE; i++, frame += PAGE_SIZE, virtual += PAGE_SIZE)
+  uint32 virtual = 0x80000000;
+  for (uint32 i = 0, frame = 0x80000000; i < PAGES_PER_TABLE; i++, frame += PAGE_SIZE, virtual += PAGE_SIZE)
   {
     pte page;
     memset(&page, 0, sizeof(pte));
@@ -233,11 +202,6 @@ void init_vmm()
   pde_add_attribute(kernel_entry, PDE_DONT_UNMAP);
   pde_set_frame(kernel_entry, (physical_addr)kernel_page_table);
 
-  // pde *temp_entry = &(page_directory->entries[PAGE_DIRECTORY_INDEX(0xFFFFF000)]);
-  // pde_add_attribute(temp_entry, PDE_PRESENT);
-  // pde_add_attribute(temp_entry, PDE_WRITABLE);
-  // pde_set_frame(temp_entry, (physical_addr)temp_table);
-
   pde *default_entry = &(page_directory->entries[PAGE_DIRECTORY_INDEX(0x00000000)]);
   pde_add_attribute(default_entry, PDE_PRESENT);
   pde_add_attribute(default_entry, PDE_PRESENT);
@@ -249,15 +213,8 @@ void init_vmm()
   vmm_switch_page_directory(page_directory);
   pmm_enable_paging();
 
-  // NO IDEA WHY BUT IF I DON'T TO THESE, THE OS CRASHES
-  // printf(" ");
-  // fb_delete_char();
-
-  // pte framebuffer_page;
-  // pte_set_frame(&framebuffer_page, 0xb8000);
-  // default_page_table->entries[184] = framebuffer_page;
-
-  // pte fb_check = default_page_table->entries[184];
+  init_hhdm(0xFFFFFFFF - 0x80000000, virtual);                   // higher half
+  hhdm_deinit_region(0x80000000, virtual - 0x1000 - 0x80000000); // the 0x1000 because virtual was increased by 0x1000 after the loop
 }
 
 void *vmm_virtual_to_physical(void *virtual)
@@ -268,7 +225,7 @@ void *vmm_virtual_to_physical(void *virtual)
     return 0;
   }
 
-  pte* page = 0xFFC00000 + PAGE_DIRECTORY_INDEX((uint32)virtual) * PAGE_SIZE + PAGE_TABLE_INDEX((uint32)virtual) * sizeof(uint32);
+  pte *page = 0xFFC00000 + PAGE_DIRECTORY_INDEX((uint32) virtual) * PAGE_SIZE + PAGE_TABLE_INDEX((uint32) virtual) * sizeof(uint32);
 
   if (*page == 0)
   {
@@ -276,46 +233,6 @@ void *vmm_virtual_to_physical(void *virtual)
   }
   // printf("entry: %x;%x, page_table: %x, page: %x, frame:%x, virt:%x\n", entry, *entry, page_table, page, pte_get_frame(page), ((uint32) virtual & (PAGE_SIZE - 1)));
   return pte_get_frame(*page) + ((uint32) virtual & (PAGE_SIZE - 1));
-}
-
-uint8 vmm_create_page_table(page_directory_t *directory, virtual_addr virtual, uint32 flags)
-{
-  pde *page_directory = directory->entries;
-  if (page_directory[PAGE_DIRECTORY_INDEX(virtual)] == 0)
-  {
-    void *block = pmm_alloc_block();
-    if (!block)
-    {
-      printf("Couldn't allocate a block in vmm_create_page_table\n");
-      return 1;
-    }
-    page_directory[PAGE_DIRECTORY_INDEX(virtual)] = ((uint32)block) | flags;
-    memset((uint32 *)page_directory[PAGE_DIRECTORY_INDEX(virtual)], 0, PAGE_SIZE);
-    vmm_map_physical_address(directory, block, block, flags);
-  }
-}
-
-void vmm_map_physical_address(page_directory_t *directory, virtual_addr virtual, physical_addr physical, uint32 flags)
-{
-  pde *page_directory = directory->entries;
-  if (page_directory[PAGE_DIRECTORY_INDEX(virtual)] == 0)
-  {
-    vmm_create_page_table(directory, virtual, flags);
-  }
-  ((uint32 *)(page_directory[PAGE_DIRECTORY_INDEX(22)] & ~0xfff))[PAGE_TABLE_INDEX(virtual)] = physical | flags;
-}
-
-void *vmm_get_physical_address(page_directory_t *directory, virtual_addr virtual)
-{
-  pde *page_directory = directory->entries;
-  if (page_directory[PAGE_DIRECTORY_INDEX(virtual)] == 0)
-  {
-    return 0;
-  }
-  else
-  {
-    return (void *)((uint32 *)(page_directory[PAGE_DIRECTORY_INDEX(virtual)] & ~0xfff))[PAGE_TABLE_INDEX(virtual)];
-  }
 }
 
 page_directory_t *vmm_create_address_space()
@@ -348,28 +265,6 @@ void vmm_copy_kernel(page_directory_t *directory)
   directory->entries[1023] = (uint32)vmm_virtual_to_physical(directory) | 0x3;
 }
 
-void vmm_unmap_page_table(page_directory_t *directory, uint32 virt)
-{
-  pde *pagedir = directory->entries;
-  if (pagedir[virt >> 22] != 0)
-  {
-
-    /* get mapped frame */
-    void *frame = (void *)(pagedir[virt >> 22] & 0x7FFFF000);
-
-    /* unmap frame */
-    // pmm_free_block(frame);
-    pagedir[virt >> 22] = 0;
-  }
-}
-
-void vmm_unmap_physical_address(page_directory_t *directory, uint32 virt)
-{
-  pde *pagedir = directory->entries;
-  if (pagedir[virt >> 22] != 0)
-    vmm_unmap_page_table(directory, virt);
-}
-
 void vmm_free_physical_from_directory(page_directory_t *directory)
 {
   page_table_t *current_table;
@@ -400,9 +295,8 @@ void vmm_free_physical_from_directory(page_directory_t *directory)
 void vmm_print_current_directory()
 {
   vmm_flush_tlb_entry(0xFFFFF000);
-  for(uint32 i = 0; i < 1024; i++)
+  for (uint32 i = 0; i < 1024; i++)
   {
     printf("%x\n", recursive_directory->entries[i]);
   }
-  // printf("\n");
 }

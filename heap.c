@@ -14,14 +14,19 @@ heap_block_t *head_block = NULL;
 
 uint8 increase_size()
 {
-  physical_addr block = pmm_alloc_block();
-  if (!block)
+  // physical_addr block = pmm_alloc_block();
+  // if (!block)
+  // {
+  //   printf("Failed to allocate a block for the heap\n");
+  //   return 1;
+  // }
+  // uint32 general_flags = PTE_PRESENT | PTE_WRITABLE | PTE_DONT_UNMAP;
+  // vmm_map_page_with_flags(block, heap_start + heap_size, general_flags, general_flags);
+  virtual_addr max_addr = heap_start + heap_size;
+  if(vmm_virtual_to_physical(max_addr) != max_addr)
   {
-    printf("Failed to allocate a block for the heap\n");
-    return 1;
+    printf("Heap ran out of memory.\n");
   }
-  uint32 general_flags = PTE_PRESENT | PTE_WRITABLE | PTE_DONT_UNMAP;
-  vmm_map_page_with_flags(block, heap_start + heap_size, general_flags, general_flags);
   heap_size += 4096;
   return 0;
 }
