@@ -1,14 +1,28 @@
 #include "hhdm.h"
+#include "bitmap.h"
+#include "vmm.h"
 
 #define PAGES_PER_BYTE 8
 #define PAGES_PER_BIT 32
 #define PAGE_ALIGN PAGE_SIZE
 
-const uint32* hhdm_start = 0x80000000;
-uint32* hhdm_bitmap = NULL;
+const uint32 *hhdm_start = 0x80000000;
+uint32 *hhdm_bitmap = NULL;
 uint32 hhdm_size = 0;
 uint32 hhdm_max_pages = 0;
-uint32 hhdm_used_pages = 0; 
+uint32 hhdm_used_pages = 0;
+
+uint32 page_align(uint32 num)
+{
+  uint32 remainder = num % PAGE_ALIGN;
+
+  if (remainder)
+  {
+    return num + PAGE_ALIGN - remainder;
+  }
+
+  return num;
+}
 
 void init_hhdm(uint32 size, virtual_addr bitmap)
 {
@@ -20,5 +34,153 @@ void init_hhdm(uint32 size, virtual_addr bitmap)
 
 void hhdm_deinit_region(virtual_addr base, uint32 size)
 {
+  uint32 align = base / PAGE_SIZE;
+  uint32 pages = page_align(size) / PAGE_SIZE;
 
+  for (; pages > 0; pages--)
+  {
+    set_bit(hhdm_bitmap, align++);
+    hhdm_used_pages++;
+  }
+}
+
+void *hhdm_alloc_page()
+{
+  physical_addr block = pmm_alloc_block();
+  if (block == 0)
+  {
+    return 0;
+  }
+
+  virtual_addr addr = hhdm_assign_page(block);
+  if (addr == 0)
+  {
+    pmm_free_block(block);
+  }
+
+  return addr;
+}
+
+void *hhdm_assign_page(physical_addr block)
+{
+  if (hhdm_max_pages - hhdm_used_pages <= 1)
+  {
+    return 0;
+  }
+
+  sint32 frame = first_free_bit(hhdm_bitmap, hhdm_max_pages);
+  if (frame == -1)
+  {
+    return 0;
+  }
+
+  set_bit(hhdm_bitmap, frame);
+  hhdm_used_pages++;
+
+  virtual_addr addr = frame * PAGE_SIZE + (uint32)hhdm_start;
+  vmm_map_page(block, addr);
+
+  return addr;
+}
+
+void hhdm_free_page(virtual_addr addr)
+{
+  physical_addr block = vmm_virtual_to_physical(addr);
+  pmm_free_block(block);
+  vmm_unmap_page(addr);
+
+  uint32 frame = (addr - (uint32)hhdm_start) / PAGE_SIZE;
+  unset_bit(hhdm_bitmap, frame);
+  hhdm_used_pages--;
+}
+
+void *hhdm_unassign_page(virtual_addr addr)
+{
+  physical_addr block = vmm_virtual_to_physical(addr);
+  vmm_unmap_page(addr);
+
+  uint32 frame = (addr - (uint32)hhdm_start) / PAGE_SIZE;
+  unset_bit(hhdm_bitmap, frame);
+  hhdm_used_pages--;
+
+  return block;
+}
+
+void *hhdm_alloc_pages(uint32 num)
+{
+  if (hhdm_max_pages - hhdm_used_pages <= num)
+  {
+    return 0;
+  }
+
+  sint32 frame = first_free_bits(hhdm_bitmap, num, hhdm_max_pages);
+  if (frame == -1)
+  {
+    return 0;
+  }
+
+  for (uint32 i = 0; i < num; i++)
+  {
+    physical_addr block = pmm_alloc_block();
+    if (block == 0)
+    {
+      pmm_free_block(block);
+      // free the previous blocks
+      for (uint32 j = i - 1; j >= 0; j++)
+      {
+        hhdm_free_page((frame + j) * PAGE_SIZE + (uint32)hhdm_start);
+      }
+    }
+
+    set_bit(hhdm_bitmap, frame + i);
+    hhdm_used_pages++;
+
+    virtual_addr addr = (frame + i) * PAGE_SIZE + (uint32)hhdm_start;
+    vmm_map_page(block, addr);
+  }
+
+  return frame * PAGE_SIZE + (uint32)hhdm_start;
+}
+
+void *hhdm_assign_pages(physical_addr start_block, uint32 num)
+{
+  if (hhdm_max_pages - hhdm_used_pages <= num)
+  {
+    return 0;
+  }
+
+  sint32 frame = first_free_bits(hhdm_bitmap, num, hhdm_max_pages);
+  if (frame == -1)
+  {
+    return 0;
+  }
+
+  for (uint32 i = 0; i < num; i++)
+  {
+    set_bit(hhdm_bitmap, frame + i);
+    hhdm_used_pages++;
+
+    virtual_addr addr = (frame + i) * PAGE_SIZE + (uint32)hhdm_start;
+    vmm_map_page(start_block + i * PAGE_SIZE, addr);
+  }
+
+  return frame * PAGE_SIZE + (uint32)hhdm_start;
+}
+
+void hhdm_free_pages(virtual_addr addr, uint32 num)
+{
+  for (uint32 i = 0; i < num; i++)
+  {
+    hhdm_free_page(addr + i * PAGE_SIZE);
+  }
+}
+
+void *hhdm_unassign_pages(virtual_addr addr, uint32 num)
+{
+  physical_addr start_block = vmm_virtual_to_physical(addr);
+  for (uint32 i = 0; i < num; i++)
+  {
+    hhdm_unassign_page(addr + i * PAGE_SIZE);
+  }
+  return start_block;
 }

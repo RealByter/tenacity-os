@@ -8,7 +8,6 @@
 #include "hhdm.h"
 
 page_directory_t *current_directory = (void *)0;
-pte *temp_pte = NULL;
 physical_addr current_pdbr = 0;
 const page_directory_t *recursive_directory = 0xFFFFF000;
 
@@ -130,14 +129,15 @@ void vmm_unmap_page(void* virtual)
     uint32 pte_index = PAGE_TABLE_INDEX((uint32)virtual);
     pte* page = table_virt + pte_index * sizeof(uint32);
 
-    if(*page & PTE_PRESENT)
-    {
-      physical_addr block = PAGE_GET_PHYSICAL_ADDRESS(*page);
-      *page = 0;
+    *page = 0;
+    // if(*page & PTE_PRESENT)
+    // {
+    //   physical_addr block = PAGE_GET_PHYSICAL_ADDRESS(*page);
+    //   *page = 0;
 
-      vmm_flush_tlb_entry(virtual);
-      pmm_free_block(block);
-    }
+    //   vmm_flush_tlb_entry(virtual);
+    //   pmm_free_block(block);
+    // }
 
     // TODO: If there isn't any other page in the page table, deallocate it as well
   }
