@@ -110,6 +110,7 @@ void init_pmm(uint32 size, physical_addr bitmap)
   memory_size = size;
   memory_bitmap = (uint32 *)block_align(bitmap);
   max_blocks = size / BLOCK_SIZE + 1; // to be sure
+  printf("max blocks: %d\n", max_blocks);
   used_blocks = max_blocks;           // by default everything is taken
 
   memset(memory_bitmap, 0xFF, max_blocks / BLOCKS_PER_BYTE);

@@ -1,4 +1,5 @@
-virtual: 0x80000000
+max blocks: 1048576
+virtual: 0x80000000
 virtual: 0x80001000
 virtual: 0x80002000
 virtual: 0x80003000
@@ -1022,10 +1023,7 @@ virtual: 0x803FC000
 virtual: 0x803FD000
 virtual: 0x803FE000
 virtual: 0x803FF000
+region size: 0x3FF000
 Filesystem is EXT2!
-result: 0x8003A000
-result: 0x8003B000
-result: 0x8003C000
-result: 0x8003D000
-executing
+executing
 Enter your command: 

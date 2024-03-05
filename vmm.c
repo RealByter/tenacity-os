@@ -171,7 +171,8 @@ void init_vmm()
   }
 
   // identity map higher half kernel
-  for (uint32 i = 0, frame = 0x80000000, virtual = 0x80000000; i < PAGES_PER_TABLE; i++, frame += PAGE_SIZE, virtual += PAGE_SIZE)
+  uint32 virtual = 0x80000000;
+  for (uint32 i = 0, frame = 0x80000000; i < PAGES_PER_TABLE; i++, frame += PAGE_SIZE, virtual += PAGE_SIZE)
   {
     pte page;
     memset(&page, 0, sizeof(pte));
@@ -179,8 +180,9 @@ void init_vmm()
     pte_add_attribute(&page, PTE_DONT_UNMAP);
     pte_set_frame(&page, frame);
     kernel_page_table->entries[PAGE_TABLE_INDEX(virtual)] = page;
-    printf("virtual: %x\n", virtual);
   }
+  init_hhdm(0xFFFFFFFF - 0x80000000, virtual); // higher half
+  hhdm_deinit_region(0x80000000, virtual - 0x1000 - 0x80000000); // the 0x1000 because virtual was increased by 0x1000 after the loop
 
   page_directory_t *page_directory = (page_directory_t *)pmm_alloc_block();
   if (!page_directory)
