@@ -14,21 +14,12 @@ thread_control_block_t *first_low_priority_task_TCB;
 // thread_control_block_t **current_low_task_TCB = 0;
 // thread_control_block_t **current_high_task_TCB = 0;
 thread_control_block_t *terminated_task_list = 0;
-IPI_data ipi_buffer[NUM_OF_CORES];
 uint8 scheduling_activated = 0;
 uint32 id = 0;
 
+IPI_data ipi_buffer[NUM_OF_CORES];
 process_t process_list[MAX_PROCESSES];
 process_t current_process;
-/*
-TODO:
-add counter for amount of tasks in each list (maybe a struct that contains a pointer to the first task and number of tasks) NOT NEEDED
-whenever a task is changed to, remove it from the list and add the previous one to the end of the correct list DONE
-that means that we need to add a priority field for a task DONE
-have a list of pointers to save the current task of each core DONE
-maybe have the scheduler make an IPI so that only one core would be responsible on scheduling instead of each core having it's scheduling algorithm run
-update the assembly
-*/
 
 void task_start_up_function(void (*function)(void), uint32 argc, ...)
 {
