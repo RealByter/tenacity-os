@@ -26,19 +26,14 @@ typedef struct page_directory_t
   pde entries[PAGES_PER_DIRECTORY];
 } page_directory_t;
 
-uint8 vmm_alloc_page(pte* entry);
-void vmm_free_page(pte* entry);
-pte* vmm_pte_lookup(page_table_t* pt, virtual_addr addr);
 pde* vmm_pde_lookup(virtual_addr addr);
 uint8 vmm_switch_page_directory(physical_addr directory);
 void vmm_flush_tlb_entry(virtual_addr addr);
-void vmm_map_page_with_flags(void* physical, void* virtual, uint32 pde_flags, uint32 pte_flags);
+physical_addr vmm_map_page_with_flags(void* physical, void* virtual, uint32 pde_flags, uint32 pte_flags);
 void vmm_map_page(void* physical, void* virtual);
 void vmm_unmap_page(void* virtual);
+uint8 vmm_alloc_page(physical_addr physical);
 void* vmm_virtual_to_physical(void* virtual);
-uint8 vmm_create_page_table(page_directory_t* directory, virtual_addr virtual, uint32 flags);
-void vmm_map_physical_address(page_directory_t* directory, virtual_addr virtual, physical_addr physical, uint32 flags);
-void* vmm_get_physical_address(page_directory_t* directory, virtual_addr virtual);
 page_directory_t* vmm_create_address_space();
 page_directory_t* vmm_get_current_directory();
 void vmm_free_physical_from_directory(page_directory_t* directory);
