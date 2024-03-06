@@ -23,9 +23,22 @@ extern uint8 ap_trampoline_start;
 extern uint8 ap_trampoline_end;
 uint32 aprunning = 0;
 
+void main2()
+{
+  uint32 counter = 0;
+  while(2)
+  {
+    printf("main2-%d", counter++);
+  }
+}
+
 void main1()
 {
-  printf("main1\n");
+  uint32 counter = 0;
+  while (1)
+  {
+    printf("main1-%d", counter++);
+  }
 }
 
 int main(multiboot_info_t *mbd, uint32 magic)
@@ -142,18 +155,23 @@ int main(multiboot_info_t *mbd, uint32 magic)
   init_system_api();
   // asm volatile("mov $0, %%eax\n\t"
   //              "int $128" : : : "%eax");
-  
+
   // sint32 ret = create_process("proc");
   // printf("%x\n", ret);
   // execute_process();
   // vmm_switch_page_directory(vmm_get_current_directory());
 
-  uint32 process = create_kernel_process(main1, 1, 0);
+  create_kernel_process(main1, 1, 0);
+  create_kernel_process(main2, 1, 0);
 
   initialize_multiprocessing();
   activate_timer();
   // execute_process();
-  
+  while (1)
+  {
+    printf("main0");
+  }
+
   // uint32 allocated1 = malloc(128);
   // uint32 allocated2 = malloc(36);
   // uint32 allocated3 = malloc(48);
@@ -167,7 +185,7 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // allocated1 = malloc(5000);
   // free(allocated1);
   // heap_print_blocks();
-  run_filesystem_menu();
+  // run_filesystem_menu();
   while (1)
     ;
   return 0;
