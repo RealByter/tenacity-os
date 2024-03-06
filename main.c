@@ -16,6 +16,7 @@
 #include "system_api.h"
 #include "vfs.h"
 #include "scheduler.h"
+#include "spinlock.h"
 
 extern uint32 _KERNEL_START_;
 extern uint32 _KERNEL_END_;
@@ -23,21 +24,39 @@ extern uint8 ap_trampoline_start;
 extern uint8 ap_trampoline_end;
 uint32 aprunning = 0;
 
+uint32 streak_lock = 0;
+
 void main2()
 {
-  uint32 counter = 0;
-  while(2)
+  char c = 'a';
+  printf("c: %x,", &c);
+  while (1)
   {
-    printf("main2-%d", counter++);
+    for (int i = 0; i < 10000; i++)
+      ;
+    acquire_spinlock(&streak_lock);
+    for(c = 'a'; c <= 'z'; c++)
+    {
+      printf("%c", c);
+    }
+    release_spinlock(&streak_lock);
   }
 }
 
 void main1()
 {
-  uint32 counter = 0;
+  uint8 n = 0;
+  printf("n: %x,", &n);
   while (1)
   {
-    printf("main1-%d", counter++);
+    for (int i = 0; i < 10000; i++)
+      ;
+    acquire_spinlock(&streak_lock);
+    for(n = 0; n <= 9; n++)
+    {
+      printf("%d", n);
+    }
+    release_spinlock(&streak_lock);
   }
 }
 
@@ -73,7 +92,6 @@ int main(multiboot_info_t *mbd, uint32 magic)
   lapic_map_to_virtual(vmm_get_current_directory());
   fb_map_to_virtual(vmm_get_current_directory());
   init_keyboard();
-
   // ext2_init();
   // char test[10000];
   // for (uint32 i = 0; i < 10000; i++)
@@ -169,7 +187,7 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // execute_process();
   while (1)
   {
-    printf("main0");
+    // printf("main0");
   }
 
   // uint32 allocated1 = malloc(128);

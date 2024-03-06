@@ -3,6 +3,7 @@
 #include "user_interface.h"
 #include "heap.h"
 #include "bitmap.h"
+#include "spinlock.h"
 
 #define BLOCKS_PER_BYTE 8
 #define BLOCKS_PER_BIT 32
@@ -13,6 +14,7 @@ uint32 memory_size = 0;
 uint32 used_blocks = 0;
 uint32 max_blocks = 0;
 uint32 *memory_bitmap = NULL;
+uint32 allocation_lock = 0;
 
 uint32 block_align(uint32 num)
 {
@@ -83,14 +85,17 @@ void *pmm_alloc_block()
     return 0;
   }
 
+  acquire_spinlock(&allocation_lock);
   sint32 frame = first_free_bit(memory_bitmap, max_blocks);
   if (frame == -1)
   {
+    release_spinlock(&allocation_lock);
     return 0;
   }
 
   set_bit(memory_bitmap, frame);
   used_blocks++;
+  release_spinlock(&allocation_lock);
 
   physical_addr addr = frame * BLOCK_SIZE;
 
@@ -113,9 +118,11 @@ void *pmm_alloc_blocks(uint32 num)
     return 0;
   }
 
+  acquire_spinlock(&allocation_lock);
   sint32 frame = first_free_bits(memory_bitmap, num, max_blocks);
   if (frame == -1)
   {
+    release_spinlock(&allocation_lock);
     return 0;
   }
 
@@ -125,6 +132,7 @@ void *pmm_alloc_blocks(uint32 num)
     used_blocks++;
   }
 
+  release_spinlock(&allocation_lock);
   physical_addr addr = frame * BLOCK_SIZE;
 
   return (void *)addr;
