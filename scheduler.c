@@ -14,13 +14,13 @@ thread_control_block_t *first_high_priority_task_TCB;
 thread_control_block_t *first_low_priority_task_TCB;
 // thread_control_block_t **current_low_task_TCB = 0;
 // thread_control_block_t **current_high_task_TCB = 0;
-thread_control_block_t *terminated_task_list = 0;
-uint8 scheduling_activated = 0;
 
+uint8 scheduling_activated = 0;
 IPI_data ipi_buffer[NUM_OF_CORES];
 process_t *process_list;
 process_t *current_process;
 uint32 id_counter = 0;
+process_t *terminated_process_list = 0;
 
 void task_start_up_function(void (*function)(void), uint32 argc, ...)
 {
@@ -31,9 +31,8 @@ void task_start_up_function(void (*function)(void), uint32 argc, ...)
   }
   function();
   // TODO: call the terminate syscall
-  current_tasks_TCB[get_core_id()]->status = DEAD;
-  while (1)
-    ;
+  // current_tasks_TCB[get_core_id()]->status = DEAD;
+  current_process->status = DEAD;
 }
 
 uint32 handle_ipi_schedule()
@@ -47,107 +46,117 @@ uint32 handle_ipi_schedule()
 
 void initialize_multitasking()
 {
-  if (!scheduling_activated)
-  {
-    register_interrupt_handler(IRQ2, handle_ipi_schedule);
-  }
+  // if (!scheduling_activated)
+  // {
+  //   register_interrupt_handler(IRQ2, handle_ipi_schedule);
+  // }
 
-  thread_control_block_t *main_task_TCB = (thread_control_block_t *)malloc(sizeof(thread_control_block_t));
-  current_tasks_TCB[get_core_id()] = main_task_TCB;
+  // thread_control_block_t *main_task_TCB = (thread_control_block_t *)malloc(sizeof(thread_control_block_t));
+  // current_tasks_TCB[get_core_id()] = main_task_TCB;
 
-  main_task_TCB->kernel_top_stack = NULL;
-  main_task_TCB->virtual_address_space = NULL; // irrelavent for now
-  main_task_TCB->next_task = NULL;
-  main_task_TCB->status = RUNNING;
-  main_task_TCB->page_table = initialize_page_table();
-  main_task_TCB->id = id_counter++;
-  main_task_TCB->priority = LOW_PRIORITY;
+  // main_task_TCB->kernel_top_stack = NULL;
+  // main_task_TCB->virtual_address_space = NULL; // irrelavent for now
+  // main_task_TCB->next_task = NULL;
+  // main_task_TCB->status = RUNNING;
+  // main_task_TCB->page_table = initialize_page_table();
+  // main_task_TCB->id = id_counter++;
+  // main_task_TCB->priority = LOW_PRIORITY;
+  // scheduling_activated++;
+
+  process_t *main_process = malloc(sizeof(process_t));
+  memset(main_process, 0x00, sizeof(process_t));
+  main_process->page_directory = vmm_get_current_directory();
+  main_process->id = id_counter++;
+  main_process->priority = LOW_PRIORITY;
+  main_process->type = KERNEL_SPACE;
+  main_process->status = RUNNING;
+  push_process(&process_list, main_process);
   scheduling_activated++;
 }
 
-void create_kernel_task(uint8 priority, void (*start_function)(void), uint32 argc, ...)
-{
-  uint32 *argv = (uint32 *)&argc + 1;
-  thread_control_block_t *new_task = (thread_control_block_t *)malloc(sizeof(thread_control_block_t));
+// void create_kernel_task(uint8 priority, void (*start_function)(void), uint32 argc, ...)
+// {
+//   uint32 *argv = (uint32 *)&argc + 1;
+//   thread_control_block_t *new_task = (thread_control_block_t *)malloc(sizeof(thread_control_block_t));
 
-  new_task->stack_start = malloc(512);
-  new_task->kernel_top_stack = (uint32)((uint8 *)new_task->stack_start + 512);
-  new_task->virtual_address_space = NULL; // irrelavent for now
-  new_task->status = READY;
-  new_task->next_task = NULL;
-  new_task->page_table = initialize_page_table();
-  new_task->priority = priority;
-  new_task->id = id_counter++;
+//   new_task->stack_start = malloc(512);
+//   new_task->kernel_top_stack = (uint32)((uint8 *)new_task->stack_start + 512);
+//   new_task->virtual_address_space = NULL; // irrelavent for now
+//   new_task->status = READY;
+//   new_task->next_task = NULL;
+//   new_task->page_table = initialize_page_table();
+//   new_task->priority = priority;
+//   new_task->id = id_counter++;
 
-  uint32 *stack_top = (uint32 *)(new_task->kernel_top_stack);
-  for (uint32 i = 0; i < argc; i++)
-  {
-    *(--stack_top) = argv[i];
-  }
-  *(--stack_top) = argc;
-  *(--stack_top) = (uint32)start_function;
-  *(--stack_top) = 0; // need to figure out why putting a zero here works (guess: this is where the eip gets pushed)
-  registers_t *context = (registers_t *)((uint32)stack_top - sizeof(registers_t));
-  context->eip = (uint32)task_start_up_function;
-  context->esp = (uint32) & (context->esp);
-  context->cs = KERNEL_CS;
-  context->eflags = 0x202;
-  new_task->kernel_top_stack = (uint32)context;
+//   uint32 *stack_top = (uint32 *)(new_task->kernel_top_stack);
+//   for (uint32 i = 0; i < argc; i++)
+//   {
+//     *(--stack_top) = argv[i];
+//   }
+//   *(--stack_top) = argc;
+//   *(--stack_top) = (uint32)start_function;
+//   *(--stack_top) = 0; // need to figure out why putting a zero here works (guess: this is where the eip gets pushed)
+//   registers_t *context = (registers_t *)((uint32)stack_top - sizeof(registers_t));
+//   context->eip = (uint32)task_start_up_function;
+//   context->esp = (uint32) & (context->esp);
+//   context->cs = KERNEL_CS;
+//   context->eflags = 0x202;
+//   new_task->kernel_top_stack = (uint32)context;
 
-  // if (!ap_awaken)
-  //   return;
+//   // if (!ap_awaken)
+//   //   return;
 
-  // if(priority == HIGH_PRIORITY)
-  // {
-  //   push_task(&first_high_priority_task_TCB, new_task);
-  // }
-  // else
-  // {
-  //   push_task(&first_low_priority_task_TCB, new_task);
-  // }
-  // return;
+//   // if(priority == HIGH_PRIORITY)
+//   // {
+//   //   push_task(&first_high_priority_task_TCB, new_task);
+//   // }
+//   // else
+//   // {
+//   //   push_task(&first_low_priority_task_TCB, new_task);
+//   // }
+//   // return;
 
-  if (priority == HIGH_PRIORITY)
-  {
-    if (first_high_priority_task_TCB == NULL)
-    {
-      // for (uint8 i = BSP_ID; i < NUM_OF_CORES; i++)
-      for (uint8 i = BSP_ID; i < 1; i++)
-      {
-        if (current_tasks_TCB[i]->priority == LOW_PRIORITY)
-        {
-          if (i == get_core_id())
-          {
-            push_task(&first_low_priority_task_TCB, current_tasks_TCB[i]);
-            ipi_buffer[i].data = (void *)new_task;
-            ipi_buffer[i].type = IPI_SWITCH_TASK;
-            ipi_buffer[i].done = 0;
-            asm volatile("int $34"); // the ipi that changes tasks
-          }
-          else
-          {
-            ipi_buffer[i].data = (void *)new_task;
-            ipi_buffer[i].type = IPI_SWITCH_TASK;
-            ipi_buffer[i].done = 0;
+//   if (priority == HIGH_PRIORITY)
+//   {
+//     if (first_high_priority_task_TCB == NULL)
+//     {
+//       // for (uint8 i = BSP_ID; i < NUM_OF_CORES; i++)
+//       for (uint8 i = BSP_ID; i < 1; i++)
+//       {
+//         if (current_tasks_TCB[i]->priority == LOW_PRIORITY)
+//         {
+//           if (i == get_core_id())
+//           {
+//             push_task(&first_low_priority_task_TCB, current_tasks_TCB[i]);
+//             ipi_buffer[i].data = (void *)new_task;
+//             ipi_buffer[i].type = IPI_SWITCH_TASK;
+//             ipi_buffer[i].done = 0;
+//             asm volatile("int $34"); // the ipi that changes tasks
+//           }
+//           else
+//           {
+//             ipi_buffer[i].data = (void *)new_task;
+//             ipi_buffer[i].type = IPI_SWITCH_TASK;
+//             ipi_buffer[i].done = 0;
 
-            lapic_write_reg(LAPIC_ICR_HIGH, i << 24);
-            lapic_write_reg(LAPIC_ICR_LOW, 0xFF);
-            do
-            {
-              asm volatile("pause" : : : "memory");
-            } while (!(ipi_buffer[i].done));
-          }
-          break;
-        }
-      }
-    }
-    push_task(&first_high_priority_task_TCB, new_task);
-  }
-  else if (priority == LOW_PRIORITY)
-  {
-    push_task(&first_low_priority_task_TCB, new_task);
-  } // there's no other option currently
-}
+//             lapic_write_reg(LAPIC_ICR_HIGH, i << 24);
+//             lapic_write_reg(LAPIC_ICR_LOW, 0xFF);
+//             do
+//             {
+//               asm volatile("pause" : : : "memory");
+//             } while (!(ipi_buffer[i].done));
+//           }
+//           break;
+//         }
+//       }
+//     }
+//     push_task(&first_high_priority_task_TCB, new_task);
+//   }
+//   else if (priority == LOW_PRIORITY)
+//   {
+//     push_task(&first_low_priority_task_TCB, new_task);
+//   } // there's no other option currently
+// }
 
 process_t *pop_process_from_beginning(process_t **head)
 {
@@ -182,12 +191,12 @@ process_t *delete_process(process_t **head, process_t *task)
 {
   if (*head == task)
   {
-    return pop_task_from_beginning(head);
+    return pop_process_from_beginning(head);
   }
 
   if (task->next == NULL)
   {
-    return pop_task_from_end(head);
+    return pop_process_from_end(head);
   }
 
   process_t *temp = *head;
@@ -250,38 +259,38 @@ uint32 get_core_id()
   return core_id;
 }
 
-thread_control_block_t *process_next_task(uint8 core_id)
-{
-  thread_control_block_t *current_task = current_tasks_TCB[core_id];
-  if (current_task->status == DEAD)
-  {
-    push_task(&terminated_task_list, current_task);
-  }
-  else
-  {
-    current_task->status = READY;
-    if (current_task->priority == HIGH_PRIORITY)
-    {
-      push_task(&first_high_priority_task_TCB, current_task);
-    }
-    else if (current_task->priority == LOW_PRIORITY)
-    {
-      push_task(&first_low_priority_task_TCB, current_task);
-    } // currently there's no other option
-  }
+// thread_control_block_t *process_next_task(uint8 core_id)
+// {
+//   thread_control_block_t *current_task = current_tasks_TCB[core_id];
+//   if (current_task->status == DEAD)
+//   {
+//     push_task(&terminated_task_list, current_task);
+//   }
+//   else
+//   {
+//     current_task->status = READY;
+//     if (current_task->priority == HIGH_PRIORITY)
+//     {
+//       push_task(&first_high_priority_task_TCB, current_task);
+//     }
+//     else if (current_task->priority == LOW_PRIORITY)
+//     {
+//       push_task(&first_low_priority_task_TCB, current_task);
+//     } // currently there's no other option
+//   }
 
-  thread_control_block_t *next_task = NULL;
-  if (first_high_priority_task_TCB != NULL)
-  {
-    next_task = pop_task_from_beginning(&first_high_priority_task_TCB);
-  }
-  else if (first_low_priority_task_TCB != NULL)
-  {
-    next_task = pop_task_from_beginning(&first_low_priority_task_TCB);
-  } // handle else (idle task)
+//   thread_control_block_t *next_task = NULL;
+//   if (first_high_priority_task_TCB != NULL)
+//   {
+//     next_task = pop_task_from_beginning(&first_high_priority_task_TCB);
+//   }
+//   else if (first_low_priority_task_TCB != NULL)
+//   {
+//     next_task = pop_task_from_beginning(&first_low_priority_task_TCB);
+//   } // handle else (idle task)
 
-  return next_task;
-}
+//   return next_task;
+// }
 
 uint32 schedule()
 {
@@ -307,23 +316,44 @@ uint32 schedule()
   // lapic_write_reg(LAPIC_ICR_LOW, 0x00000022);
 
   // clean terminated tasks
-  thread_control_block_t *temp;
+  process_t *temp;
 
-  while (terminated_task_list != NULL)
+  while (terminated_process_list != NULL)
   {
-    temp = terminated_task_list;
-    terminated_task_list = terminated_task_list->next_task;
-    delete_task(&terminated_task_list, temp);
-    free(temp->stack_start);
+    temp = terminated_process_list;
+    terminated_process_list = terminated_process_list->next;
+    delete_process(&terminated_process_list, temp);
+    if(temp->type == KERNEL_SPACE)
+    {
+      hhdm_free_page(temp->initial_kernel_stack);
+      hhdm_free_page(temp->page_directory);
+    }
+    else
+    {
+      // TODO: implement
+    }
     free(temp);
   }
 
-  thread_control_block_t *next_BSP_task = process_next_task(BSP_ID);
+  // thread_control_block_t *next_BSP_task = process_next_task(BSP_ID);
 
-  if (scheduling_activated != NUM_OF_CORES)
+  // if (scheduling_activated != NUM_OF_CORES)
+  // {
+    // return next_BSP_task;
+  // }
+
+  if(current_process->status == DEAD)
   {
-    return next_BSP_task;
+    push_process(&terminated_process_list, current_process);
   }
+  else 
+  {
+    current_process->status = READY;
+    push_process(&process_list, current_process);
+  }
+
+  return pop_process_from_beginning(&process_list);
+
   // for(uint8 i = BSP_ID + 1; i < NUM_OF_CORES; i++)
   // {
   //   thread_control_block_t* next_AP_task = process_next_task(i);
@@ -339,37 +369,37 @@ uint32 schedule()
   //   } while(!(ipi_buffer[i].done));
   // }
 
-  return next_BSP_task;
+  // return next_BSP_task;
 }
 
-void yield(thread_control_block_t *task, uint8 core_id)
-{
-  const uint8 JUNK_VALUES = 2;
-  asm volatile("cli");
-  thread_control_block_t *current_task = current_tasks_TCB[core_id];
-  if (current_task->status == DEAD)
-  {
-    push_task(&terminated_task_list, current_task);
-  }
-  else
-  {
-    current_task->status = READY;
-    if (current_task->priority == HIGH_PRIORITY)
-    {
-      push_task(&first_high_priority_task_TCB, current_task);
-    }
-    else if (current_task->priority == LOW_PRIORITY)
-    {
-      push_task(&first_low_priority_task_TCB, current_task);
-    } // currently there's no other option
-  }
+// void yield(thread_control_block_t *task, uint8 core_id)
+// {
+//   const uint8 JUNK_VALUES = 2;
+//   asm volatile("cli");
+//   thread_control_block_t *current_task = current_tasks_TCB[core_id];
+//   if (current_task->status == DEAD)
+//   {
+//     push_task(&terminated_task_list, current_task);
+//   }
+//   else
+//   {
+//     current_task->status = READY;
+//     if (current_task->priority == HIGH_PRIORITY)
+//     {
+//       push_task(&first_high_priority_task_TCB, current_task);
+//     }
+//     else if (current_task->priority == LOW_PRIORITY)
+//     {
+//       push_task(&first_low_priority_task_TCB, current_task);
+//     } // currently there's no other option
+//   }
 
-  asm volatile("pushf");
-  asm volatile("push %cs");
+//   asm volatile("pushf");
+//   asm volatile("push %cs");
 
-  switch_to_task(task);
-  asm volatile("sti");
-}
+//   switch_to_task(task);
+//   asm volatile("sti");
+// }
 
 uint8 validate_image(void *image)
 {
@@ -563,11 +593,13 @@ uint32 create_kernel_process(void *function, uint8 priority, uint32 argc, ...)
   if (!address_space)
   {
     return 0;
+    free(process);
   }
   vmm_copy_kernel(address_space);
 
   process->id = ++id_counter;
-  process->page_directory = vmm_virtual_to_physical(address_space);
+  process->page_directory_physical = vmm_virtual_to_physical(address_space);
+  process->page_directory = address_space;
   process->priority = 1;
   process->status = READY;
   process->kernel_stack = 0;

@@ -59,7 +59,7 @@ typedef struct process_t
 {
   void *kernel_stack;
   void *user_stack; // only used for user processes
-  page_directory_t *page_directory;
+  physical_addr page_directory_physical;
 
   void *initial_kernel_stack;
   void *initial_user_stack; // only used for user processes
@@ -69,6 +69,7 @@ typedef struct process_t
   status_t status;
   uint32 id;
   struct process_t *next;
+  page_directory_t* page_directory;
   // uint32 thread_count;
   // thread_t threads[MAX_THREADS];
 } process_t;
