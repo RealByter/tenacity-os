@@ -5,6 +5,8 @@
 [extern current_tasks_TCB]
 [extern get_core_id]
 [extern fb_write_char]
+[extern schedule]
+[extern current_process]
 
 ; Common ISR code
 isr_common_stub:
@@ -131,10 +133,38 @@ global spurious_vector
 
 ; 0: Divide By Zero Exception
 isr0:
+    mov ebp, esp
+    ; error code and vector number
+    push byte 0
+    push byte 0
+
+    ; save the context
+    pushad
+    push esp
+
+    ; call the schedule function
+    cld
+    call schedule
+    pop ebx
+
+    ; later here is where you get the core id
+
+    ; save the previous task
+    ; get the correct current process
+    mov ebx, [current_process]
+
+    ; get the type of process (kernel/user)
+    mov ecx, [ebx + 20]
+    cmp ecx, 0 ; meaning it's a kernel process
+    je skip_user_stack_save
+
+
+    skip_user_stack_save:
+
+
+
+
     
-    push byte 0
-    push byte 0
-    jmp isr_common_stub
 
 ; 1: Debug Exception
 isr1:
