@@ -55,7 +55,7 @@ uint8 vmm_switch_page_directory(physical_addr directory)
   if (current_directory != NULL)
   {
     page_directory_t *virtual = hhdm_assign_page(directory);
-    memcpy(virtual->entries[512], &recursive_directory->entries[512], sizeof(page_directory_t) / 2); // copy the kernel mappings
+    memcpy(&virtual->entries[512], &recursive_directory->entries[512], sizeof(page_directory_t) / 2); // copy the kernel mappings
     hhdm_unassign_page(virtual);
   }
 
@@ -215,7 +215,7 @@ void init_vmm()
   pmm_enable_paging();
 
   init_hhdm(0xFFFFFFFF - 0x80000000, virtual);                   // higher half
-  hhdm_deinit_region(0x80000000, virtual - 0x1000 - 0x80000000); // the 0x1000 because virtual was increased by 0x1000 after the loop
+  hhdm_deinit_region(0x80000000, virtual - 0x80000000); // the 0x1000 because virtual was increased by 0x1000 after the loop
 }
 
 void *vmm_virtual_to_physical(void *virtual)
@@ -240,7 +240,7 @@ page_directory_t *vmm_create_address_space()
 {
   page_directory_t *directory = 0;
 
-  directory = (page_directory_t *)pmm_alloc_block();
+  directory = (page_directory_t *)hhdm_alloc_page();
   if (!directory)
   {
     printf("Couldn't allocate a block for create_address_space\n");
@@ -248,8 +248,6 @@ page_directory_t *vmm_create_address_space()
   }
   else
   {
-    vmm_map_page(directory, 0x2000000);
-    directory = 0x2000000;
     memset(directory, 0, sizeof(page_directory_t));
     return directory;
   }

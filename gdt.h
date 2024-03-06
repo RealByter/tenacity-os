@@ -62,7 +62,7 @@ struct tss_entry {
 };
 
 typedef struct tss_entry tss_entry;
-
+extern tss_entry tss;
 /* Function to initialize GDT */
 void init_gdt();
 void install_tss(uint32 i, uint16 kernelSS, uint16 kernelESP);
