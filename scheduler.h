@@ -101,7 +101,7 @@ extern thread_control_block_t *current_tasks_TCB[NUM_OF_CORES];
 extern IPI_data ipi_buffer[NUM_OF_CORES];
 extern process_t* current_process;
 
-void initialize_multitasking();
+void initialize_multiprocessing();
 void create_kernel_task(uint8 priority, void (*start_function)(void), uint32 argc, ...);
 uint32 schedule();
 extern uint32 get_core_id();

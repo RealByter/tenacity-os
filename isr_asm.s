@@ -135,99 +135,9 @@ global spurious_vector
 
 ; 0: Divide By Zero Exception
 isr0:
-    ; error code and vector number
     push dword 0
     push dword 0
-
-    ; save the context
-    pushad
-
-    ; call the schedule function
-    push esp
-    cld
-    call schedule
-    pop ebx
-
-    ; later here is where you get the core id
-
-    ; save the previous task
-    ; get the correct current process
-    mov edi, [current_process]
-
-    ; get the type of process (kernel/user)
-    mov ebx, [edi + 20]
-    cmp ebx, 0 ; meaning it's a kernel process
-    je skip_user_stack_save
-
-    ; this is where the user stack will be saved. it's supposed to be in esp + 52
-
-    skip_user_stack_save:
-    mov [edi], esp ; save the kernel stack
-
-    mov esi, eax ; transfer the next process to esi
-    mov [current_process], esi ; put the next process in the current process
-    
-    ; set the esp0 in the tss
-    mov ebx, tss
-    mov edx, [esi]
-    mov [ebx + 4], edx
-
-    mov eax, [esi + 8] ; get the page_directory
-    ; switch the page directory
-    push eax
-    cld
-    call vmm_switch_page_directory
-    pop eax
-
-    mov ecx, [esi + 20]
-    cmp ecx, 0 ; check if the next process is a kernel or user process
-    jne load_user_stack
-
-    ; load the kernel stack
-    mov esp, [esi] 
-    ; chnage the registers to the kernel's
-    mov ax, 0x10
-    mov ds, ax
-    mov es, ax
-    mov fs, ax
-    mov gs, ax
-    jmp continue_context_switch
-
-    load_user_stack:
-    mov esp, [esi + 4] ; load the user stack
-    ; change the registers to the userspace's
-    mov ax, 0x23
-    mov ds, ax
-    mov es, ax
-    mov fs, ax
-    mov gs, ax
-
-    continue_context_switch:
-    ; send EOI
-    mov ebx, [LAPIC_BASE_ADDRESS]
-    mov [ebx + 0xB0], dword 0
-
-    cmp ecx, 0 ; check again if the new process is a user or kernel one because if it's a user one, a privilege level change occured in its context switch meaning we need to use iretd instead of iret 
-    je iret_from_kernel
-    
-    ; iret from userspace
-    popad
-    add esp, 8
-    iretd
-    
-
-    iret_from_kernel:
-    popad
-    add esp, 8 ; clear the interrupt number and error code
-    iret
-
-
-
-
-
-
-
-
+    jmp isr_common_stub
 
     
 
@@ -444,10 +354,93 @@ isr31:
 
 ; IRQ handlers
 irq0:
-	
-	push dword 0
-	push dword 32
-	jmp irq_common_stub
+	; error code and vector number
+    push dword 0
+    push dword 32
+
+    ; save the context
+    pushad
+
+    ; call the schedule function
+    push esp
+    cld
+    call schedule
+    pop ebx
+
+    ; later here is where you get the core id
+
+    ; save the previous task
+    ; get the correct current process
+    jmp saving_stack
+    saving_stack:
+    mov edi, [current_process]
+
+    ; get the type of process (kernel/user)
+    mov ebx, [edi + 20]
+    cmp ebx, 0 ; meaning it's a kernel process
+    je skip_user_stack_save
+
+    ; this is where the user stack will be saved. it's supposed to be in esp + 52
+
+    skip_user_stack_save:
+    mov [edi], esp ; save the kernel stack
+
+    mov esi, eax ; transfer the next process to esi
+    mov [current_process], esi ; put the next process in the current process
+    
+    ; set the esp0 in the tss
+    mov ebx, tss
+    mov edx, [esi]
+    mov [ebx + 4], edx
+
+    mov eax, [esi + 8] ; get the page_directory
+    ; switch the page directory
+    push eax
+    cld
+    call vmm_switch_page_directory
+    pop eax
+
+    mov ecx, [esi + 20]
+    cmp ecx, 0 ; check if the next process is a kernel or user process
+    jne load_user_stack
+
+    ; load the kernel stack
+    mov esp, [esi] 
+    ; chnage the registers to the kernel's
+    mov ax, 0x10
+    mov ds, ax
+    mov es, ax
+    mov fs, ax
+    mov gs, ax
+    jmp continue_context_switch
+
+    load_user_stack:
+    mov esp, [esi + 4] ; load the user stack
+    ; change the registers to the userspace's
+    mov ax, 0x23
+    mov ds, ax
+    mov es, ax
+    mov fs, ax
+    mov gs, ax
+
+    continue_context_switch:
+    ; send EOI
+    mov ebx, [LAPIC_BASE_ADDRESS]
+    mov [ebx + 0xB0], dword 0
+
+    cmp ecx, 0 ; check again if the new process is a user or kernel one because if it's a user one, a privilege level change occured in its context switch meaning we need to use iretd instead of iret 
+    je iret_from_kernel
+    
+    ; iret from userspace
+    popad
+    add esp, 8
+    iretd
+    
+
+    iret_from_kernel:
+    popad
+    add esp, 8 ; clear the interrupt number and error code
+    iret
 
 irq1:
 	

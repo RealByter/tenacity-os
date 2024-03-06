@@ -34,14 +34,13 @@ void init_hhdm(uint32 size, virtual_addr bitmap)
   {
     vmm_map_page(i, i); // identity map the bitmap
   }
+  memset(hhdm_bitmap, 0, hhdm_max_pages / PAGES_PER_BYTE);
   sint32 bitmap_frame = (bitmap - (uint32)hhdm_start) / PAGE_SIZE;
   for (uint32 i = bitmap_frame; i <= bitmap_frame + (hhdm_max_pages / PAGES_PER_BYTE) / PAGE_SIZE; i++)
   {
-    set_bit(hhdm_bitmap, (i - (uint32)hhdm_start) / PAGE_SIZE);
+    set_bit(hhdm_bitmap, i);
     hhdm_used_pages++;
   }
-
-  memset(hhdm_bitmap, 0, hhdm_max_pages / PAGES_PER_BYTE);
 }
 
 void hhdm_deinit_region(virtual_addr base, uint32 size)
@@ -79,7 +78,10 @@ void *hhdm_assign_page(physical_addr block)
   {
     return 0;
   }
-
+  // for (uint32 i = 0; i < 1024; i++)
+  // {
+  //   printf("%x\n", hhdm_bitmap[i]);
+  // }
   sint32 frame = first_free_bit(hhdm_bitmap, hhdm_max_pages);
   if (frame == -1)
   {
@@ -205,6 +207,6 @@ void hhdm_map_page(void *physical, void *virtual)
 void hhdm_map_page_with_flags(void *physical, void *virtual, uint32 pde_flags, uint32 pte_flags)
 {
   vmm_map_page_with_flags(physical, virtual, pde_flags, pte_flags);
-  set_bit(hhdm_bitmap, ((uint32)virtual - (uint32)hhdm_start) / PAGE_SIZE);
+  set_bit(hhdm_bitmap, ((uint32) virtual - (uint32)hhdm_start) / PAGE_SIZE);
   hhdm_used_pages++;
 }

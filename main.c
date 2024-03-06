@@ -23,7 +23,10 @@ extern uint8 ap_trampoline_start;
 extern uint8 ap_trampoline_end;
 uint32 aprunning = 0;
 
-extern void kernel_process();
+void main1()
+{
+  printf("main1\n");
+}
 
 int main(multiboot_info_t *mbd, uint32 magic)
 {
@@ -143,8 +146,12 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // sint32 ret = create_process("proc");
   // printf("%x\n", ret);
   // execute_process();
+  // vmm_switch_page_directory(vmm_get_current_directory());
 
-  // create_kernel_process(kernel_process);
+  uint32 process = create_kernel_process(main1, 1, 0);
+
+  initialize_multiprocessing();
+  activate_timer();
   // execute_process();
   
   // uint32 allocated1 = malloc(128);

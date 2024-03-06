@@ -33,6 +33,9 @@ void task_start_up_function(void (*function)(void), uint32 argc, ...)
   // TODO: call the terminate syscall
   // current_tasks_TCB[get_core_id()]->status = DEAD;
   current_process->status = DEAD;
+  asm volatile("jmp breakp");
+  asm volatile("breakp:");
+  while(1);
 }
 
 uint32 handle_ipi_schedule()
@@ -44,7 +47,7 @@ uint32 handle_ipi_schedule()
   }
 }
 
-void initialize_multitasking()
+void initialize_multiprocessing()
 {
   // if (!scheduling_activated)
   // {
@@ -65,12 +68,14 @@ void initialize_multitasking()
 
   process_t *main_process = malloc(sizeof(process_t));
   memset(main_process, 0x00, sizeof(process_t));
-  main_process->page_directory = vmm_get_current_directory();
-  main_process->id = id_counter++;
+  main_process->page_directory_physical = vmm_get_current_directory();
+  main_process->page_directory = hhdm_assign_page(main_process->page_directory_physical);
+  main_process->id = ++id_counter;
   main_process->priority = LOW_PRIORITY;
   main_process->type = KERNEL_SPACE;
   main_process->status = RUNNING;
-  push_process(&process_list, main_process);
+  printf("main: %x\n", main_process);
+  current_process = main_process;
   scheduling_activated++;
 }
 
@@ -176,7 +181,7 @@ process_t *pop_process_from_end(process_t **head)
 {
   process_t *end = *head;
   process_t *prev = NULL;
-
+  printf("before crash\n");
   while (end->next != NULL)
   {
     prev = end;
@@ -321,8 +326,8 @@ uint32 schedule()
   while (terminated_process_list != NULL)
   {
     temp = terminated_process_list;
-    terminated_process_list = terminated_process_list->next;
     delete_process(&terminated_process_list, temp);
+    terminated_process_list = temp->next;
     if(temp->type == KERNEL_SPACE)
     {
       hhdm_free_page(temp->initial_kernel_stack);
@@ -352,7 +357,8 @@ uint32 schedule()
     push_process(&process_list, current_process);
   }
 
-  return pop_process_from_beginning(&process_list);
+  process_t* next_process = pop_process_from_beginning(&process_list);
+  return next_process;
 
   // for(uint8 i = BSP_ID + 1; i < NUM_OF_CORES; i++)
   // {
@@ -588,15 +594,15 @@ uint32 create_kernel_process(void *function, uint8 priority, uint32 argc, ...)
   uint8 *memory = 0;
   uint8 buf[512];
   uint32 i = 0;
-
   address_space = vmm_create_address_space();
+  printf("address_space: %x\n", address_space);
   if (!address_space)
   {
     return 0;
     free(process);
   }
   vmm_copy_kernel(address_space);
-
+  printf("occured before\n");
   process->id = ++id_counter;
   process->page_directory_physical = vmm_virtual_to_physical(address_space);
   process->page_directory = address_space;
@@ -604,6 +610,8 @@ uint32 create_kernel_process(void *function, uint8 priority, uint32 argc, ...)
   process->status = READY;
   process->kernel_stack = 0;
   process->initial_kernel_stack = hhdm_alloc_page();
+  memset(process->initial_kernel_stack, 0x00, 4096);
+  printf("stack: %x\n", process->initial_kernel_stack);
   process->kernel_stack = process->initial_kernel_stack + 4096;
   process->type = KERNEL_SPACE;
 
@@ -615,12 +623,12 @@ uint32 create_kernel_process(void *function, uint8 priority, uint32 argc, ...)
   *(--stack) = argc;
   *(--stack) = (uint32)function;
   *(--stack) = 0; // need to figure out why putting a zero here works (guess: this is where the eip gets pushed)
-  registers_t *context = (registers_t *)((uint32)stack - sizeof(registers_t));
+  registers_t *context = (registers_t *)((uint32)stack - sizeof(registers_t) + sizeof(uint32) * 2); // without the user_esp and user_ss
   context->eip = (uint32)task_start_up_function;
   context->esp = (uint32) & (context->esp);
   context->cs = KERNEL_CS;
   context->eflags = 0x202;
-  process->kernel_stack = (uint32)context + sizeof(uint32) * 2; // without the user_esp and user_ss
+  process->kernel_stack = (uint32)context; 
 
   push_process(&process_list, process);
   return process->id;

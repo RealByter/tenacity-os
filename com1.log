@@ -1,2 +1,8 @@
 Filesystem is EXT2!
-Enter your command: 
+address_space: 0x80411000
+occured before
+stack: 0x80412000
+main: 0x8003804E
+Enter your command: main1
+proc
+Enter your command: 
