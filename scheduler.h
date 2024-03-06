@@ -44,7 +44,7 @@ typedef struct process_t process_t;
 
 typedef struct thread_t
 {
-  registers_t *frame;
+  // registers_t *frame;
   process_t *parent;
   void *initial_stack;
   void *kernel_stack;

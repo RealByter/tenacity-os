@@ -240,7 +240,7 @@ page_directory_t *vmm_create_address_space()
 {
   page_directory_t *directory = 0;
 
-  directory = (page_directory_t *)pmm_alloc_block();
+  directory = (page_directory_t *)hhdm_alloc_page();
   if (!directory)
   {
     printf("Couldn't allocate a block for create_address_space\n");
@@ -248,8 +248,6 @@ page_directory_t *vmm_create_address_space()
   }
   else
   {
-    vmm_map_page(directory, 0x2000000);
-    directory = 0x2000000;
     memset(directory, 0, sizeof(page_directory_t));
     return directory;
   }

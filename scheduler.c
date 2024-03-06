@@ -60,7 +60,7 @@ void initialize_multitasking()
   main_task_TCB->next_task = NULL;
   main_task_TCB->status = RUNNING;
   main_task_TCB->page_table = initialize_page_table();
-  main_task_TCB->id = id++;
+  main_task_TCB->id = id_counter++;
   main_task_TCB->priority = LOW_PRIORITY;
   scheduling_activated++;
 }
@@ -77,7 +77,7 @@ void create_kernel_task(uint8 priority, void (*start_function)(void), uint32 arg
   new_task->next_task = NULL;
   new_task->page_table = initialize_page_table();
   new_task->priority = priority;
-  new_task->id = id++;
+  new_task->id = id_counter++;
 
   uint32 *stack_top = (uint32 *)(new_task->kernel_top_stack);
   for (uint32 i = 0; i < argc; i++)
@@ -567,7 +567,7 @@ uint32 create_kernel_process(void *function, uint8 priority, uint32 argc, ...)
   vmm_copy_kernel(address_space);
 
   process->id = ++id_counter;
-  process->page_directory = address_space;
+  process->page_directory = vmm_virtual_to_physical(address_space);
   process->priority = 1;
   process->status = READY;
   process->kernel_stack = 0;
@@ -588,7 +588,7 @@ uint32 create_kernel_process(void *function, uint8 priority, uint32 argc, ...)
   context->esp = (uint32) & (context->esp);
   context->cs = KERNEL_CS;
   context->eflags = 0x202;
-  process->kernel_stack = (uint32)context;
+  process->kernel_stack = (uint32)context + sizeof(uint32) * 2; // without the user_esp and user_ss
 
   push_process(&process_list, process);
   return process->id;
@@ -598,35 +598,35 @@ extern change_registers(uint16 ax);
 extern ret_to_user(uint32 process_stack, uint32 entry_point);
 extern ret_to_kernel(uint32 process_stack, uint32 entry_point);
 
-void execute_process()
-{
-  printf("executing\n");
-  process_t *process = 0;
-  uint32 entry_point = 0;
-  uint32 process_stack = 0;
+// void execute_process()
+// {
+//   printf("executing\n");
+//   process_t *process = 0;
+//   uint32 entry_point = 0;
+//   uint32 process_stack = 0;
 
-  /* get running process */
-  process = get_current_process();
-  if (process->id == PROCESS_INVALID_ID)
-    return;
-  if (!process->page_directory)
-    return;
+//   /* get running process */
+//   process = get_current_process();
+//   if (process->id == PROCESS_INVALID_ID)
+//     return;
+//   if (!process->page_directory)
+//     return;
 
-  /* get esp and eip of main thread */
-  entry_point = process->threads[0].frame.eip;
-  process_stack = process->threads[0].frame.esp;
+//   /* get esp and eip of main thread */
+//   entry_point = process->threads[0].frame.eip;
+//   process_stack = process->threads[0].frame.esp;
 
-  /* switch to process address space */
-  asm volatile("cli");
-  prev_page_directory = vmm_get_current_directory();
-  vmm_switch_page_directory(vmm_virtual_to_physical(process->page_directory));
+//   /* switch to process address space */
+//   asm volatile("cli");
+//   prev_page_directory = vmm_get_current_directory();
+//   vmm_switch_page_directory(vmm_virtual_to_physical(process->page_directory));
 
-  change_registers(0x23);
-  asm volatile("sti");
+//   change_registers(0x23);
+//   asm volatile("sti");
 
-  ret_to_user(process_stack, entry_point);
-  // ret_to_kernel(process_stack, entry_point);
-}
+//   ret_to_user(process_stack, entry_point);
+//   // ret_to_kernel(process_stack, entry_point);
+// }
 
 extern void return_to_main();
 
@@ -637,9 +637,8 @@ void terminate_process()
     return;
 
   int i = 0;
-  thread_t *p_thread = &cur->threads[i];
 
-  void *stack_frame = vmm_virtual_to_physical((uint32)p_thread->initial_stack);
+  // void *stack_frame = vmm_virtual_to_physical((uint32)p_thread->initial_stack);
 
   /* unmap and release stack memory */
   // vmm_unmap_physical_address(cur->page_directory, (uint32)p_thread->initial_stack); // TODO: checkout this function
