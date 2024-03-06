@@ -24,7 +24,7 @@ extern uint8 ap_trampoline_start;
 extern uint8 ap_trampoline_end;
 uint32 aprunning = 0;
 
-uint32 print_lock = 0;
+uint32 streak_lock = 0;
 
 void main2()
 {
@@ -34,13 +34,12 @@ void main2()
   {
     for (int i = 0; i < 10000; i++)
       ;
-    acquire_spinlock(&print_lock);
-    printf("%c", c++);
-    release_spinlock(&print_lock);
-    if (c > 'z')
+    acquire_spinlock(&streak_lock);
+    for(c = 'a'; c <= 'z'; c++)
     {
-      c = 'a';
+      printf("%c", c);
     }
+    release_spinlock(&streak_lock);
   }
 }
 
@@ -52,13 +51,12 @@ void main1()
   {
     for (int i = 0; i < 10000; i++)
       ;
-    acquire_spinlock(&print_lock);
-    printf("%d", n++);
-    release_spinlock(&print_lock);
-    if (n > 9)
+    acquire_spinlock(&streak_lock);
+    for(n = 0; n <= 9; n++)
     {
-      n = 0;
+      printf("%d", n);
     }
+    release_spinlock(&streak_lock);
   }
 }
 
@@ -94,7 +92,6 @@ int main(multiboot_info_t *mbd, uint32 magic)
   lapic_map_to_virtual(vmm_get_current_directory());
   fb_map_to_virtual(vmm_get_current_directory());
   init_keyboard();
-  printf("spinlock: %x\n", &print_lock);
   // ext2_init();
   // char test[10000];
   // for (uint32 i = 0; i < 10000; i++)
