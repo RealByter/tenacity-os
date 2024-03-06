@@ -16,6 +16,7 @@
 #include "system_api.h"
 #include "vfs.h"
 #include "scheduler.h"
+#include "spinlock.h"
 
 extern uint32 _KERNEL_START_;
 extern uint32 _KERNEL_END_;
