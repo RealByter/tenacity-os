@@ -85,6 +85,7 @@ void *hhdm_assign_page(physical_addr block)
   sint32 frame = first_free_bit(hhdm_bitmap, hhdm_max_pages);
   if (frame == -1)
   {
+    release_spinlock(&hhdm_lock);
     return 0;
   }
 
@@ -136,6 +137,7 @@ void *hhdm_alloc_pages(uint32 num)
   sint32 frame = first_free_bits(hhdm_bitmap, num, hhdm_max_pages);
   if (frame == -1)
   {
+    release_spinlock(&hhdm_lock);
     return 0;
   }
 
@@ -174,6 +176,7 @@ void *hhdm_assign_pages(physical_addr start_block, uint32 num)
   sint32 frame = first_free_bits(hhdm_bitmap, num, hhdm_max_pages);
   if (frame == -1)
   {
+    release_spinlock(&hhdm_lock);
     return 0;
   }
 
