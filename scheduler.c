@@ -8,28 +8,21 @@
 #include "vfs.h"
 #include "user_interface.h"
 #include "elf.h"
+#include "hhdm.h"
+#include "gdt.h"
 
 thread_control_block_t *current_tasks_TCB[NUM_OF_CORES]; // Each index corresponds to a core id
 thread_control_block_t *first_high_priority_task_TCB;
 thread_control_block_t *first_low_priority_task_TCB;
 // thread_control_block_t **current_low_task_TCB = 0;
 // thread_control_block_t **current_high_task_TCB = 0;
-thread_control_block_t *terminated_task_list = 0;
-IPI_data ipi_buffer[NUM_OF_CORES];
-uint8 scheduling_activated = 0;
-uint32 id = 0;
 
-process_t process_list[MAX_PROCESSES];
-process_t current_process;
-/*
-TODO:
-add counter for amount of tasks in each list (maybe a struct that contains a pointer to the first task and number of tasks) NOT NEEDED
-whenever a task is changed to, remove it from the list and add the previous one to the end of the correct list DONE
-that means that we need to add a priority field for a task DONE
-have a list of pointers to save the current task of each core DONE
-maybe have the scheduler make an IPI so that only one core would be responsible on scheduling instead of each core having it's scheduling algorithm run
-update the assembly
-*/
+uint8 scheduling_activated = 0;
+IPI_data ipi_buffer[NUM_OF_CORES];
+process_t *process_list;
+process_t *current_process;
+uint32 id_counter = 0;
+process_t *terminated_process_list = 0;
 
 void task_start_up_function(void (*function)(void), uint32 argc, ...)
 {
@@ -39,7 +32,11 @@ void task_start_up_function(void (*function)(void), uint32 argc, ...)
     asm volatile("push %0" : : "r"(argv[i]));
   }
   function();
-  current_tasks_TCB[get_core_id()]->status = DEAD;
+  // TODO: call the terminate syscall
+  // current_tasks_TCB[get_core_id()]->status = DEAD;
+  current_process->status = DEAD;
+  asm volatile("jmp breakp");
+  asm volatile("breakp:");
   while (1)
     ;
 }
@@ -53,157 +50,170 @@ uint32 handle_ipi_schedule()
   }
 }
 
-void initialize_multitasking()
+void initialize_multiprocessing()
 {
-  if (!scheduling_activated)
-  {
-    register_interrupt_handler(IRQ2, handle_ipi_schedule);
-  }
+  // if (!scheduling_activated)
+  // {
+  //   register_interrupt_handler(IRQ2, handle_ipi_schedule);
+  // }
 
-  thread_control_block_t *main_task_TCB = (thread_control_block_t *)malloc(sizeof(thread_control_block_t));
-  current_tasks_TCB[get_core_id()] = main_task_TCB;
+  // thread_control_block_t *main_task_TCB = (thread_control_block_t *)malloc(sizeof(thread_control_block_t));
+  // current_tasks_TCB[get_core_id()] = main_task_TCB;
 
-  main_task_TCB->kernel_top_stack = NULL;
-  main_task_TCB->virtual_address_space = NULL; // irrelavent for now
-  main_task_TCB->next_task = NULL;
-  main_task_TCB->status = RUNNING;
-  main_task_TCB->page_table = initialize_page_table();
-  main_task_TCB->id = id++;
-  main_task_TCB->priority = LOW_PRIORITY;
+  // main_task_TCB->kernel_top_stack = NULL;
+  // main_task_TCB->virtual_address_space = NULL; // irrelavent for now
+  // main_task_TCB->next_task = NULL;
+  // main_task_TCB->status = RUNNING;
+  // main_task_TCB->page_table = initialize_page_table();
+  // main_task_TCB->id = id_counter++;
+  // main_task_TCB->priority = LOW_PRIORITY;
+  // scheduling_activated++;
+
+  process_t *main_process = malloc(sizeof(process_t));
+  memset(main_process, 0x00, sizeof(process_t));
+  main_process->page_directory_physical = vmm_get_current_directory();
+  main_process->page_directory = hhdm_assign_page(main_process->page_directory_physical);
+  main_process->id = ++id_counter;
+  main_process->priority = LOW_PRIORITY;
+  main_process->type = KERNEL_SPACE;
+  main_process->status = RUNNING;
+  printf("main: %x\n", main_process);
+  current_process = main_process;
   scheduling_activated++;
 }
 
-void create_kernel_task(uint8 priority, void (*start_function)(void), uint32 argc, ...)
-{
-  uint32 *argv = (uint32 *)&argc + 1;
-  thread_control_block_t *new_task = (thread_control_block_t *)malloc(sizeof(thread_control_block_t));
+// void create_kernel_task(uint8 priority, void (*start_function)(void), uint32 argc, ...)
+// {
+//   uint32 *argv = (uint32 *)&argc + 1;
+//   thread_control_block_t *new_task = (thread_control_block_t *)malloc(sizeof(thread_control_block_t));
 
-  new_task->stack_start = malloc(512);
-  new_task->kernel_top_stack = (uint32)((uint8 *)new_task->stack_start + 512);
-  new_task->virtual_address_space = NULL; // irrelavent for now
-  new_task->status = READY;
-  new_task->next_task = NULL;
-  new_task->page_table = initialize_page_table();
-  new_task->priority = priority;
-  new_task->id = id++;
+//   new_task->stack_start = malloc(512);
+//   new_task->kernel_top_stack = (uint32)((uint8 *)new_task->stack_start + 512);
+//   new_task->virtual_address_space = NULL; // irrelavent for now
+//   new_task->status = READY;
+//   new_task->next_task = NULL;
+//   new_task->page_table = initialize_page_table();
+//   new_task->priority = priority;
+//   new_task->id = id_counter++;
 
-  uint32 *stack_top = (uint32 *)(new_task->kernel_top_stack);
-  for (uint32 i = 0; i < argc; i++)
-  {
-    *(--stack_top) = argv[i];
-  }
-  *(--stack_top) = argc;
-  *(--stack_top) = (uint32)start_function;
-  *(--stack_top) = 0; // need to figure out why putting a zero here works (guess: this is where the eip gets pushed)
-  registers_t *context = (registers_t *)((uint32)stack_top - sizeof(registers_t));
-  context->eip = (uint32)task_start_up_function;
-  context->esp = (uint32) & (context->esp);
-  context->cs = KERNEL_CS;
-  context->eflags = 0x202;
-  new_task->kernel_top_stack = (uint32)context;
+//   uint32 *stack_top = (uint32 *)(new_task->kernel_top_stack);
+//   for (uint32 i = 0; i < argc; i++)
+//   {
+//     *(--stack_top) = argv[i];
+//   }
+//   *(--stack_top) = argc;
+//   *(--stack_top) = (uint32)start_function;
+//   *(--stack_top) = 0; // need to figure out why putting a zero here works (guess: this is where the eip gets pushed)
+//   registers_t *context = (registers_t *)((uint32)stack_top - sizeof(registers_t));
+//   context->eip = (uint32)task_start_up_function;
+//   context->esp = (uint32) & (context->esp);
+//   context->cs = KERNEL_CS;
+//   context->eflags = 0x202;
+//   new_task->kernel_top_stack = (uint32)context;
 
-  // if (!ap_awaken)
-  //   return;
+//   // if (!ap_awaken)
+//   //   return;
 
-  // if(priority == HIGH_PRIORITY)
-  // {
-  //   push_task(&first_high_priority_task_TCB, new_task);
-  // }
-  // else
-  // {
-  //   push_task(&first_low_priority_task_TCB, new_task);
-  // }
-  // return;
+//   // if(priority == HIGH_PRIORITY)
+//   // {
+//   //   push_task(&first_high_priority_task_TCB, new_task);
+//   // }
+//   // else
+//   // {
+//   //   push_task(&first_low_priority_task_TCB, new_task);
+//   // }
+//   // return;
 
-  if (priority == HIGH_PRIORITY)
-  {
-    if (first_high_priority_task_TCB == NULL)
-    {
-      // for (uint8 i = BSP_ID; i < NUM_OF_CORES; i++)
-      for (uint8 i = BSP_ID; i < 1; i++)
-      {
-        if (current_tasks_TCB[i]->priority == LOW_PRIORITY)
-        {
-          if (i == get_core_id())
-          {
-            push_task(&first_low_priority_task_TCB, current_tasks_TCB[i]);
-            ipi_buffer[i].data = (void *)new_task;
-            ipi_buffer[i].type = IPI_SWITCH_TASK;
-            ipi_buffer[i].done = 0;
-            asm volatile("int $34"); // the ipi that changes tasks
-          }
-          else
-          {
-            ipi_buffer[i].data = (void *)new_task;
-            ipi_buffer[i].type = IPI_SWITCH_TASK;
-            ipi_buffer[i].done = 0;
+//   if (priority == HIGH_PRIORITY)
+//   {
+//     if (first_high_priority_task_TCB == NULL)
+//     {
+//       // for (uint8 i = BSP_ID; i < NUM_OF_CORES; i++)
+//       for (uint8 i = BSP_ID; i < 1; i++)
+//       {
+//         if (current_tasks_TCB[i]->priority == LOW_PRIORITY)
+//         {
+//           if (i == get_core_id())
+//           {
+//             push_task(&first_low_priority_task_TCB, current_tasks_TCB[i]);
+//             ipi_buffer[i].data = (void *)new_task;
+//             ipi_buffer[i].type = IPI_SWITCH_TASK;
+//             ipi_buffer[i].done = 0;
+//             asm volatile("int $34"); // the ipi that changes tasks
+//           }
+//           else
+//           {
+//             ipi_buffer[i].data = (void *)new_task;
+//             ipi_buffer[i].type = IPI_SWITCH_TASK;
+//             ipi_buffer[i].done = 0;
 
-            lapic_write_reg(LAPIC_ICR_HIGH, i << 24);
-            lapic_write_reg(LAPIC_ICR_LOW, 0xFF);
-            do
-            {
-              asm volatile("pause" : : : "memory");
-            } while (!(ipi_buffer[i].done));
-          }
-          break;
-        }
-      }
-    }
-    push_task(&first_high_priority_task_TCB, new_task);
-  }
-  else if (priority == LOW_PRIORITY)
-  {
-    push_task(&first_low_priority_task_TCB, new_task);
-  } // there's no other option currently
-}
+//             lapic_write_reg(LAPIC_ICR_HIGH, i << 24);
+//             lapic_write_reg(LAPIC_ICR_LOW, 0xFF);
+//             do
+//             {
+//               asm volatile("pause" : : : "memory");
+//             } while (!(ipi_buffer[i].done));
+//           }
+//           break;
+//         }
+//       }
+//     }
+//     push_task(&first_high_priority_task_TCB, new_task);
+//   }
+//   else if (priority == LOW_PRIORITY)
+//   {
+//     push_task(&first_low_priority_task_TCB, new_task);
+//   } // there's no other option currently
+// }
 
-thread_control_block_t *pop_task_from_beginning(thread_control_block_t **head)
+process_t *pop_process_from_beginning(process_t **head)
 {
   if (*head == NULL)
   {
-    return current_tasks_TCB[get_core_id()];
+    // return current_tasks_TCB[get_core_id()];
+    return current_process;
   }
 
-  thread_control_block_t *temp = *head;
-  *head = temp->next_task;
-  temp->next_task = NULL;
+  process_t *temp = *head;
+  *head = temp->next;
+  temp->next = NULL;
   return temp;
 }
 
-thread_control_block_t *pop_task_from_end(thread_control_block_t **head)
+process_t *pop_process_from_end(process_t **head)
 {
-  thread_control_block_t *end = *head;
-  thread_control_block_t *prev = NULL;
-
-  while (end->next_task != NULL)
+  process_t *end = *head;
+  process_t *prev = NULL;
+  printf("before crash\n");
+  while (end->next != NULL)
   {
     prev = end;
-    end = end->next_task;
+    end = end->next;
   }
 
-  prev->next_task = NULL;
+  prev->next = NULL;
   return end;
 }
 
-thread_control_block_t *delete_task(thread_control_block_t **head, thread_control_block_t *task)
+process_t *delete_process(process_t **head, process_t *task)
 {
   if (*head == task)
   {
-    return pop_task_from_beginning(head);
+    return pop_process_from_beginning(head);
   }
 
-  if (task->next_task == NULL)
+  if (task->next == NULL)
   {
-    return pop_task_from_end(head);
+    return pop_process_from_end(head);
   }
 
-  thread_control_block_t *temp = *head;
-  thread_control_block_t *prev = NULL;
+  process_t *temp = *head;
+  process_t *prev = NULL;
 
   while (temp != NULL && temp != task)
   {
     prev = temp;
-    temp = temp->next_task;
+    temp = temp->next;
   }
 
   if (temp == NULL)
@@ -211,24 +221,24 @@ thread_control_block_t *delete_task(thread_control_block_t **head, thread_contro
     return;
   }
 
-  prev->next_task = temp->next_task;
+  prev->next = temp->next;
   return temp;
 }
 
-void push_task(thread_control_block_t **head, thread_control_block_t *task)
+void push_process(process_t **head, process_t *process)
 {
   if (*head == NULL)
   {
-    *head = task;
+    *head = process;
     return;
   }
 
-  thread_control_block_t *current = *head;
-  while (current->next_task != NULL)
+  process_t *current = *head;
+  while (current->next != NULL)
   {
-    current = current->next_task;
+    current = current->next;
   }
-  current->next_task = task;
+  current->next = process;
 }
 
 uint32 ticks = 0;
@@ -257,38 +267,38 @@ uint32 get_core_id()
   return core_id;
 }
 
-thread_control_block_t *process_next_task(uint8 core_id)
-{
-  thread_control_block_t *current_task = current_tasks_TCB[core_id];
-  if (current_task->status == DEAD)
-  {
-    push_task(&terminated_task_list, current_task);
-  }
-  else
-  {
-    current_task->status = READY;
-    if (current_task->priority == HIGH_PRIORITY)
-    {
-      push_task(&first_high_priority_task_TCB, current_task);
-    }
-    else if (current_task->priority == LOW_PRIORITY)
-    {
-      push_task(&first_low_priority_task_TCB, current_task);
-    } // currently there's no other option
-  }
+// thread_control_block_t *process_next_task(uint8 core_id)
+// {
+//   thread_control_block_t *current_task = current_tasks_TCB[core_id];
+//   if (current_task->status == DEAD)
+//   {
+//     push_task(&terminated_task_list, current_task);
+//   }
+//   else
+//   {
+//     current_task->status = READY;
+//     if (current_task->priority == HIGH_PRIORITY)
+//     {
+//       push_task(&first_high_priority_task_TCB, current_task);
+//     }
+//     else if (current_task->priority == LOW_PRIORITY)
+//     {
+//       push_task(&first_low_priority_task_TCB, current_task);
+//     } // currently there's no other option
+//   }
 
-  thread_control_block_t *next_task = NULL;
-  if (first_high_priority_task_TCB != NULL)
-  {
-    next_task = pop_task_from_beginning(&first_high_priority_task_TCB);
-  }
-  else if (first_low_priority_task_TCB != NULL)
-  {
-    next_task = pop_task_from_beginning(&first_low_priority_task_TCB);
-  } // handle else (idle task)
+//   thread_control_block_t *next_task = NULL;
+//   if (first_high_priority_task_TCB != NULL)
+//   {
+//     next_task = pop_task_from_beginning(&first_high_priority_task_TCB);
+//   }
+//   else if (first_low_priority_task_TCB != NULL)
+//   {
+//     next_task = pop_task_from_beginning(&first_low_priority_task_TCB);
+//   } // handle else (idle task)
 
-  return next_task;
-}
+//   return next_task;
+// }
 
 uint32 schedule()
 {
@@ -314,23 +324,45 @@ uint32 schedule()
   // lapic_write_reg(LAPIC_ICR_LOW, 0x00000022);
 
   // clean terminated tasks
-  thread_control_block_t *temp;
+  process_t *temp;
 
-  while (terminated_task_list != NULL)
+  while (terminated_process_list != NULL)
   {
-    temp = terminated_task_list;
-    terminated_task_list = terminated_task_list->next_task;
-    delete_task(&terminated_task_list, temp);
-    free(temp->stack_start);
+    temp = terminated_process_list;
+    delete_process(&terminated_process_list, temp);
+    terminated_process_list = temp->next;
+    if (temp->type == KERNEL_SPACE)
+    {
+      hhdm_free_page(temp->initial_kernel_stack);
+      hhdm_free_page(temp->page_directory);
+    }
+    else
+    {
+      // TODO: implement
+    }
     free(temp);
   }
 
-  thread_control_block_t *next_BSP_task = process_next_task(BSP_ID);
+  // thread_control_block_t *next_BSP_task = process_next_task(BSP_ID);
 
-  if (scheduling_activated != NUM_OF_CORES)
+  // if (scheduling_activated != NUM_OF_CORES)
+  // {
+  // return next_BSP_task;
+  // }
+
+  if (current_process->status == DEAD)
   {
-    return next_BSP_task;
+    push_process(&terminated_process_list, current_process);
   }
+  else
+  {
+    current_process->status = READY;
+    push_process(&process_list, current_process);
+  }
+
+  process_t *next_process = pop_process_from_beginning(&process_list);
+  return next_process;
+
   // for(uint8 i = BSP_ID + 1; i < NUM_OF_CORES; i++)
   // {
   //   thread_control_block_t* next_AP_task = process_next_task(i);
@@ -346,37 +378,37 @@ uint32 schedule()
   //   } while(!(ipi_buffer[i].done));
   // }
 
-  return next_BSP_task;
+  // return next_BSP_task;
 }
 
-void yield(thread_control_block_t *task, uint8 core_id)
-{
-  const uint8 JUNK_VALUES = 2;
-  asm volatile("cli");
-  thread_control_block_t *current_task = current_tasks_TCB[core_id];
-  if (current_task->status == DEAD)
-  {
-    push_task(&terminated_task_list, current_task);
-  }
-  else
-  {
-    current_task->status = READY;
-    if (current_task->priority == HIGH_PRIORITY)
-    {
-      push_task(&first_high_priority_task_TCB, current_task);
-    }
-    else if (current_task->priority == LOW_PRIORITY)
-    {
-      push_task(&first_low_priority_task_TCB, current_task);
-    } // currently there's no other option
-  }
+// void yield(thread_control_block_t *task, uint8 core_id)
+// {
+//   const uint8 JUNK_VALUES = 2;
+//   asm volatile("cli");
+//   thread_control_block_t *current_task = current_tasks_TCB[core_id];
+//   if (current_task->status == DEAD)
+//   {
+//     push_task(&terminated_task_list, current_task);
+//   }
+//   else
+//   {
+//     current_task->status = READY;
+//     if (current_task->priority == HIGH_PRIORITY)
+//     {
+//       push_task(&first_high_priority_task_TCB, current_task);
+//     }
+//     else if (current_task->priority == LOW_PRIORITY)
+//     {
+//       push_task(&first_low_priority_task_TCB, current_task);
+//     } // currently there's no other option
+//   }
 
-  asm volatile("pushf");
-  asm volatile("push %cs");
+//   asm volatile("pushf");
+//   asm volatile("push %cs");
 
-  switch_to_task(task);
-  asm volatile("sti");
-}
+//   switch_to_task(task);
+//   asm volatile("sti");
+// }
 
 uint8 validate_image(void *image)
 {
@@ -417,194 +449,15 @@ uint8 validate_image(void *image)
   return 1;
 }
 
-// // uint8 load_image(char *appname, page_directory_t *space, virtual_addr *image_base, uint32 *image_size, virtual_addr *entry)
-// // {
-
-// //   unsigned char buf[512];
-// //   IMAGE_DOS_HEADER *dosHeader;
-// //   IMAGE_NT_HEADERS *ntHeaders;
-// //   sint32 fd;
-// //   unsigned int i;
-// //   unsigned char *memory;
-
-// //   /* open file */
-// //   fd = vfs_open_file(appname, "r");
-// //   if (fd == FS_INVALID)
-// //     return 0;
-// //   if (fd == FS_DIRECTORY)
-// //     return 0;
-
-// //   /* read 512 bytes into buffer */
-// //   vfs_read_file(fd, buf, 512);
-// //   if (!validate_image(buf))
-// //   {
-// //     volCloseFile(fd);
-// //     return 0;
-// //   }
-// //   dosHeader = (IMAGE_DOS_HEADER *)buf;
-// //   ntHeaders = (IMAGE_NT_HEADERS *)(dosHeader->e_lfanew + (uint32_t)buf);
-
-// //   /* allocate frame for the block we are about to read. */
-// //   memory = (unsigned char *)pmmngr_alloc_block();
-
-// //   /* copy the 512 bytes we just read and rest of page. */
-// //   memcpy(memory, buf, 512);
-// //   uint32 bytes_read = 1;
-// //   for (i = 1; i <= ntHeaders->OptionalHeader.SizeOfImage / 512; i++)
-// //   {
-// //     bytes_read = vfs_read_file(fd, memory + 512 * i, 512);
-// //     if (bytes_read == 0)
-// //       break;
-// //   }
-
-// //   /* map first 4k block. */
-// //   vmm_map_physical_address(space, ntHeaders->OptionalHeader.ImageBase,
-// //                             (uint32_t)memory, PTE_PRESENT | PTE_WRITABLE | PTE_USER);
-
-// //   /* load rest of image */
-// //   i = 1;
-// //   bytes_read = 1;
-// //   while (bytes_read > 0)
-// //   {
-
-// //     /* allocate new frame */
-// //     unsigned char *cur = (unsigned char *)pmmngr_alloc_block();
-
-// //     /* read block */
-// //     int curBlock = 0;
-// //     for (curBlock = 0; curBlock < 8; curBlock++)
-// //     {
-// //       bytes_read = vfs_read_file(fd, cur + 512 * curBlock, 512);
-// //       if (bytes_read == 0)
-// //         break;
-// //     }
-// //     /* map page into process address space */
-// //     vmm_map_physical_address(space, ntHeaders->OptionalHeader.ImageBase + i * 4096,
-// //                              (uint32_t)cur, PTE_PRESENT | PTE_WRITABLE | PTE_USER);
-// //     i++;
-// //   }
-
-// //   /* output paramaters. */
-// //   if (image_base)
-// //     *image_base = ntHeaders->OptionalHeader.ImageBase;
-// //   if (image_size)
-// //     *image_size = ntHeaders->OptionalHeader.SizeOfImage;
-// //   if (entry)
-// //     *entry = ntHeaders->OptionalHeader.AddressOfEntryPoint;
-
-// //   /* close file. */
-// //   vfs_close_file(fd);
-// //   return 1;
-// // }
-
-// // uint8 create_user_stack(page_directory_t* space) {
-
-// // 	/* this will call our address space allocator
-// // 	to reserve area in user space. Until then,
-// // 	return error. */
-
-// // 	return 0;
-// // }
-
-// // process_t* add_process(process_t p) {
-// // 	for (uint32 c = 0; c < MAX_PROCESSES; c++) {
-// // 		/* id's of -1 are free. */
-// // 		if (process_list[c].id != PROCESS_INVALID_ID) {
-// // 			process_list[c] = p;
-// // 			return &process_list[c];
-// // 		}
-// // 	}
-// // 	return 0;
-// // }
-
-// // uint8 create_process(char *process_name)
-// // {
-// //   page_directory_t *address_space;
-// //   process_t process;
-// //   virtual_addr base;
-// //   virtual_addr entry;
-// //   uint32 size;
-
-// //   address_space = create_address_space();
-
-// //   if(!load_image(process_name, address_space, &base, &size, &entry))
-// //   {
-// //     return 0;
-// //   }
-
-// //   if(!create_user_stack(address_space))
-// //   {
-// //     return 0;
-// //   }
-
-// //   process.image_base = 0;
-// //   process.page_directory = address_space;
-
-// //   process.thread_count = 0;
-
-// //   process.threads[0].parent =
-// // }
-
 process_t *get_current_process()
 {
   return &current_process;
 }
 
-// // void mapKernelSpace(page_directory_t *addressSpace)
-// // {
-// //   uint32_t virtualAddr;
-// //   uint32_t physAddr;
-// //   /*
-// //     default flags. Note USER bit not set to prevent user mode access
-// //   */
-// //   int flags = PTE_PRESENT | PTE_WRITABLE;
-// //   /*
-// //     map kernel stack space (at idenitity mapped 0x8000-0x9fff)
-// //   */
-// //   vmm_map_physical_address(addressSpace, 0x8000, 0x8000, flags);
-// //   vmm_map_physical_address(addressSpace, 0x9000, 0x9000, flags);
-// //   /*
-// //     identity map kernel image (7 pages at 2GB)
-// //   */
-// //   virtualAddr = 0xb0000000;
-// //   physAddr = 0xb0000000;
-// //   for (uint32_t i = 0; i < 10; i++)
-// //   {
-// //     vmm_map_physical_address(addressSpace,
-// //                               virtualAddr + (i * PAGE_SIZE),
-// //                               physAddr + (i * PAGE_SIZE),
-// //                               flags);
-// //   }
-// //   /*
-// //     map display memory for debug minidriver
-// //     idenitity mapped 0xa0000-0xBF000.
-// //     Note:
-// //       A better alternative is to have a driver associated
-// //       with the physical memory range map it. This should be automatic;
-// //       through an IO manager or driver manager.
-// //   */
-// //   virtualAddr = 0xa0000;
-// //   physAddr = 0xa0000;
-// //   for (uint32_t i = 0; i < 31; i++)
-// //   {
-// //     vmm_map_physical_address(addressSpace,
-// //                               virtualAddr + (i * PAGE_SIZE),
-// //                               physAddr + (i * PAGE_SIZE),
-// //                               flags);
-// //   }
-
-// //   /* map page directory itself into its address space */
-// //   vmm_map_physical_address(addressSpace, (uint32_t)addressSpace,
-// //                             (uint32_t)addressSpace, PTE_PRESENT | PTE_WRITABLE);
-// // }
-
 page_directory_t *prev_page_directory = NULL;
 
 uint32 create_process(char *process_name)
 {
-
-  IMAGE_DOS_HEADER *dos_header = 0;
-  IMAGE_NT_HEADERS *nt_headers = 0;
   sint32 fd;
   page_directory_t *address_space = 0;
   process_t *process = 0;
@@ -633,165 +486,86 @@ uint32 create_process(char *process_name)
 
   /* read 512 bytes into buffer */
   vfs_read_file(fd, buf, 0x2000);
-  // if (!validate_image(buf))
-  // {
-  //   vfs_close_file(fd);
-  //   return 0;
-  // }
-  if(!elf_check_supported(buf))
+  if (!elf_check_supported(buf))
   {
     vfs_close_file(fd);
     return 0;
   }
-  vfs_close_file(fd);
   prev_page_directory = vmm_get_current_directory();
+  printf("prev_before: %x, %x\n", prev_page_directory, &prev_page_directory);
   vmm_switch_page_directory(vmm_virtual_to_physical(address_space));
-  void* entry = elf_load_exec(buf);
-
-
-  /* get process virtual address space */
-  //        addressSpace = vmmngr_createAddressSpace ();
-  // addressSpace = vmm_create_address_space();
-  // if (!addressSpace)
-  // {
-  //   vfs_close_file(fd);
-  //   return 0;
-  // }
-  // vmm_copy_kernel(addressSpace);
-  // lapic_map_to_virtual(vmm_get_current_directory());
-  // ioapic_map_to_virtual(vmm_get_current_directory());
-  // fb_map_to_virtual(vmm_get_current_directory());
-  /*
-    map kernel space into process address space.
-    Only needed if creating new address space
-  */
-  // mapKernelSpace (addressSpace);
+  void* entry_point = elf_load_exec(buf);
 
   /* create PCB */
   process = get_current_process();
   process->id = 1;
   process->page_directory = address_space;
+  process->page_directory_physical = vmm_virtual_to_physical(address_space);
   process->priority = 1;
   process->status = RUNNING;
-  process->thread_count = 1;
+  process->initial_kernel_stack = hhdm_alloc_page();
+  memset(process->initial_kernel_stack, 0x00, 4096);
+  process->kernel_stack = process->initial_kernel_stack + 4096;
+  process->initial_user_stack = 0x5000;
+  memset(process->initial_user_stack, 0x00, 4096);
+  process->user_stack = process->initial_user_stack + 4096;
+  process->type = USER_SPACE;
+  process->next = entry_point;
 
-  /* create thread descriptor */
-  main_thread = &process->threads[0];
-  main_thread->kernel_stack = 0;
-  main_thread->parent = process;
-  main_thread->priority = 1;
-  main_thread->state = RUNNING;
-  main_thread->initial_stack = 0;
-  main_thread->stack_limit = (void *)((uint32)main_thread->initial_stack + 4096);
-  memset(&main_thread->frame, 0, sizeof(trap_frame_t));
-  main_thread->frame.eip = entry;
-  main_thread->frame.flags = 0x202;
-
-  /* copy our 512 block read above and rest of 4k block */
-  // memory = (unsigned char *)pmm_alloc_blocks(5);
-  // for (uint32 i = 0; i < 5; i++)
-  // {
-  //   vmm_map_page(memory + i * 4096, 0x1500000 + i * 4096);
-  // }
-  // memory = 0x1500000;
-  // memset(memory, 0, 4096 * 5);
-  // memcpy(memory, buf, 512);
-
-  // uint32 bytes_read = 0;
-  // ;
-  // /* load image into memory */
-  // for (i = 1; i <= main_thread->image_size / 512; i++)
-  // {
-  //   bytes_read = vfs_read_file(fd, memory + 512 * i, 512);
-  //   if (bytes_read == 0)
-  //     break;
-  // }
-
-  // /* map page into address space */
-  // vmm_map_page((uint32)vmm_virtual_to_physical(memory), nt_headers->OptionalHeader.ImageBase);
-  // vmm_map_page((uint32)vmm_virtual_to_physical(memory) + 4096, nt_headers->OptionalHeader.ImageBase + 4096);
-
-  /* load and map rest of image */
-  // i = 2;
-  // bytes_read = 1;
-  // while (bytes_read > 0)
-  // {
-  //   /* allocate new frame */
-  //   unsigned char *cur = (unsigned char *)pmm_alloc_block();
-  //   vmm_map_page(cur, 0x1500000);
-  //   cur = 0x1500000;
-  //   /* read block */
-  //   int curBlock = 0;
-  //   for (curBlock = 0; curBlock < 8; curBlock++)
-  //   {
-  //     bytes_read = vfs_read_file(fd, cur + 512 * curBlock, 512);
-  //     if (bytes_read == 0)
-  //       break;
-  //   }
-  //   /* map page into process address space */
-  //   vmm_map_page((uint32)vmm_virtual_to_physical(cur), nt_headers->OptionalHeader.ImageBase + i * 4096);
-  //   i++;
-  // }
-
-  /* Create userspace stack (process esp=0x100000) */
-  void *stack = 0x3000;
-  void *stack_phys = (void *)pmm_alloc_block();
-
-  /* map user process stack space */
-  vmm_map_page((uint32)stack_phys, (uint32)stack);
+  printf("prev_after: %x\n", prev_page_directory);
   vmm_switch_page_directory(prev_page_directory);
 
-  /* final initialization */
-  main_thread->initial_stack = stack;
-  main_thread->frame.esp = (uint32)main_thread->initial_stack + 4096;
-  main_thread->frame.ebp = main_thread->frame.esp;
-
   /* close file and return process ID */
+  vfs_close_file(fd);
   return process->id;
 }
 
-uint32 create_kernel_process(void *function)
+uint32 create_kernel_process(void *function, uint8 priority, uint32 argc, ...)
 {
+  uint32 *argv = (uint32 *)&argc + 1;
+
   page_directory_t *address_space = NULL;
-  process_t *process;
+  process_t *process = malloc(sizeof(process_t));
   thread_t *main_thread = 0;
   uint8 *memory = 0;
   uint8 buf[512];
   uint32 i = 0;
-
   address_space = vmm_create_address_space();
+  printf("address_space: %x\n", address_space);
   if (!address_space)
   {
     return 0;
+    free(process);
   }
   vmm_copy_kernel(address_space);
-
-  process = get_current_process();
-  process->id = 1;
+  printf("occured before\n");
+  process->id = ++id_counter;
+  process->page_directory_physical = vmm_virtual_to_physical(address_space);
   process->page_directory = address_space;
   process->priority = 1;
-  process->status = RUNNING;
-  process->thread_count = 1;
+  process->status = READY;
+  process->initial_kernel_stack = hhdm_alloc_page();
+  memset(process->initial_kernel_stack, 0x00, 4096);
+  printf("stack: %x\n", process->initial_kernel_stack);
+  process->kernel_stack = process->initial_kernel_stack + 4096;
+  process->type = KERNEL_SPACE;
 
-  main_thread = &process->threads[0];
-  main_thread->kernel_stack = 0;
-  main_thread->parent = process;
-  main_thread->priority = 1;
-  main_thread->state = RUNNING;
-  main_thread->initial_stack = 0;
-  main_thread->stack_limit = (void *)((uint32)main_thread->initial_stack + 4096);
-  memset(&main_thread->frame, 0, sizeof(trap_frame_t));
-  main_thread->frame.eip = function;
-  main_thread->frame.flags = 0x202;
-  void *stack = (void *)0x81000000; // DONT FORGET WHEN TRYING USER MODE OR MULTIPLE PROCESSES
-  // void *stack_phys = (void *)pmm_alloc_block();
+  uint32 *stack = (uint32 *)(process->kernel_stack);
+  for (uint32 i = 0; i < argc; i++)
+  {
+    *(--stack) = argv[i];
+  }
+  *(--stack) = argc;
+  *(--stack) = (uint32)function;
+  *(--stack) = 0;                                                                                   // need to figure out why putting a zero here works (guess: this is where the eip gets pushed)
+  registers_t *context = (registers_t *)((uint32)stack - sizeof(registers_t) + sizeof(uint32) * 2); // without the user_esp and user_ss
+  context->eip = (uint32)task_start_up_function;
+  context->esp = (uint32) & (context->esp);
+  context->cs = KERNEL_CS;
+  context->eflags = 0x202;
+  process->kernel_stack = (uint32)context;
 
-  // vmm_map_page(address_space, stack_phys, stack);
-
-  main_thread->initial_stack = (uint32)stack + 4096;
-  main_thread->frame.esp = main_thread->initial_stack;
-  main_thread->frame.ebp = main_thread->frame.esp;
-
+  push_process(&process_list, process);
   return process->id;
 }
 
@@ -814,18 +588,19 @@ void execute_process()
     return;
 
   /* get esp and eip of main thread */
-  entry_point = process->threads[0].frame.eip;
-  process_stack = process->threads[0].frame.esp;
+  entry_point = process->next;
+  process_stack = process->user_stack;
+  tss.esp0 = process->kernel_stack;
 
-  /* switch to process address space */
+      /* switch to process address space */
   asm volatile("cli");
   prev_page_directory = vmm_get_current_directory();
-  vmm_switch_page_directory(vmm_virtual_to_physical(process->page_directory));
+  printf("page_directory: %x\n", process->page_directory_physical);
+  vmm_switch_page_directory(process->page_directory_physical);
 
   change_registers(0x23);
   asm volatile("sti");
 
-  printf("process_stack: %x, entry_point: %x\n", process_stack, entry_point);
   ret_to_user(process_stack, entry_point);
   // ret_to_kernel(process_stack, entry_point);
 }
@@ -839,40 +614,16 @@ void terminate_process()
     return;
 
   int i = 0;
-  thread_t *p_thread = &cur->threads[i];
 
-  void *stack_frame = vmm_virtual_to_physical((uint32)p_thread->initial_stack);
+  // void *stack_frame = vmm_virtual_to_physical((uint32)p_thread->initial_stack);
 
   /* unmap and release stack memory */
   // vmm_unmap_physical_address(cur->page_directory, (uint32)p_thread->initial_stack); // TODO: checkout this function
-  // pmm_free_block(stack_frame); // vmm_virtual_to_physical not working correctly as it results in 0
+
   // vmm_switch_page_directory(prev_page_directory);
-  vmm_free_physical_from_directory(cur->page_directory);
+  // vmm_free_physical_from_directory(cur->page_directory);
   /* unmap and release image memory */
-  // for (uint32 page = 0; page < p_thread->image_size / PAGE_SIZE; page++)
-  // {
-  //   uint32 phys = 0;
-  //   uint32 virt = 0;
 
-  //   /* get virtual address of page */
-  //   virt = p_thread->image_base + (page * PAGE_SIZE);
-
-  //   /* get physical address of page */
-  //   phys = (uint32)vmm_get_physical_address(cur->page_directory, virt);
-
-  //   /* unmap and release page */
-  //   vmm_unmap_physical_address(cur->page_directory, virt);
-  //   pmm_free_block((void *)phys);
-  // }
-
-  /* restore kernel selectors */
-  // asm volatile("cli\n\t");
-  //              "mov $0x10, %%eax\n\t"
-  //              "mov %%ax, %%ds\n\t"
-  //              "mov %%ax, %%es\n\t"
-  //              "mov %%ax, %%fs\n\t"
-  //              "mov %%ax, %%gs\n\t"
-  //              "sti\n\t" : : : "%eax", "%ax", "ds", "es", "fs", "gs");
   asm volatile("cli");
   change_registers(0x10);
   asm volatile("sti");
@@ -881,5 +632,6 @@ void terminate_process()
   return_to_main();
 
   printf("Exit command recieved; demo halted\n");
-  while(1);
+  while (1)
+    ;
 }

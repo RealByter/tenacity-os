@@ -3,6 +3,7 @@
 #include "pmm.h"
 #include "vmm.h"
 #include "user_interface.h"
+#include "spinlock.h"
 
 #define USED 1
 #define FREE 0
@@ -11,17 +12,15 @@ void *heap_start = NULL;
 uint32 heap_size = 0;
 uint32 size_used = 0;
 heap_block_t *head_block = NULL;
+uint32 heap_lock = 0;
 
 uint8 increase_size()
 {
-  physical_addr block = pmm_alloc_block();
-  if (!block)
+  virtual_addr max_addr = heap_start + heap_size;
+  if(vmm_virtual_to_physical(max_addr) != max_addr)
   {
-    printf("Failed to allocate a block for the heap\n");
-    return 1;
+    printf("Heap ran out of memory.\n");
   }
-  uint32 general_flags = PTE_PRESENT | PTE_WRITABLE | PTE_DONT_UNMAP;
-  vmm_map_page_with_flags(block, heap_start + heap_size, general_flags, general_flags);
   heap_size += 4096;
   return 0;
 }
@@ -112,6 +111,7 @@ void *malloc(uint32 size)
     }
   }
 
+  acquire_spinlock(&heap_lock);
   if (head_block == NULL)
   {
     head_block = (heap_block_t *)brk(size);
@@ -120,6 +120,7 @@ void *malloc(uint32 size)
     head_block->next = NULL;
     head_block->prev = NULL;
     head_block->data = (uint8 *)head_block + sizeof(heap_block_t);
+    release_spinlock(&heap_lock);
     return head_block->data;
   }
   else
@@ -128,6 +129,7 @@ void *malloc(uint32 size)
     if (worst == NULL)
     {
       heap_block_t *new_block = allocate_new_block(size);
+      release_spinlock(&heap_lock);
       if (!new_block)
       {
         return NULL;
@@ -136,6 +138,7 @@ void *malloc(uint32 size)
     }
     else
     {
+      release_spinlock(&heap_lock);
       return worst->data;
     }
   }
@@ -144,6 +147,7 @@ void *malloc(uint32 size)
 
 void free(void *ptr)
 {
+  acquire_spinlock(&heap_lock);
   heap_block_t *heap_block = (uint8 *)ptr - sizeof(heap_block_t);
   if (heap_block->metadata.used)
   {
@@ -181,6 +185,7 @@ void free(void *ptr)
       next_block->next->prev = heap_block;
     }
   }
+  release_spinlock(&heap_lock);
 }
 
 void heap_print_blocks()

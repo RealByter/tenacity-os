@@ -16,6 +16,7 @@
 #include "system_api.h"
 #include "vfs.h"
 #include "scheduler.h"
+#include "spinlock.h"
 
 extern uint32 _KERNEL_START_;
 extern uint32 _KERNEL_END_;
@@ -23,7 +24,41 @@ extern uint8 ap_trampoline_start;
 extern uint8 ap_trampoline_end;
 uint32 aprunning = 0;
 
-extern void kernel_process();
+uint32 streak_lock = 0;
+
+void main2()
+{
+  char c = 'a';
+  printf("c: %x,", &c);
+  while (1)
+  {
+    for (int i = 0; i < 10000; i++)
+      ;
+    acquire_spinlock(&streak_lock);
+    for(c = 'a'; c <= 'z'; c++)
+    {
+      printf("%c", c);
+    }
+    release_spinlock(&streak_lock);
+  }
+}
+
+void main1()
+{
+  uint8 n = 0;
+  printf("n: %x,", &n);
+  while (1)
+  {
+    for (int i = 0; i < 10000; i++)
+      ;
+    acquire_spinlock(&streak_lock);
+    for(n = 0; n <= 9; n++)
+    {
+      printf("%d", n);
+    }
+    release_spinlock(&streak_lock);
+  }
+}
 
 int main(multiboot_info_t *mbd, uint32 magic)
 {
@@ -72,6 +107,7 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // printf("ptr: %x, value: %x\n", ptr, *ptr);
   // printf("virt after: %x\n", vmm_virtual_to_physical(ptr));
   // vmm_switch_page_directory(vmm_get_current_directory());
+  // vmm_switch_page_directory(vmm_get_current_directory());
   install_tss(5, 0x10, 0);
   init_system_api();
   // asm volatile("mov $0, %%eax\n\t"
@@ -85,6 +121,37 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // // execute_process();
   
   run_filesystem_menu();
+
+  // sint32 ret = create_process("proc");
+  // printf("%x\n", ret);
+  // execute_process();
+  // vmm_switch_page_directory(vmm_get_current_directory());
+
+  // create_kernel_process(main1, 1, 0);
+  // create_kernel_process(main2, 1, 0);
+
+  // initialize_multiprocessing();
+  // activate_timer();
+  // // execute_process();
+  // while (1)
+  // {
+  //   // printf("main0");
+  // }
+
+  // uint32 allocated1 = malloc(128);
+  // uint32 allocated2 = malloc(36);
+  // uint32 allocated3 = malloc(48);
+  // free(allocated2);
+  // free(allocated1);
+  // allocated1 = malloc(24);
+  // allocated2 = malloc(300);
+  // free(allocated3);
+  // free(allocated1);
+  // free(allocated2);
+  // allocated1 = malloc(5000);
+  // free(allocated1);
+  // heap_print_blocks();
+  // run_filesystem_menu();
   while (1)
     ;
   return 0;
