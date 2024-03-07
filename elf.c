@@ -71,7 +71,7 @@ uint8 elf_check_supported(Elf32_Ehdr *hdr)
 
 void *elf_load_exec(Elf32_Ehdr *hdr)
 {
-  printf("phnum: %d, phentsz: %d, entry: %x, base: %x\n", hdr->e_phnum, hdr->e_phentsize, hdr->e_entry);
+  printf("phnum: %d, phentsz: %d, entry: %x\n", hdr->e_phnum, hdr->e_phentsize, hdr->e_entry);
   // printf("phdr off: %x\n", hdr->e_phoff);
   uint8 *data = (uint8 *)hdr;
 
@@ -79,7 +79,9 @@ void *elf_load_exec(Elf32_Ehdr *hdr)
   printf("phdr type: %d, filesz: %d, memsz: %d, offset: %x, vaddr: %x\n", phdr->p_type, phdr->p_filesz, phdr->p_memsz, phdr->p_offset, phdr->p_vaddr);
   physical_addr block = pmm_alloc_block();
   vmm_map_page(block, phdr->p_vaddr);
-  memcpy(phdr->p_vaddr, &data[phdr->p_offset], phdr->p_filesz);
+  memcpy(phdr->p_vaddr, data + phdr->p_offset, phdr->p_filesz);
+  uint32* data32 = (uint32*)data;
+  printf("0: %x, data0: %x\n", *((uint32*)(0x0)), data32[(phdr->p_offset) / sizeof(uint32)]);
   return hdr->e_entry;
 }
 

@@ -1,6 +1,9 @@
 Filesystem is EXT2!
 type: 0x2
-prev_before: 0x102000, 0x80016048
-phnum: 2, phentsz: 32, entry: 0x0, base: 0x800024CB
+phnum: 2, phentsz: 32, entry: 0x0
 phdr type: 1, filesz: 124, memsz: 124, offset: 0x1000, vaddr: 0x0
-prev_after: 0x5000
+0: 0xE8E58955, data0: 0xE8E58955
+ret: 0x1
+executing
+page_directory: 0x106000
+-----------------------0: 0xE8E58955

@@ -35,8 +35,6 @@ void task_start_up_function(void (*function)(void), uint32 argc, ...)
   // TODO: call the terminate syscall
   // current_tasks_TCB[get_core_id()]->status = DEAD;
   current_process->status = DEAD;
-  asm volatile("jmp breakp");
-  asm volatile("breakp:");
   while (1)
     ;
 }
@@ -451,7 +449,7 @@ uint8 validate_image(void *image)
 
 process_t *get_current_process()
 {
-  return &current_process;
+  return current_process;
 }
 
 page_directory_t *prev_page_directory = NULL;
@@ -460,7 +458,7 @@ uint32 create_process(char *process_name)
 {
   sint32 fd;
   page_directory_t *address_space = 0;
-  process_t *process = 0;
+  process_t *process = malloc(sizeof(process_t));
   thread_t *main_thread = 0;
   uint8 *memory = 0;
   uint8 buf[0x2000];
@@ -492,12 +490,10 @@ uint32 create_process(char *process_name)
     return 0;
   }
   prev_page_directory = vmm_get_current_directory();
-  printf("prev_before: %x, %x\n", prev_page_directory, &prev_page_directory);
   vmm_switch_page_directory(vmm_virtual_to_physical(address_space));
-  void* entry_point = elf_load_exec(buf);
+  void *entry_point = elf_load_exec(buf);
 
   /* create PCB */
-  process = get_current_process();
   process->id = 1;
   process->page_directory = address_space;
   process->page_directory_physical = vmm_virtual_to_physical(address_space);
@@ -512,10 +508,10 @@ uint32 create_process(char *process_name)
   process->type = USER_SPACE;
   process->next = entry_point;
 
-  printf("prev_after: %x\n", prev_page_directory);
   vmm_switch_page_directory(prev_page_directory);
 
   /* close file and return process ID */
+  current_process = process;
   vfs_close_file(fd);
   return process->id;
 }
@@ -592,12 +588,12 @@ void execute_process()
   process_stack = process->user_stack;
   tss.esp0 = process->kernel_stack;
 
-      /* switch to process address space */
+  /* switch to process address space */
   asm volatile("cli");
   prev_page_directory = vmm_get_current_directory();
   printf("page_directory: %x\n", process->page_directory_physical);
   vmm_switch_page_directory(process->page_directory_physical);
-
+  printf("-----------------------0: %x\n", *((uint32 *)(0x0)));
   change_registers(0x23);
   asm volatile("sti");
 
