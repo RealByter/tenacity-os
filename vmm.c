@@ -89,7 +89,7 @@ uint8 vmm_switch_page_directory(physical_addr directory)
 
   page_directory_t* virtual = 0x30000000;
   vmm_map_page(directory, virtual);
-  memcpy(virtual->entries[512], &recursive_directory->entries[512], sizeof(page_directory_t) / 2); // copy the kernel mappings
+  memcpy(&virtual->entries[512], &recursive_directory->entries[512], sizeof(page_directory_t) / 2); // copy the kernel mappings
   
   current_directory = directory;
   pmm_load_PDBR(directory);

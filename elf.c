@@ -1,5 +1,7 @@
 #include "elf.h"
 #include "user_interface.h"
+#define ELF_RELOC_ERR -1
+#define SHN_ABS 0xfff1
 
 uint8 elf_check_file(Elf32_Ehdr *hdr)
 {
@@ -67,16 +69,30 @@ uint8 elf_check_supported(Elf32_Ehdr *hdr)
   return 1;
 }
 
+void *elf_load_exec(Elf32_Ehdr *hdr)
+{
+  printf("phnum: %d, phentsz: %d, entry: %x, base: %x\n", hdr->e_phnum, hdr->e_phentsize, hdr->e_entry);
+  // printf("phdr off: %x\n", hdr->e_phoff);
+  uint8 *data = (uint8 *)hdr;
+
+  Elf32_Phdr *phdr = &data[hdr->e_phoff];
+  printf("phdr type: %d, filesz: %d, memsz: %d, offset: %x, vaddr: %x\n", phdr->p_type, phdr->p_filesz, phdr->p_memsz, phdr->p_offset, phdr->p_vaddr);
+  physical_addr block = pmm_alloc_block();
+  vmm_map_page(block, phdr->p_vaddr);
+  memcpy(phdr->p_vaddr, &data[phdr->p_offset], phdr->p_filesz);
+  return hdr->e_entry;
+}
+
 void *elf_load_rel(Elf32_Ehdr *hdr)
 {
   uint32 result;
-  result = elf_load_stage1(hdr);
+  // result = elf_load_stage1(hdr);
   if (result == ELF_RELOC_ERR)
   {
     printf("Unable to load ELF file.\n");
     return NULL;
   }
-  result = elf_load_stage2(hdr);
+  // result = elf_load_stage2(hdr);
   if (result == ELF_RELOC_ERR)
   {
     printf("Unable to load ELF file.\n");
@@ -156,7 +172,7 @@ sint32 elf_get_symval(Elf32_Ehdr *hdr, sint32 table, uint32 i)
       }
       else
       {
-        ERROR("Undefined External Symbol : %s.\n", name);
+        printf("Undefined External Symbol : %s.\n", name);
         return ELF_RELOC_ERR;
       }
     }

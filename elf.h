@@ -51,9 +51,13 @@ enum Elf_Ident
 
 enum Elf_Type
 {
-  ET_NONE = 0, // Unkown Type
-  ET_REL = 1,  // Relocatable File
-  ET_EXEC = 2  // Executable File
+  ET_NONE, // Unkown Type
+  ET_REL,  // Relocatable File
+  ET_EXEC, // Executable File
+  // ET_DYN,
+  // ET_CORE,
+  // ET_LOPROC = 0xff00,
+  // ET_HIPROC = 0xffff
 };
 
 #define EM_386 (3)     // x86 Machine Type
@@ -89,7 +93,8 @@ enum ShT_Types
 enum ShT_Attributes
 {
   SHF_WRITE = 0x01, // Writable section
-  SHF_ALLOC = 0x02  // Exists in memory
+  SHF_ALLOC,  // Exists in memory
+  SHF_EXECINSTR
 };
 
 typedef struct
@@ -119,8 +124,21 @@ enum StT_Types
   STT_FUNC = 2    // Methods or functions
 };
 
+typedef struct
+{
+  Elf32_Word p_type;
+  Elf32_Off p_offset;
+  Elf32_Addr p_vaddr;
+  Elf32_Addr p_paddr;
+  Elf32_Word p_filesz;
+  Elf32_Word p_memsz;
+  Elf32_Word p_flags;
+  Elf32_Word p_align;
+} Elf32_Phdr;
+
 uint8 elf_check_file(Elf32_Ehdr *hdr);
 uint8 elf_check_supported(Elf32_Ehdr *hdr);
+void *elf_load_exec(Elf32_Ehdr *hdr);
 void *elf_load_rel(Elf32_Ehdr *hdr);
 Elf32_Shdr *elf_sheader(Elf32_Ehdr *hdr);
 Elf32_Shdr *elf_section(Elf32_Ehdr *hdr, sint32 i);
