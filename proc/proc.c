@@ -1,18 +1,20 @@
 void main()
 {
-  int i = 0;
+  char* hello_world = "Hello, World!\n";
   while (1)
   {
-    for (; i < 10000; i++)
+    for (int i = 0; i < 10000; i++)
       ;
     asm volatile(
-        "mov $0, %%eax\n"
-        "int $0x80\n"
+        "push %0\n\t"
+        "mov $0, %%eax\n\t"
+        "int $0x80\n\t"
+        "pop %%ebx\n\t"
 
         // "mov $8, %%eax\n"
         // "int $0x80\n"
         :
-        :
-        : "%eax");
+        : "r"(hello_world)
+        : "%eax", "%ebx");
   }
 }

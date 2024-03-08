@@ -12,13 +12,14 @@ uint32 service_dispatcher(registers_t *r)
 {
   uint32 i = r->eax;
   vmm_flush_tlb_entry(0x900b8000); // not sure why it is needed and why specifically here but it fixes the issue
-  // printf(""); // this was the alternative to the above 
+  // printf(""); // this was the alternative to the above
   if (i < MAX_SYSTEM_CALLS && syscalls[i] != 0)
   {
     void *syscall = syscalls[i];
     asm volatile("push %0\n\t"
                  "call %1\n\t"
-                 "add $4, %%esp\n\t" : : "r"((uint32)r + sizeof(registers_t)), "r"(syscall) : "%esp");
+                //  "add $4, %%esp\n\t" : : "r"((uint32)r + sizeof(registers_t) - 8), "r"(syscall) : "%esp");
+                 "add $4, %%esp\n\t" : : "r"(r->user_esp), "r"(syscall) : "%esp");
     asm volatile("mov %%eax, %0" : "=r"(r->eax));
   }
 }
@@ -67,20 +68,21 @@ sint32 lseek(void *params)
   return vfs_seek_file(fd, offset, whence);
 }
 
-sint8 mkdir(void* params)
+sint8 mkdir(void *params)
 {
-  char* path = *(char**)params;
+  char *path = *(char **)params;
   return vfs_mkdir(path);
 }
 
-sint8 unlink(void* params)
+sint8 unlink(void *params)
 {
-  char* path = *(char**)params;
+  char *path = *(char **)params;
   return vfs_unlink(path);
 }
 
-void print(char* str)
+void print(void *params)
 {
+  char *str = *(char **)params;
   printf(str);
 }
 
