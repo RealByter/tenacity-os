@@ -29,7 +29,6 @@ uint32 streak_lock = 0;
 void main2()
 {
   char c = 'a';
-  printf("c: %x,", &c);
   while (1)
   {
     for (int i = 0; i < 10000; i++)
@@ -46,7 +45,6 @@ void main2()
 void main1()
 {
   uint8 n = 0;
-  printf("n: %x,", &n);
   while (1)
   {
     for (int i = 0; i < 10000; i++)
