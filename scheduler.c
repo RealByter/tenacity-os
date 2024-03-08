@@ -502,11 +502,11 @@ uint32 create_process(char *process_name)
   process->initial_kernel_stack = hhdm_alloc_page();
   memset(process->initial_kernel_stack, 0x00, 4096);
   process->kernel_stack = process->initial_kernel_stack + 4096;
-  process->initial_user_stack = 0x5000;
+  process->initial_user_stack = 0x800000 - 0x1000;
   memset(process->initial_user_stack, 0x00, 4096);
   process->user_stack = process->initial_user_stack + 4096;
   process->type = USER_SPACE;
-  process->next = entry_point;
+  process->next = entry_point + 0xd;
 
   vmm_switch_page_directory(prev_page_directory);
 
@@ -597,7 +597,7 @@ void execute_process()
   change_registers(0x23);
   asm volatile("sti");
 
-  ret_to_user(process_stack, entry_point);
+  ret_to_user(process_stack, entry_point + 0xd);
   // ret_to_kernel(process_stack, entry_point);
 }
 

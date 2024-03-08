@@ -22,8 +22,6 @@ uint32 page_fault_handler(registers_t *r)
   printf("fault addr: %x\n", fault_addr);
   printf("pte: %x, pde: %x\n", *page_table_entry, *page_directory_entry);
 
-  while (1)
-    ;
   serial_write(SERIAL_COM1_BASE, "reached", 7);
   if (!r->err_code || r->err_code & 2) // read/write to non-present page
   {
@@ -62,6 +60,7 @@ uint8 vmm_switch_page_directory(physical_addr directory)
   {
     page_directory_t *virtual = hhdm_assign_page(directory);
     memcpy(&virtual->entries[512], &recursive_directory->entries[512], sizeof(page_directory_t) / 2); // copy the kernel mappings
+    virtual->entries[1023] = directory | 0x3;
     hhdm_unassign_page(virtual);
   }
 

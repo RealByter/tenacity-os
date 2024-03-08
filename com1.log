@@ -1,14 +1,4 @@
 Filesystem is EXT2!
-type: 0x2
-phnum: 2, phentsz: 32, entry: 0x200000
-phdr type: 1, filesz: 124, memsz: 124, offset: 0x1000, vaddr: 0x200000
-block: 0x107000
-assigning user
-0: 0xF000FF53, data0: 0xE8E58955
-ret: 0x1
-executing
-page_directory: 0x106000
------------------------0: 0xB7D
-err_code: 0x5
-fault addr: 0x200000
-pte: 0x107067, pde: 0x100867
+Enter your command: proc
+Enter your command: endingendingELFendingendingendingendingendingg_strendingendingending
+Enter your command: 
