@@ -79,9 +79,9 @@ sint8 unlink(void* params)
   return vfs_unlink(path);
 }
 
-void print_hello_world()
+void print(char* str)
 {
-  printf("Hello World!\n");
+  printf(str);
 }
 
 uint8 set_syscall(uint32 i, void *func)
@@ -99,7 +99,7 @@ uint8 set_syscall(uint32 i, void *func)
 
 void init_system_api()
 {
-  set_syscall(0, print_hello_world);
+  set_syscall(0, print);
   set_syscall(1, open);
   set_syscall(2, read);
   set_syscall(3, write);
