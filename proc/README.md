@@ -2,7 +2,7 @@ gcc -m32 -nostdlib -nostdinc -fno-builtin -fno-stack-protector -nostartfiles -no
 
 OR
 
-gcc -m32 -nostdlib -nostdinc -fno-builtin -fno-stack-protector -nostartfiles -nodefaultlibs -Wall -Wextra -c -g -mpreferred-stack-boundary=2 -o proc proc.c
+gcc -m32 -nostdlib -nostdinc -fno-builtin -fno-stack-protector -nostartfiles -nodefaultlibs -Wall -Wextra -static -c -g -mpreferred-stack-boundary=2 -o proc proc.c
 ld -T link.ld -melf_i386 proc -o proc.elf
 
 AND THEN

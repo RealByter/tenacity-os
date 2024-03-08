@@ -21,7 +21,6 @@ uint32 service_dispatcher(registers_t *r)
                  "add $4, %%esp\n\t" : : "r"((uint32)r + sizeof(registers_t)), "r"(syscall) : "%esp");
     asm volatile("mov %%eax, %0" : "=r"(r->eax));
   }
-  serial_write(SERIAL_COM1_BASE, "ending", 6);
 }
 
 sint32 open(void *params)

@@ -461,7 +461,7 @@ uint32 create_process(char *process_name)
   process_t *process = malloc(sizeof(process_t));
   thread_t *main_thread = 0;
   uint8 *memory = 0;
-  uint8 buf[0x2000];
+  uint8 buf[11000];
   uint32 i = 0;
 
   address_space = vmm_create_address_space();
@@ -483,7 +483,7 @@ uint32 create_process(char *process_name)
   }
 
   /* read 512 bytes into buffer */
-  vfs_read_file(fd, buf, 0x2000);
+  vfs_read_file(fd, buf, 11000);
   if (!elf_check_supported(buf))
   {
     vfs_close_file(fd);
@@ -506,7 +506,7 @@ uint32 create_process(char *process_name)
   memset(process->initial_user_stack, 0x00, 4096);
   process->user_stack = process->initial_user_stack + 4096;
   process->type = USER_SPACE;
-  process->next = entry_point + 0xd;
+  process->next = entry_point;
 
   vmm_switch_page_directory(prev_page_directory);
 
@@ -597,7 +597,7 @@ void execute_process()
   change_registers(0x23);
   asm volatile("sti");
 
-  ret_to_user(process_stack, entry_point + 0xd);
+  ret_to_user(process_stack, entry_point);
   // ret_to_kernel(process_stack, entry_point);
 }
 

@@ -93,11 +93,11 @@ int main(multiboot_info_t *mbd, uint32 magic)
   fb_map_to_virtual(vmm_get_current_directory());
   init_keyboard();
 
-  // uint8 proc[7000];
-  // ide_read(0, 7000, proc);
+  // uint8 proc[11000];
+  // ide_read(0, 11000, proc);
   ext2_init();
   // sint32 fd = vfs_open_file("proc", "w");
-  // vfs_write_file(fd, proc, 7000);
+  // vfs_write_file(fd, proc, 11000);
   // vfs_close_file(fd);
 
   // // intentionally causing a page fault
@@ -113,9 +113,9 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // asm volatile("mov $0, %%eax\n\t"
   //              "int $128" : : : "%eax");
   
-  // sint32 ret = create_process("proc");
-  // printf("ret: %x\n", ret);
-  // execute_process();
+  sint32 ret = create_process("proc");
+  printf("ret: %x\n", ret);
+  execute_process();
 
   // // create_kernel_process(kernel_process);
   // // execute_process();

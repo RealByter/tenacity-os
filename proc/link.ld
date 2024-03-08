@@ -11,11 +11,17 @@ SECTIONS {
         *(.rodata)
     }
 
+    . = 0x801000; 
     .data : {
         *(.data)
     }
 
     .bss : {
         *(.bss)
+        . = ALIGN(4);
+        __bss_start = .;
+        *(.bss*)
+        *(COMMON)
+        __bss_end = .;
     }
 }

@@ -72,19 +72,38 @@ uint8 elf_check_supported(Elf32_Ehdr *hdr)
 void *elf_load_exec(Elf32_Ehdr *hdr)
 {
   printf("phnum: %d, phentsz: %d, entry: %x\n", hdr->e_phnum, hdr->e_phentsize, hdr->e_entry);
-  // printf("phdr off: %x\n", hdr->e_phoff);
   uint8 *data = (uint8 *)hdr;
 
-  Elf32_Phdr *phdr = &data[hdr->e_phoff];
-  printf("phdr type: %d, filesz: %d, memsz: %d, offset: %x, vaddr: %x\n", phdr->p_type, phdr->p_filesz, phdr->p_memsz, phdr->p_offset, phdr->p_vaddr);
-  physical_addr block = pmm_alloc_block();
-  printf("block: %x\n", block);
-  vmm_map_page_with_flags(block, phdr->p_vaddr, PDE_PRESENT | PDE_WRITABLE, PTE_PRESENT | PTE_WRITABLE);
-  memcpy(phdr->p_vaddr, data + phdr->p_offset, phdr->p_filesz);
-  uint32* data32 = (uint32*)data;
-  printf("0: %x, data0: %x\n", *((uint32*)(0x0)), data32[(phdr->p_offset) / sizeof(uint32)]);
-  asm volatile("jmp breakp1");
-  asm volatile("breakp1:");
+  for (int i = 0; i < hdr->e_phnum; i++)
+  {
+    Elf32_Phdr *phdr = &data[hdr->e_phoff + i * hdr->e_phentsize];
+    if (phdr->p_type == 1)
+    {
+      physical_addr block = pmm_alloc_block();
+      vmm_map_page_with_flags(block, phdr->p_vaddr, PDE_PRESENT | PDE_WRITABLE, PTE_PRESENT | PTE_WRITABLE);
+      memcpy(phdr->p_vaddr, data + phdr->p_offset, phdr->p_filesz);
+    }
+  }
+
+  printf("offset: %x\n", hdr->e_shoff);
+  for (int i = 0; i < hdr->e_shnum; i++)
+  {
+    Elf32_Shdr *shdr = &data[hdr->e_shoff + i * hdr->e_shentsize];
+    printf("type: %x, addr:%x, size: %d\n", shdr->sh_type, shdr->sh_addr, shdr->sh_size);
+    if(shdr->sh_addr == 0)
+    {
+      continue;
+    }
+    if (shdr->sh_type == SHT_PROGBITS)
+    {
+      memcpy(shdr->sh_addr, data + shdr->sh_offset, shdr->sh_size);
+    }
+    else if (shdr->sh_type == SHT_NOBITS)
+    {
+      memset(shdr->sh_addr, 0, shdr->sh_size);
+    }
+  }
+
   return hdr->e_entry;
 }
 
