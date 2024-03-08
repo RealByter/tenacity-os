@@ -593,7 +593,7 @@ void execute_process()
   prev_page_directory = vmm_get_current_directory();
   printf("page_directory: %x\n", process->page_directory_physical);
   vmm_switch_page_directory(process->page_directory_physical);
-  printf("-----------------------0: %x\n", *((uint32 *)(0x0)));
+  printf("-----------------------0: %x\n", *((uint32 *)(0xFFC00000)));
   change_registers(0x23);
   asm volatile("sti");
 

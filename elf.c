@@ -78,7 +78,8 @@ void *elf_load_exec(Elf32_Ehdr *hdr)
   Elf32_Phdr *phdr = &data[hdr->e_phoff];
   printf("phdr type: %d, filesz: %d, memsz: %d, offset: %x, vaddr: %x\n", phdr->p_type, phdr->p_filesz, phdr->p_memsz, phdr->p_offset, phdr->p_vaddr);
   physical_addr block = pmm_alloc_block();
-  vmm_map_page(block, phdr->p_vaddr);
+  printf("block: %x\n", block);
+  vmm_map_page_with_flags(block, phdr->p_vaddr, PDE_PRESENT | PDE_WRITABLE, PTE_PRESENT | PTE_WRITABLE);
   memcpy(phdr->p_vaddr, data + phdr->p_offset, phdr->p_filesz);
   uint32* data32 = (uint32*)data;
   printf("0: %x, data0: %x\n", *((uint32*)(0x0)), data32[(phdr->p_offset) / sizeof(uint32)]);

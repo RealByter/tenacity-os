@@ -13,12 +13,17 @@ const page_directory_t *recursive_directory = 0xFFFFF000;
 
 uint32 page_fault_handler(registers_t *r)
 {
+  printf("err_code: %x\n", r->err_code);
+  virtual_addr fault_addr = 0;
+  asm volatile("mov %%cr2, %0" : "=r"(fault_addr));
+  uint32 pt_index = PAGE_DIRECTORY_INDEX(fault_addr);
+  pde *page_directory_entry = 0xFFFFF000 + pt_index * sizeof(uint32);
+  pte *page_table_entry = 0xFFC00000 + PAGE_TABLE_INDEX(fault_addr) * sizeof(uint32);
+  printf("fault addr: %x\n", fault_addr);
+  printf("pte: %x, pde: %x\n", *page_table_entry, *page_directory_entry);
   while (1)
     ;
   serial_write(SERIAL_COM1_BASE, "reached", 7);
-  virtual_addr fault_addr = 0;
-  asm volatile("mov %%cr2, %0" : "=r"(fault_addr));
-  printf("err_code: %x\n", r->err_code);
   if (!r->err_code || r->err_code & 2) // read/write to non-present page
   {
     printf("allocating a page in page fault handler for %x\n", fault_addr);
@@ -109,6 +114,9 @@ physical_addr vmm_map_page_with_flags(void *physical, void *virtual, uint32 pde_
   *page = (uint32)physical | pte_flags;
   if ((uint32) virtual < 0x80000000) // the kernel is higher half so below it is the user
   {
+    // also updating the pde in case it already exists
+    pde *page_directory_entry = 0xFFFFF000 + pt_index * sizeof(uint32);
+    *page_directory_entry |= PDE_USER | pde_flags;
     *page |= PTE_USER;
   }
 
@@ -214,7 +222,7 @@ void init_vmm()
   vmm_switch_page_directory(page_directory);
   pmm_enable_paging();
 
-  init_hhdm(0xFFFFFFFF - 0x80000000, virtual);                   // higher half
+  init_hhdm(0xFFFFFFFF - 0x80000000, virtual);          // higher half
   hhdm_deinit_region(0x80000000, virtual - 0x80000000); // the 0x1000 because virtual was increased by 0x1000 after the loop
 }
 

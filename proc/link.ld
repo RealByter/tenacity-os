@@ -1,7 +1,7 @@
 ENTRY(main)
 
 SECTIONS {
-    . = 0;
+    . = 0x200000;
     .headers : {
         *(.headers)
     }
