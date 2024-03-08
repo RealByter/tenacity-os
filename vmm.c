@@ -21,6 +21,7 @@ uint32 page_fault_handler(registers_t *r)
   pte *page_table_entry = 0xFFC00000 + PAGE_TABLE_INDEX(fault_addr) * sizeof(uint32);
   printf("fault addr: %x\n", fault_addr);
   printf("pte: %x, pde: %x\n", *page_table_entry, *page_directory_entry);
+
   while (1)
     ;
   serial_write(SERIAL_COM1_BASE, "reached", 7);
@@ -79,7 +80,7 @@ void vmm_flush_tlb_entry(virtual_addr addr)
       : [addr] "m"(addr));
 }
 
-physical_addr vmm_map_page_with_flags(void *physical, void *virtual, uint32 pde_flags, uint32 pte_flags)
+void vmm_map_page_with_flags(void *physical, void *virtual, uint32 pde_flags, uint32 pte_flags)
 {
   pde *entry = vmm_pde_lookup(virtual);
 

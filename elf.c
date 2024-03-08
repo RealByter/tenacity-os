@@ -83,6 +83,8 @@ void *elf_load_exec(Elf32_Ehdr *hdr)
   memcpy(phdr->p_vaddr, data + phdr->p_offset, phdr->p_filesz);
   uint32* data32 = (uint32*)data;
   printf("0: %x, data0: %x\n", *((uint32*)(0x0)), data32[(phdr->p_offset) / sizeof(uint32)]);
+  asm volatile("jmp breakp1");
+  asm volatile("breakp1:");
   return hdr->e_entry;
 }
 

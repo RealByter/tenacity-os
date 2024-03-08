@@ -29,7 +29,7 @@ typedef struct page_directory_t
 pde* vmm_pde_lookup(virtual_addr addr);
 uint8 vmm_switch_page_directory(physical_addr directory);
 void vmm_flush_tlb_entry(virtual_addr addr);
-physical_addr vmm_map_page_with_flags(void* physical, void* virtual, uint32 pde_flags, uint32 pte_flags);
+void vmm_map_page_with_flags(void* physical, void* virtual, uint32 pde_flags, uint32 pte_flags);
 void vmm_map_page(void* physical, void* virtual);
 void vmm_unmap_page(void* virtual);
 uint8 vmm_alloc_page(physical_addr physical);
