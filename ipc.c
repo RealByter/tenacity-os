@@ -190,3 +190,24 @@ sint32 ipc_msgrcv(sint32 id, uint8 *buffer, sint32 size, uint32 type)
 
   return bytes_read;
 }
+
+void ipc_msgdel(sint32 id)
+{
+  if (id < 0 || id >= MAX_MSGQS)
+  {
+    return;
+  }
+
+  msgq_t *msgq = &msgqs[id];
+  if (!msgq->used)
+  {
+    return;
+  }
+
+  while(msgq->queue != NULL)
+  {
+    ipc_remove_message(&msgq->queue, msgq->queue);
+  }
+
+  msgq->used = 0;
+}

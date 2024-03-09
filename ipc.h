@@ -25,4 +25,4 @@ typedef struct
 sint32 ipc_msgget(char key[MSGQ_KEY_LENGTH]);
 sint32 ipc_msgsnd(sint32 id, uint8* data, sint32 size, uint32 type);
 sint32 ipc_msgrcv(sint32 id, uint8* buffer, sint32 size, uint32 type);
-sint32 ipc_msgdel(sint32 id);
+void ipc_msgdel(sint32 id);
