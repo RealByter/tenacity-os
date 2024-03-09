@@ -5,6 +5,7 @@
 
 #define IPC_INVALID_MSGQ_ID -1
 #define IPC_RAN_OUT_OF_MSGQS -2
+#define IPC_DELETED_WHILE_WAITING -3
 
 typedef struct msg_t 
 {
