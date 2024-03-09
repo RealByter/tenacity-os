@@ -87,7 +87,6 @@ void vmm_map_page_with_flags(void *physical, void *virtual, uint32 pde_flags, ui
 
   // 0xFFC00000 is basically accessing the PTE's. By using the index and multiplying it by the size of a page we get the PTE of the table which is mapped to the physical address of it
   virtual_addr table_virt = 0xFFC00000 + pt_index * PAGE_SIZE;
-
   if ((*entry & PTE_PRESENT) != PTE_PRESENT)
   {
     physical_addr table_phys = (physical_addr)pmm_alloc_block();
@@ -141,6 +140,7 @@ void vmm_unmap_page(void *virtual)
     pte *page = table_virt + pte_index * sizeof(uint32);
 
     *page = 0;
+    vmm_flush_tlb_entry(virtual);
     // if(*page & PTE_PRESENT)
     // {
     //   physical_addr block = PAGE_GET_PHYSICAL_ADDRESS(*page);

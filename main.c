@@ -115,7 +115,17 @@ int main(multiboot_info_t *mbd, uint32 magic)
   
   sint32 ret = create_process("proc");
   printf("ret: %x\n", ret);
-  execute_process();
+  // create_kernel_process(main1, 1, 0);
+  // create_kernel_process(main2, 1, 0);
+  // execute_process();
+
+  initialize_multiprocessing();
+  activate_timer();
+  while(1)
+  {
+    for(uint32 i = 0; i < 10000; i++);
+    printf("main0");
+  }
 
   // // create_kernel_process(kernel_process);
   // // execute_process();
@@ -127,8 +137,6 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // execute_process();
   // vmm_switch_page_directory(vmm_get_current_directory());
 
-  // create_kernel_process(main1, 1, 0);
-  // create_kernel_process(main2, 1, 0);
 
   // initialize_multiprocessing();
   // activate_timer();
