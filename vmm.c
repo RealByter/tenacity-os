@@ -272,10 +272,11 @@ void vmm_copy_kernel(page_directory_t *directory)
   directory->entries[1023] = (uint32)vmm_virtual_to_physical(directory) | 0x3;
 }
 
-void vmm_free_physical_from_directory(page_directory_t *directory)
+void vmm_free_physical_from_directory()
 {
+  page_directory_t* directory = recursive_directory;
   page_table_t *current_table;
-  for (uint32 i = 1; i < 1024; i++) // only until higher half (0x80000000) + There is something at 0;0 for some reason so we're going to ignore that
+  for (uint32 i = 1; i < 512; i++) // only until higher half (0x80000000) + There is something at 0;0 for some reason so we're going to ignore that
   {
     if (directory->entries[i] & PDE_PRESENT)
     {

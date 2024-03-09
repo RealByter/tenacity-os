@@ -196,6 +196,8 @@ uint32 get_core_id()
 //   return next_task;
 // }
 
+page_directory_t *prev_page_directory = NULL;
+
 uint32 schedule()
 {
   ticks++;
@@ -226,10 +228,18 @@ uint32 schedule()
     temp = terminated_process_list;
     delete_process(&terminated_process_list, temp);
     terminated_process_list = temp->next;
-    // if (temp->type == KERNEL_SPACE)
+    if (temp->type == USER_SPACE)
+    {
+      prev_page_directory = vmm_get_current_directory();
+      vmm_switch_page_directory(temp->page_directory_physical);
+      vmm_free_physical_from_directory();
+      vmm_switch_page_directory(prev_page_directory);
+    }
+
     // {
-      hhdm_free_page(temp->initial_kernel_stack);
-      hhdm_free_page(temp->page_directory);
+
+    hhdm_free_page(temp->initial_kernel_stack);
+    hhdm_free_page(temp->page_directory);
     // }
     // else
     // {
@@ -305,8 +315,6 @@ uint32 schedule()
 //   asm volatile("sti");
 // }
 
-page_directory_t *prev_page_directory = NULL;
-
 uint32 create_process(char *process_name)
 {
   sint32 fd;
@@ -360,7 +368,7 @@ uint32 create_process(char *process_name)
   process->user_stack = process->initial_user_stack + 4096;
   process->type = USER_SPACE;
 
-  registers_t* context = (uint32*)((uint32)process->kernel_stack - sizeof(registers_t));
+  registers_t *context = (uint32 *)((uint32)process->kernel_stack - sizeof(registers_t));
   context->eip = entry_point;
   context->esp = process->kernel_stack;
   context->user_esp = process->user_stack;
@@ -465,29 +473,8 @@ extern void return_to_main();
 
 void terminate_process()
 {
-  process_t *cur = &current_process;
-  if (cur->id == PROCESS_INVALID_ID)
-    return;
-
-  int i = 0;
-
-  // void *stack_frame = vmm_virtual_to_physical((uint32)p_thread->initial_stack);
-
-  /* unmap and release stack memory */
-  // vmm_unmap_physical_address(cur->page_directory, (uint32)p_thread->initial_stack); // TODO: checkout this function
-
-  // vmm_switch_page_directory(prev_page_directory);
-  // vmm_free_physical_from_directory(cur->page_directory);
-  /* unmap and release image memory */
-
-  asm volatile("cli");
-  change_registers(0x10);
-  asm volatile("sti");
-
-  /* return to kernel command shell */
-  return_to_main();
-
   printf("Exit command recieved; demo halted\n");
+  current_process->status = DEAD;
   while (1)
     ;
 }

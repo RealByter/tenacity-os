@@ -36,7 +36,7 @@ uint8 vmm_alloc_page(physical_addr physical);
 void* vmm_virtual_to_physical(void* virtual);
 page_directory_t* vmm_create_address_space();
 page_directory_t* vmm_get_current_directory();
-void vmm_free_physical_from_directory(page_directory_t* directory);
+void vmm_free_physical_from_directory();
 void vmm_copy_kernel(page_directory_t *directory);
 void vmm_print_current_directory();
 void init_vmm();
