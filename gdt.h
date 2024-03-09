@@ -12,8 +12,7 @@ struct gdt_entry_struct {
   uint16 limit_low;  // The lower 16 bits of the limit.
   uint16 base_low;   // The lower 16 bits of the base.
   uint8 base_middle; // The next 8 bits of the base.
-  uint8
-      access; // Access flags, determine what ring this segment can be used in.
+  uint8 access; // Access flags, determine what ring this segment can be used in.
   uint8 granularity;
   uint8 base_high; // The last 8 bits of the base.
 } __attribute__((packed));

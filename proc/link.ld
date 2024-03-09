@@ -1,23 +1,27 @@
 ENTRY(main)
-SECTIONS
-{
-    . = 0x0; /* Set image base to 0 */
-    . = ALIGN(0x200); /* Align sections to 512 bytes */
 
-    .text :
-    {
-        *(.text)
+SECTIONS {
+    . = 0x800000;
+    .headers : {
+        *(.headers)
     }
 
-    . = ALIGN(0x200);
-    .data :
-    {
+    .text : {
+        *(.text)
+        *(.rodata)
+    }
+
+    . = 0x801000; 
+    .data : {
         *(.data)
     }
 
-    . = ALIGN(0x200);
-    .bss :
-    {
+    .bss : {
         *(.bss)
+        . = ALIGN(4);
+        __bss_start = .;
+        *(.bss*)
+        *(COMMON)
+        __bss_end = .;
     }
 }
