@@ -3,6 +3,8 @@
 
 #define MSGQ_KEY_LENGTH 10
 
+#define IPC_RAN_OUT_OF_MSGQS -1
+
 typedef struct msg_t 
 {
   uint32 type;
@@ -14,7 +16,7 @@ typedef struct msg_t
 typedef struct 
 {
   char key[MSGQ_KEY_LENGTH];
-  sint32 id;
+  uint8 used;
   msg_t* queue;
 } msgq_t;
 

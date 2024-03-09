@@ -102,16 +102,16 @@ int main(multiboot_info_t *mbd, uint32 magic)
   init_system_api();
 
   initialize_multiprocessing();
-  create_task(main1, 1, 0);
-  create_process("proc");
-  create_task(main2, 1, 0);
+  // create_task(main1, 1, 0);
+  // create_process("proc");
+  // create_task(main2, 1, 0);
 
-  activate_timer();
-  while(1)
-  {
-    for(uint32 i = 0; i < 10000; i++);
-    printf("main0");
-  }
+  // activate_timer();
+  // while(1)
+  // {
+  //   for(uint32 i = 0; i < 10000; i++);
+  //   printf("main0");
+  // }
   
   run_filesystem_menu();
 
