@@ -3,8 +3,9 @@
 #include "user_interface.h"
 #include "vfs.h"
 #include "scheduler.h"
+#include "ipc.h"
 
-#define MAX_SYSTEM_CALLS 9
+#define MAX_SYSTEM_CALLS 13
 
 void *syscalls[MAX_SYSTEM_CALLS];
 

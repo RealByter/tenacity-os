@@ -1,9 +1,11 @@
 #include "ipc.h"
 #include "string.h"
 #include "heap.h"
+#include "spinlock.h"
 
 #define MAX_MSGQS 10
 msgq_t msgqs[MAX_MSGQS];
+uint8 msgqs_lock = 0;
 uint32 msgq_id = 0;
 
 sint32 ipc_get_msgq(uint32 id)
@@ -20,6 +22,7 @@ sint32 ipc_get_msgq(uint32 id)
 
 sint32 ipc_msgget(char key[MSGQ_KEY_LENGTH])
 {
+  acquire_spinlock(&msgqs_lock);
   sint32 msgq_id = ipc_get_msgq(0);
   if (msgq_id < 0)
   {
@@ -27,6 +30,7 @@ sint32 ipc_msgget(char key[MSGQ_KEY_LENGTH])
   }
 
   msgqs[msgq_id].used = 1;
+  release_spinlock(&msgqs_lock);
   strcpy(msgqs[msgq_id].key, key);
   msgqs[msgq_id].queue = NULL;
 }
@@ -55,6 +59,7 @@ sint32 ipc_msgsnd(sint32 id, uint8 *data, sint32 size, uint32 type)
   msg->size = size;
 
   // Adding the message to the queue
+  acquire_spinlock(&msgq->lock);
   if (head = NULL)
   {
     msgq->queue = msg;
@@ -68,6 +73,7 @@ sint32 ipc_msgsnd(sint32 id, uint8 *data, sint32 size, uint32 type)
     }
     current->next = msg;
   }
+  release_spinlock(&msgq->lock);
 
   return size;
 }
@@ -186,7 +192,9 @@ sint32 ipc_msgrcv(sint32 id, uint8 *buffer, sint32 size, uint32 type)
 
   // Acquiring the message
   sint32 bytes_read = ipc_read_message(msg, buffer, size);
+  acquire_spinlock(&msgq->lock);
   ipc_remove_message(&msgq->queue, msg);
+  release_spinlock(&msgq->lock);
 
   return bytes_read;
 }
@@ -198,16 +206,19 @@ void ipc_msgdel(sint32 id)
     return;
   }
 
+  acquire_spinlock(&msgqs_lock);
   msgq_t *msgq = &msgqs[id];
   if (!msgq->used)
   {
     return;
   }
+  msgq->used = 0;
+  release_spinlock(&msgqs_lock);
 
-  while(msgq->queue != NULL)
+  acquire_spinlock(&msgq->lock);
+  while (msgq->queue != NULL)
   {
     ipc_remove_message(&msgq->queue, msgq->queue);
   }
-
-  msgq->used = 0;
+  release_spinlock(&msgq->lock);
 }
