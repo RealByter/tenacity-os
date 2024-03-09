@@ -320,6 +320,7 @@ uint32 create_process(char *process_name)
   sint32 fd;
   page_directory_t *address_space = 0;
   process_t *process = malloc(sizeof(process_t));
+  memset(process, 0x00, sizeof(process_t));
   thread_t *main_thread = 0;
   uint8 *memory = 0;
   uint8 buf[11000];
@@ -384,12 +385,13 @@ uint32 create_process(char *process_name)
   return process->id;
 }
 
-uint32 create_kernel_process(void *function, uint8 priority, uint32 argc, ...)
+uint32 create_task(void *function, uint8 priority, uint32 argc, ...)
 {
   uint32 *argv = (uint32 *)&argc + 1;
 
   page_directory_t *address_space = NULL;
   process_t *process = malloc(sizeof(process_t));
+  memset(process, 0x00, sizeof(process_t));
   address_space = vmm_create_address_space();
   if (!address_space)
   {
@@ -429,7 +431,6 @@ uint32 create_kernel_process(void *function, uint8 priority, uint32 argc, ...)
 
 void terminate_process()
 {
-  printf("Exit command recieved; demo halted\n");
   current_process->status = DEAD;
   while (1)
     ;

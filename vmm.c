@@ -22,7 +22,6 @@ uint32 page_fault_handler(registers_t *r)
   printf("fault addr: %x\n", fault_addr);
   printf("pte: %x, pde: %x\n", *page_table_entry, *page_directory_entry);
 
-  serial_write(SERIAL_COM1_BASE, "reached", 7);
   if (!r->err_code || r->err_code & 2) // read/write to non-present page
   {
     printf("allocating a page in page fault handler for %x\n", fault_addr);

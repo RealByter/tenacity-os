@@ -65,13 +65,11 @@ uint8 elf_check_supported(Elf32_Ehdr *hdr)
     printf("Unsupported ELF File type: %x.\n", hdr->e_type);
     return 0;
   }
-  printf("type: %x\n", hdr->e_type);
   return 1;
 }
 
 void *elf_load_exec(Elf32_Ehdr *hdr)
 {
-  printf("phnum: %d, phentsz: %d, entry: %x\n", hdr->e_phnum, hdr->e_phentsize, hdr->e_entry);
   uint8 *data = (uint8 *)hdr;
 
   for (int i = 0; i < hdr->e_phnum; i++)
@@ -85,11 +83,9 @@ void *elf_load_exec(Elf32_Ehdr *hdr)
     }
   }
 
-  printf("offset: %x\n", hdr->e_shoff);
   for (int i = 0; i < hdr->e_shnum; i++)
   {
     Elf32_Shdr *shdr = &data[hdr->e_shoff + i * hdr->e_shentsize];
-    printf("type: %x, addr:%x, size: %d\n", shdr->sh_type, shdr->sh_addr, shdr->sh_size);
     if(shdr->sh_addr == 0)
     {
       continue;

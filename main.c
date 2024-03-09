@@ -29,7 +29,6 @@ uint32 streak_lock = 0;
 void main2()
 {
   char c = 'a';
-  printf("c: %x,", &c);
   while (1)
   {
     for (int i = 0; i < 10000; i++)
@@ -46,7 +45,6 @@ void main2()
 void main1()
 {
   uint8 n = 0;
-  printf("n: %x,", &n);
   while (1)
   {
     for (int i = 0; i < 10000; i++)
@@ -100,25 +98,13 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // vfs_write_file(fd, proc, 11000);
   // vfs_close_file(fd);
 
-  // // intentionally causing a page fault
-  // uint32 *ptr = 0x70000005;
-  // printf("virt prev: %x\n", vmm_virtual_to_physical(ptr));
-  // *ptr = 0xCAFEBABE;
-  // printf("ptr: %x, value: %x\n", ptr, *ptr);
-  // printf("virt after: %x\n", vmm_virtual_to_physical(ptr));
-  // vmm_switch_page_directory(vmm_get_current_directory());
-  // vmm_switch_page_directory(vmm_get_current_directory());
   install_tss(5, 0x10, 0);
   init_system_api();
-  // asm volatile("mov $0, %%eax\n\t"
-  //              "int $128" : : : "%eax");
-  
+
   initialize_multiprocessing();
-  sint32 ret = create_process("proc");
-  // create_kernel_process(main1, 1, 0);
-  // create_kernel_process(main2, 1, 0);
-  printf("ret: %x\n", ret);
-  // execute_process();
+  create_task(main1, 1, 0);
+  create_process("proc");
+  create_task(main2, 1, 0);
 
   activate_timer();
   while(1)
@@ -126,51 +112,10 @@ int main(multiboot_info_t *mbd, uint32 magic)
     for(uint32 i = 0; i < 10000; i++);
     printf("main0");
   }
-
-  // // create_kernel_process(kernel_process);
-  // // execute_process();
   
   run_filesystem_menu();
 
-  // sint32 ret = create_process("proc");
-  // printf("%x\n", ret);
-  // execute_process();
-  // vmm_switch_page_directory(vmm_get_current_directory());
-
-
-  // initialize_multiprocessing();
-  // activate_timer();
-  // // execute_process();
-  // while (1)
-  // {
-  //   // printf("main0");
-  // }
-
-  // uint32 allocated1 = malloc(128);
-  // uint32 allocated2 = malloc(36);
-  // uint32 allocated3 = malloc(48);
-  // free(allocated2);
-  // free(allocated1);
-  // allocated1 = malloc(24);
-  // allocated2 = malloc(300);
-  // free(allocated3);
-  // free(allocated1);
-  // free(allocated2);
-  // allocated1 = malloc(5000);
-  // free(allocated1);
-  // heap_print_blocks();
-  // run_filesystem_menu();
-  while (1)
-    ;
   return 0;
-}
-
-void return_to_main()
-{
-  printf("Returned!\n");
-  run_filesystem_menu();
-  while (1)
-    ;
 }
 
 extern void ap_startup();
