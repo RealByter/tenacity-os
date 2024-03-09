@@ -36,34 +36,7 @@ irq_common_stub:
     pop ebx ; get rid of the esp value
     ; cmp eax, 0
     ; je skip
-    jmp skip
-
-    ; Switch task
     
-    push eax ; save eax since the return value is put in it
-    cld
-    call get_core_id
-    mov ebx, eax
-    pop eax
-    jmp save_previous_task
-save_previous_task:
-    ; Save previous task's state
-    mov edi, [current_tasks_TCB + ebx * 4]
-    ; mov edi, [edi] ; 0 is the offset of kernel_top_stack 
-    mov [edi], esp
-
-change_to_next_text:
-    ; Load next task's state
-    mov esi, eax
-    mov [current_tasks_TCB + ebx * 4], esi
-    mov esp, [esi]
-    
-    ; Load the page directory of the next task
-    ; mov eax, [esi + current_tasks_TCB + ebx * 4]  ; eax = address of the page directory for the next task
-    ; ; Use the two-step process to load CR3
-    ; mov ebx, eax
-    ; mov eax, ebx
-    ; mov cr3, eax  ; Load the new page table into CR3
 skip:
     mov ebx, [LAPIC_BASE_ADDRESS]
     mov [ebx+0xB0], dword 0
@@ -371,27 +344,11 @@ irq0:
 
     ; save the previous task
     ; get the correct current process
-    jmp saving_stack
-    saving_stack:
     mov edi, [current_process]
-
-    ; get the type of process (kernel/user)
-    mov ebx, [edi + 20]
-    cmp ebx, 0 ; meaning it's a kernel process
-    je skip_user_stack_save
-
-    ; this is where the user stack will be saved. it's supposed to be in esp + 52
-
-    skip_user_stack_save:
     mov [edi], esp ; save the kernel stack
 
     mov esi, eax ; transfer the next process to esi
     mov [current_process], esi ; put the next process in the current process
-    
-    ; set the esp0 in the tss
-    mov ebx, tss
-    mov edx, [esi]
-    mov [ebx + 4], edx
 
     mov eax, [esi + 8] ; get the page_directory
     ; switch the page directory
@@ -400,12 +357,20 @@ irq0:
     call vmm_switch_page_directory
     pop eax
 
-    mov ecx, [esi + 20]
-    cmp ecx, 0 ; check if the next process is a kernel or user process
-    jne load_user_stack
+    ; switching to the next task
+    mov esp, [esi] 
+    mov ecx, [esp + 40] ; getting the eip 
+
+    ; set the esp0 in the tss to be the top of the kernel stack
+    mov ebx, tss
+    mov edx, [esi + 12]
+    add edx, 4096
+    mov [ebx + 4], edx
+
+    cmp ecx, 0x80000000 ; check if the next process is a kernel or user process
+    jb change_to_user_segments
 
     ; load the kernel stack
-    mov esp, [esi] 
     ; chnage the registers to the kernel's
     mov ax, 0x10
     mov ds, ax
@@ -414,8 +379,7 @@ irq0:
     mov gs, ax
     jmp continue_context_switch
 
-    load_user_stack:
-    mov esp, [esi + 4] ; load the user stack
+    change_to_user_segments:
     ; change the registers to the userspace's
     mov ax, 0x23
     mov ds, ax
@@ -428,19 +392,9 @@ irq0:
     mov ebx, [LAPIC_BASE_ADDRESS]
     mov [ebx + 0xB0], dword 0
 
-    cmp ecx, 0 ; check again if the new process is a user or kernel one because if it's a user one, a privilege level change occured in its context switch meaning we need to use iretd instead of iret 
-    je iret_from_kernel
-    
-    ; iret from userspace
     popad
     add esp, 8
     iretd
-    
-
-    iret_from_kernel:
-    popad
-    add esp, 8 ; clear the interrupt number and error code
-    iret
 
 irq1:
 	

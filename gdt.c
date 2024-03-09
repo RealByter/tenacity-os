@@ -65,7 +65,7 @@ void install_tss(uint32 i, uint16 kernelSS, uint16 kernelESP)
   tss.ds = 0x13;
   tss.fs = 0x13;
   tss.gs = 0x13;
-
+\
   uint16 sel = i * sizeof(gdt_entry_t);
   asm volatile("ltr %0" : : "r"(sel));
 }
@@ -81,10 +81,10 @@ void init_gdt()
   gdt_ptr.base = (uint32)&gdt_entries;
 
   gdt_set_gate(0, 0, 0, 0, 0);                // Null segment
-  gdt_set_gate(1, 0, 0xFFFFFFFF, 0x9A, 0xCF); // Kernel Code segment
-  gdt_set_gate(2, 0, 0xFFFFFFFF, 0x92, 0xCF); // Kernel Data segment
-  gdt_set_gate(3, 0, 0xFFFFFFFF, 0xFA, 0xCF); // User Code segment
-  gdt_set_gate(4, 0, 0xFFFFFFFF, 0xF2, 0xCF); // User Data segment
+  gdt_set_gate(1, 0, 0xFFFFFFFF, 0x9B, 0xCF); // Kernel Code segment
+  gdt_set_gate(2, 0, 0xFFFFFFFF, 0x93, 0xCF); // Kernel Data segment
+  gdt_set_gate(3, 0, 0xFFFFFFFF, 0xFB, 0xCF); // User Code segment
+  gdt_set_gate(4, 0, 0xFFFFFFFF, 0xF3, 0xCF); // User Data segment
 
   for (uint32 i = 0, j = 8; i < NUM_OF_KERNEL_SEGMENTS; i++)
   {

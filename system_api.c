@@ -12,16 +12,24 @@ uint32 service_dispatcher(registers_t *r)
 {
   uint32 i = r->eax;
   vmm_flush_tlb_entry(0x900b8000); // not sure why it is needed and why specifically here but it fixes the issue
-  // printf(""); // this was the alternative to the above 
+  // printf(""); // this was the alternative to the above
   if (i < MAX_SYSTEM_CALLS && syscalls[i] != 0)
   {
     void *syscall = syscalls[i];
-    asm volatile("push %0\n\t"
-                 "call %1\n\t"
-                 "add $4, %%esp\n\t" : : "r"((uint32)r + sizeof(registers_t)), "r"(syscall) : "%esp");
+    if (current_process->type == KERNEL_SPACE)
+    {
+      asm volatile("push %0\n\t"
+                   "call %1\n\t"
+                   "add $4, %%esp\n\t" : : "r"((uint32)r + sizeof(registers_t) - 8), "r"(syscall) : "%esp"); // -8 because in kernel space, the user_esp and user_ss dont get pushed
+    }
+    else // meaning USER_SPACE
+    {
+      asm volatile("push %0\n\t"
+                   "call %1\n\t"
+                   "add $4, %%esp\n\t" : : "r"(r->user_esp), "r"(syscall) : "%esp");
+    }
     asm volatile("mov %%eax, %0" : "=r"(r->eax));
   }
-  serial_write(SERIAL_COM1_BASE, "ending", 6);
 }
 
 sint32 open(void *params)
@@ -68,21 +76,22 @@ sint32 lseek(void *params)
   return vfs_seek_file(fd, offset, whence);
 }
 
-sint8 mkdir(void* params)
+sint8 mkdir(void *params)
 {
-  char* path = *(char**)params;
+  char *path = *(char **)params;
   return vfs_mkdir(path);
 }
 
-sint8 unlink(void* params)
+sint8 unlink(void *params)
 {
-  char* path = *(char**)params;
+  char *path = *(char **)params;
   return vfs_unlink(path);
 }
 
-void print_hello_world()
+void print(void *params)
 {
-  printf("Hello World!\n");
+  char *str = *(char **)params;
+  printf(str);
 }
 
 uint8 set_syscall(uint32 i, void *func)
@@ -100,7 +109,7 @@ uint8 set_syscall(uint32 i, void *func)
 
 void init_system_api()
 {
-  set_syscall(0, print_hello_world);
+  set_syscall(0, print);
   set_syscall(1, open);
   set_syscall(2, read);
   set_syscall(3, write);
