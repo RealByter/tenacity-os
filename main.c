@@ -113,13 +113,13 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // asm volatile("mov $0, %%eax\n\t"
   //              "int $128" : : : "%eax");
   
+  initialize_multiprocessing();
   sint32 ret = create_process("proc");
-  printf("ret: %x\n", ret);
   // create_kernel_process(main1, 1, 0);
   // create_kernel_process(main2, 1, 0);
+  printf("ret: %x\n", ret);
   // execute_process();
 
-  initialize_multiprocessing();
   activate_timer();
   while(1)
   {

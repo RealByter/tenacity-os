@@ -323,7 +323,6 @@ uint32 create_process(char *process_name)
   thread_t *main_thread = 0;
   uint8 *memory = 0;
   uint8 buf[11000];
-  uint32 i = 0;
 
   address_space = vmm_create_address_space();
   if (!address_space)
@@ -391,10 +390,6 @@ uint32 create_kernel_process(void *function, uint8 priority, uint32 argc, ...)
 
   page_directory_t *address_space = NULL;
   process_t *process = malloc(sizeof(process_t));
-  thread_t *main_thread = 0;
-  uint8 *memory = 0;
-  uint8 buf[512];
-  uint32 i = 0;
   address_space = vmm_create_address_space();
   if (!address_space)
   {
@@ -410,7 +405,6 @@ uint32 create_kernel_process(void *function, uint8 priority, uint32 argc, ...)
   process->status = READY;
   process->initial_kernel_stack = hhdm_alloc_page();
   memset(process->initial_kernel_stack, 0x00, 4096);
-  printf("stack: %x\n", process->initial_kernel_stack);
   process->kernel_stack = process->initial_kernel_stack + 4096;
   process->type = KERNEL_SPACE;
 
@@ -432,44 +426,6 @@ uint32 create_kernel_process(void *function, uint8 priority, uint32 argc, ...)
   push_process(&process_list, process);
   return process->id;
 }
-
-extern change_registers(uint16 ax);
-extern ret_to_user(uint32 process_stack, uint32 entry_point);
-extern ret_to_kernel(uint32 process_stack, uint32 entry_point);
-
-void execute_process()
-{
-  printf("executing\n");
-  process_t *process = 0;
-  uint32 entry_point = 0;
-  uint32 process_stack = 0;
-
-  /* get running process */
-  // process = get_current_process();
-  if (process->id == PROCESS_INVALID_ID)
-    return;
-  if (!process->page_directory)
-    return;
-
-  /* get esp and eip of main thread */
-  entry_point = process->next;
-  process_stack = process->user_stack;
-  tss.esp0 = process->kernel_stack;
-
-  /* switch to process address space */
-  asm volatile("cli");
-  prev_page_directory = vmm_get_current_directory();
-  printf("page_directory: %x\n", process->page_directory_physical);
-  vmm_switch_page_directory(process->page_directory_physical);
-  printf("-----------------------0: %x\n", *((uint32 *)(0xFFC00000)));
-  change_registers(0x23);
-  asm volatile("sti");
-
-  ret_to_user(process_stack, entry_point);
-  // ret_to_kernel(process_stack, entry_point);
-}
-
-extern void return_to_main();
 
 void terminate_process()
 {

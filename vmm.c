@@ -274,27 +274,30 @@ void vmm_copy_kernel(page_directory_t *directory)
 
 void vmm_free_physical_from_directory()
 {
-  page_directory_t* directory = recursive_directory;
+  // THIS MIGHT ACCIDENTALLY FREE THE LAPIC/IOAPIC SO IF THERE'S AN ISSUE WITH THEM IT MIGHT BE WITH THIS FUNCTION
+  page_directory_t *directory = recursive_directory;
+  pde *current_pde = 0;
+  pte *current_pte = 0;
   page_table_t *current_table;
   for (uint32 i = 1; i < 512; i++) // only until higher half (0x80000000) + There is something at 0;0 for some reason so we're going to ignore that
   {
-    if (directory->entries[i] & PDE_PRESENT)
+    current_pde = 0xFFFFF000 + i * sizeof(uint32);
+    if (*current_pde & PDE_PRESENT)
     {
-      current_table = PAGE_GET_PHYSICAL_ADDRESS(directory->entries[i]);
-      for (uint32 j = 0; i < 1024; i++)
+      current_table = 0xFFC00000 + i * PAGE_SIZE;
+      for (uint32 j = 0; j < 1024; j++)
       {
-        if (current_table->entries[j] & PTE_PRESENT && !(current_table->entries[j] & PTE_DONT_UNMAP))
+        current_pte = (uint32)current_table + j * sizeof(uint32);
+        if (*current_pte & PTE_PRESENT && !(*current_pte & PTE_DONT_UNMAP))
         {
-          printf("freed pte: %d, %d, %x, %x, %x\n", i, j, current_table->entries[j], PAGE_GET_PHYSICAL_ADDRESS(current_table->entries[j]), current_table->entries[j] & PTE_DONT_UNMAP);
-          pmm_free_block(PAGE_GET_PHYSICAL_ADDRESS(current_table->entries[j]));
+          pmm_free_block(PAGE_GET_PHYSICAL_ADDRESS(*current_pte));
         }
-        current_table->entries[j] = 0;
+        *current_pte = 0;
       }
-      if (!(directory->entries[i] & PDE_DONT_UNMAP))
+      if (!(*current_pde & PDE_DONT_UNMAP))
       {
-        printf("freed pde\n");
-        pmm_free_block(PAGE_GET_PHYSICAL_ADDRESS(directory->entries[i]));
-        directory->entries[i] = 0;
+        pmm_free_block(PAGE_GET_PHYSICAL_ADDRESS(*current_pde));
+        *current_pde = 0;
       }
     }
   }
