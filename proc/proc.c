@@ -1,3 +1,13 @@
+void suicide()
+{
+  asm volatile(
+      "mov $8, %%eax\n\t"
+      "int $0x80\n\t"
+      :
+      :
+      : "%eax");
+}
+
 void main()
 {
   char *hello_world = "Hello, World!\n";
@@ -12,11 +22,5 @@ void main()
         : "r"(hello_world)
         : "%eax", "%ebx");
   }
-
-  asm volatile(
-      "mov $8, %%eax\n\t"
-      "int $0x80\n\t"
-      :
-      :
-      : "%eax");
+  suicide();
 }
