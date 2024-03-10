@@ -1,4 +1,5 @@
 #define NULL (void *)0
+#define HEAP_SIZE 0x32000
 
 typedef unsigned int uint32;
 typedef int sint32;
@@ -118,7 +119,7 @@ heap_block_t *allocate_new_block(uint32 size)
 }
 
 void *malloc(uint32 size)
-{
+{ 
   if (head_block == NULL)
   {
     head_block = (heap_block_t *)brk(size);
@@ -152,6 +153,12 @@ void *malloc(uint32 size)
 void init_heap()
 {
   heap_start = &_PROG_END_;
+  for(uint8* i = heap_start; i < heap_start + HEAP_SIZE; i++)
+  {
+    *i = 0;
+  }
+  size_used = 0;
+  head_block = NULL;
 }
 
 void suicide()
@@ -169,7 +176,7 @@ void main()
   // char *hello_world = "Hello, World! %d\n";
   // printf("end of program: %x\n", 1, &_PROG_END_);
   init_heap();
-  printf("program end: %x;%x\n", 1, &_PROG_END_, _PROG_END_);
+  // char* str = "hello world\n";
   char *str = malloc(15);
   str[0] = 'H';
   str[1] = 'e';
@@ -186,7 +193,7 @@ void main()
   str[12] = '!';
   str[13] = '\n';
   str[14] = 0;
-  for (int i = 0; i < 10000; i++)
+  for (int i = 0; i < 1000; i++)
   {
     printf(str, 0);
   }
