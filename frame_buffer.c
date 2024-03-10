@@ -20,6 +20,8 @@ void clear_screen()
   {
     fb_write_cell(i, 0, FB_BLACK, FB_GREEN);
   }
+  fb_move_cursor(0);
+  cursor = 0;
 }
 
 void fb_write_cell(unsigned int i, char c, unsigned char fg, unsigned char bg)

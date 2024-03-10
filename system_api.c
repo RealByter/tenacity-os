@@ -92,6 +92,14 @@ sint8 unlink(void *params)
 void print(void *params)
 {
   char *str = *(char **)params;
+  params += sizeof(char*);
+  uint32 argc = *(uint32*)params;
+  for(uint32 i = 0; i < argc; i++)
+  {
+    params += sizeof(uint32);
+    uint32 arg = *(uint32*)params;
+    asm volatile("push %0" : : "r"(arg));
+  }
   printf(str);
 }
 

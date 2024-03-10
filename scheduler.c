@@ -323,7 +323,7 @@ uint32 create_process(char *process_name)
   memset(process, 0x00, sizeof(process_t));
   thread_t *main_thread = 0;
   uint8 *memory = 0;
-  uint8 buf[11000];
+  uint8 buf[13000];
 
   address_space = vmm_create_address_space();
   if (!address_space)
@@ -365,6 +365,7 @@ uint32 create_process(char *process_name)
   process->kernel_stack = process->initial_kernel_stack + 4096;
   process->initial_user_stack = 0x800000 - 0x1000; // just below the program
   memset(process->initial_user_stack, 0x00, 4096);
+  printf("entry point: %x\n", entry_point);
   process->user_stack = process->initial_user_stack + 4096;
   process->type = USER_SPACE;
 
