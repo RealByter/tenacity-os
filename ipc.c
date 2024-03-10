@@ -1,0 +1,297 @@
+#include "ipc.h"
+#include "string.h"
+#include "heap.h"
+#include "spinlock.h"
+#include "scheduler.h"
+
+#define MAX_MSGQS 10
+msgq_t msgqs[MAX_MSGQS];
+uint8 msgqs_lock = 0;
+uint32 msgq_id = 0;
+
+sint32 ipc_get_free_msgq()
+{
+  for (uint32 i = 0; i < MAX_MSGQS; i++)
+  {
+    if (!msgqs[i].used)
+    {
+      return i;
+    }
+  }
+  return -1;
+}
+
+sint32 ipc_msgget(char key[MSGQ_KEY_LENGTH])
+{
+  acquire_spinlock(&msgqs_lock);
+  // Getting the msgq by key
+  sint32 msgq_id = -1;
+  for (uint32 i = 0; i < MAX_MSGQS; i++)
+  {
+    if (!strcmp(msgqs[i].key, key) && msgqs[i].used)
+    {
+      msgq_id = i;
+      break;
+    }
+  }
+
+  // Trying to get a free msgq
+  if (msgq_id < 0)
+  {
+    msgq_id = ipc_get_free_msgq();
+  }
+
+  if (msgq_id < 0)
+  {
+    release_spinlock(&msgqs_lock);
+    return IPC_RAN_OUT_OF_MSGQS;
+  }
+
+  if (!msgqs[msgq_id].used) // meaning not initiated yet
+  {
+    msgqs[msgq_id].used = 1;
+    strcpy(msgqs[msgq_id].key, key);
+    msgqs[msgq_id].queue = NULL;
+    msgqs[msgq_id].pids[0] = current_process->id;
+  }
+  else
+  {
+    uint8 assigned = 0;
+    for (uint32 i = 0; i < MAX_MSGQ_USERS; i++)
+    {
+      if (msgqs[msgq_id].pids[i] == NULL)
+      {
+        msgqs[msgq_id].pids[i] = current_process->id;
+        assigned = 1;
+        break;
+      }
+    }
+    if (!assigned)
+    {
+      return IPC_MSGQ_USERS_FULL;
+    }
+  }
+  release_spinlock(&msgqs_lock);
+
+  return msgq_id;
+}
+
+sint32 ipc_msgsnd(sint32 id, uint8 *data, sint32 size, uint32 type)
+{
+  if (id < 0 || id >= MAX_MSGQS)
+  {
+    return IPC_INVALID_MSGQ_ID;
+  }
+
+  if (!msgqs[id].used)
+  {
+    return IPC_INVALID_MSGQ_ID;
+  }
+
+  uint8 allowed = 0;
+  for (uint32 i = 0; i < MAX_MSGQ_USERS; i++)
+  {
+    if (msgqs[id].pids[i] == current_process->id)
+    {
+      allowed = 1;
+      break;
+    }
+  }
+
+  if (!allowed)
+  {
+    return IPC_NO_PERMISSIONS;
+  }
+
+  // Creating the message
+  msg_t *msg = malloc(sizeof(msg_t));
+  msg->data = malloc(size);
+  memcpy(msg->data, data, size);
+  msg->type = type;
+  msg->next = NULL;
+  msg->size = size;
+
+  // Adding the message to the queue
+  acquire_spinlock(&(msgqs[id].lock));
+  if (msgqs[id].queue == NULL)
+  {
+    msgqs[id].queue = msg;
+  }
+  else
+  {
+    msg_t *current = msgqs[id].queue;
+    while (current->next != NULL)
+    {
+      current = current->next;
+    }
+    current->next = msg;
+  }
+  release_spinlock(&(msgqs[id].lock));
+
+  return size;
+}
+
+void ipc_remove_message(msg_t **head, msg_t *msg)
+{
+  if (*head == msg)
+  {
+    *head = msg->next;
+  }
+  else
+  {
+    msg_t *current = *head;
+    msg_t *prev = NULL;
+
+    while (current != msg)
+    {
+      prev = current;
+      current = current->next;
+    }
+
+    prev->next = current->next;
+  }
+
+  free(msg->data);
+  free(msg);
+}
+
+sint32 ipc_read_message(msg_t *msg, uint8 *buffer, sint32 size)
+{
+  if (msg->size >= size)
+  {
+    memcpy(buffer, msg->data, size);
+    return size;
+  }
+  else
+  {
+    memcpy(buffer, msg->data, msg->size);
+    memset(buffer + msg->size, 0x00, msg->size - size);
+    return msg->size;
+  }
+}
+
+sint32 ipc_msgrcv(sint32 id, uint8 *buffer, sint32 size, uint32 type)
+{
+  if (id < 0 || id >= MAX_MSGQS)
+  {
+    return IPC_INVALID_MSGQ_ID;
+  }
+
+  if (!msgqs[id].used)
+  {
+    return IPC_INVALID_MSGQ_ID;
+  }
+
+  uint8 allowed = 0;
+  for (uint32 i = 0; i < MAX_MSGQ_USERS; i++)
+  {
+    if (msgqs[id].pids[i] == current_process->id)
+    {
+      allowed = 1;
+      break;
+    }
+  }
+
+  if (!allowed)
+  {
+    return IPC_NO_PERMISSIONS;
+  }
+
+  msg_t *msg = NULL;
+  if (type == 0) // Get the first message no matter the type
+  {
+    while (msg == NULL)
+    {
+      msg = msgqs[id].queue;
+    }
+  }
+
+  if (type > 0) // Get the first message of a specific type
+  {
+    while (msg == NULL)
+    {
+      msg_t *current = msgqs[id].queue;
+      while (current != NULL)
+      {
+        if (current->type == type)
+        {
+          msg = current;
+          break;
+        }
+        current = current->next;
+      }
+    }
+  }
+
+  if (type < 0) // Get the first message below or equal to the absolute value of the type
+  {
+    type *= -1; // Absolute value
+
+    while (msg == NULL)
+    {
+      msg_t *current = msgqs[id].queue;
+      while (current != NULL)
+      {
+        if (current->type <= type)
+        {
+          msg = current;
+          break;
+        }
+        current = current->next;
+      }
+    }
+  }
+
+  // Acquiring the message
+  sint32 bytes_read = ipc_read_message(msg, buffer, size);
+  acquire_spinlock(&(msgqs[id].lock));
+  ipc_remove_message(&(msgqs[id].queue), msg);
+  release_spinlock(&(msgqs[id].lock));
+
+  return bytes_read;
+}
+
+void ipc_msgdel(sint32 id)
+{
+  if (id < 0 || id >= MAX_MSGQS)
+  {
+    return;
+  }
+
+  acquire_spinlock(&msgqs_lock);
+  if (!msgqs[id].used) // if it's already unused there's no need to do anything
+  {
+    release_spinlock(&msgqs_lock);
+    return;
+  }
+
+  uint8 still_used = 0;
+  for (uint32 i = 0; i < MAX_MSGQ_USERS; i++) // check if there are remaining processes that use this msgq after removing the current one
+  {
+    if (msgqs[id].pids[i] == current_process->id)
+    {
+      msgqs[id].pids[i] = 0;
+    }
+    if (!msgqs[id].pids[i])
+    {
+      still_used = 1;
+      break;
+    }
+  }
+
+  if (still_used)
+  {
+    release_spinlock(&msgqs_lock);
+    return;
+  }
+  msgqs[id].used = 0;
+  release_spinlock(&msgqs_lock);
+
+  // delete remaining messages
+  acquire_spinlock(&(msgqs[id].lock));
+  while (msgqs[id].queue != NULL)
+  {
+    ipc_remove_message(&(msgqs[id].queue), msgqs[id].queue);
+  }
+  release_spinlock(&(msgqs[id].lock));
+}

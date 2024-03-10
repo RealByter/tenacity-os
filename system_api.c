@@ -3,8 +3,9 @@
 #include "user_interface.h"
 #include "vfs.h"
 #include "scheduler.h"
+#include "ipc.h"
 
-#define MAX_SYSTEM_CALLS 9
+#define MAX_SYSTEM_CALLS 13
 
 void *syscalls[MAX_SYSTEM_CALLS];
 
@@ -71,7 +72,7 @@ sint32 lseek(void *params)
   sint32 fd = *(sint32 *)params;
   params += sizeof(sint32);
   uint32 offset = *(uint32 *)offset;
-  offset += sizeof(uint32);
+  params += sizeof(uint32);
   uint8 whence = *(uint8 *)params;
   return vfs_seek_file(fd, offset, whence);
 }
@@ -92,6 +93,42 @@ void print(void *params)
 {
   char *str = *(char **)params;
   printf(str);
+}
+
+sint32 msgget(void *params)
+{
+  char *key = *(char **)params;
+  return ipc_msgget(key);
+}
+
+sint32 msgsnd(void *params)
+{
+  sint32 id = *(sint32 *)params;
+  params += sizeof(uint32);
+  uint8 *data = *(uint8 **)params;
+  params += sizeof(uint8 *);
+  sint32 size = *(sint32 *)params;
+  params += sizeof(sint32);
+  uint32 type = *(uint32 *)type;
+  return ipc_msgsnd(id, data, size, type);
+}
+
+sint32 msgrcv(void* params)
+{
+  sint32 id = *(sint32 *)params;
+  params += sizeof(uint32);
+  uint8 *data = *(uint8 **)params;
+  params += sizeof(uint8 *);
+  sint32 size = *(sint32 *)params;
+  params += sizeof(sint32);
+  uint32 type = *(uint32 *)type;
+  return ipc_msgrcv(id, data, size, type);
+}
+
+void msgdel(void* params)
+{
+  sint32 id = *(sint32*)params;
+  ipc_msgdel(id);
 }
 
 uint8 set_syscall(uint32 i, void *func)
@@ -118,5 +155,9 @@ void init_system_api()
   set_syscall(6, mkdir);
   set_syscall(7, unlink);
   set_syscall(8, terminate_process);
+  set_syscall(9, msgget);
+  set_syscall(10, msgsnd);
+  set_syscall(11, msgrcv);
+  set_syscall(12, msgdel);
   register_interrupt_handler(0x80, service_dispatcher);
 }

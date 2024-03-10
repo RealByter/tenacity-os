@@ -13,7 +13,7 @@ const page_directory_t *recursive_directory = 0xFFFFF000;
 
 uint32 page_fault_handler(registers_t *r)
 {
-  printf("err_code: %x\n", r->err_code);
+  printf("err_code: %x at: %x\n", r->err_code, r->eip);
   virtual_addr fault_addr = 0;
   asm volatile("mov %%cr2, %0" : "=r"(fault_addr));
   uint32 pt_index = PAGE_DIRECTORY_INDEX(fault_addr);
