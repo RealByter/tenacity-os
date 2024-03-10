@@ -87,7 +87,7 @@ void main1()
 
 void welcome_screen()
 {
-  printf("\n\n\n");
+  printf("\n\n\n\n");
   printf("      _____                                                         _____ \n");
   printf("     ( ___ )-------------------------------------------------------( ___ )\n");
   printf("      |   |                                                         |   | \n");
@@ -99,7 +99,7 @@ void welcome_screen()
   printf("      |   |                                  /____/                 |   | \n");
   printf("      |___|                                                         |___| \n");
   printf("     (_____)-------------------------------------------------------(_____)\n");
-  printf("\n\n                         Press any key to continue");
+  printf("\n\n                          Press any key to continue");
 
   while (is_buffer_empty())
     ;
