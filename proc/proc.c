@@ -61,7 +61,6 @@ void *brk(uint32 size)
   void *addr = 0;
 
   addr = heap_start + size_used;
-  printf("addr: %x\n", 1, addr);
   size_used += size + sizeof(heap_block_t);
   return addr;
 }
@@ -123,8 +122,6 @@ void *malloc(uint32 size)
 { 
   if (head_block == NULL)
   {
-    printf("allocating\n", 0);
-    printf("surviving: %x\n", 1, head_block);
     head_block = (heap_block_t *)brk(size);
     head_block->metadata.used = USED;
     head_block->metadata.size = size;
@@ -160,6 +157,8 @@ void init_heap()
   {
     *i = 0;
   }
+  size_used = 0;
+  head_block = NULL;
 }
 
 void suicide()
@@ -177,27 +176,24 @@ void main()
   // char *hello_world = "Hello, World! %d\n";
   // printf("end of program: %x\n", 1, &_PROG_END_);
   init_heap();
-  printf("program end: %x;%x\n", 2, &_PROG_END_, _PROG_END_);
-  printf("before\n", 0);
-  char* str = "hello world\n";
-  // char *str = malloc(15);
-  // printf("malloc: %x\n", 1, str);
-  // str[0] = 'H';
-  // str[1] = 'e';
-  // str[2] = 'l';
-  // str[3] = 'l';
-  // str[4] = 'o';
-  // str[5] = ',';
-  // str[6] = ' ';
-  // str[7] = 'W';
-  // str[8] = 'o';
-  // str[9] = 'r';
-  // str[10] = 'l';
-  // str[11] = 'd';
-  // str[12] = '!';
-  // str[13] = '\n';
-  // str[14] = 0;
-  for (int i = 0; i < 10000; i++)
+  // char* str = "hello world\n";
+  char *str = malloc(15);
+  str[0] = 'H';
+  str[1] = 'e';
+  str[2] = 'l';
+  str[3] = 'l';
+  str[4] = 'o';
+  str[5] = ',';
+  str[6] = ' ';
+  str[7] = 'W';
+  str[8] = 'o';
+  str[9] = 'r';
+  str[10] = 'l';
+  str[11] = 'd';
+  str[12] = '!';
+  str[13] = '\n';
+  str[14] = 0;
+  for (int i = 0; i < 1000; i++)
   {
     printf(str, 0);
   }

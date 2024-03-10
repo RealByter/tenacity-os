@@ -289,7 +289,6 @@ void vmm_free_physical_from_directory()
         current_pte = (uint32)current_table + j * sizeof(uint32);
         if (*current_pte & PTE_PRESENT && !(*current_pte & PTE_DONT_UNMAP))
         {
-          printf("free pte: %x;%x\n", current_pte, *current_pte);
           pmm_free_block(PAGE_GET_PHYSICAL_ADDRESS(*current_pte));
         }
         *current_pte = 0;
