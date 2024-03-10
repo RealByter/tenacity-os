@@ -43,14 +43,13 @@ void main2()
   // }
 
   sint32 msgq_id = ipc_msgget("key");
-  if(msgq_id < 0)
+  if (msgq_id < 0)
   {
     printf("no free msgqs for main2\n");
     return;
   }
 
-
-  char* data = malloc(7);
+  char *data = malloc(7);
   ipc_msgsnd(msgq_id, "Hello, ", 8, 2);
   ipc_msgrcv(msgq_id, data, 7, 1);
   printf("%s", data);
@@ -73,17 +72,39 @@ void main1()
   // }
 
   sint32 msgq_id = ipc_msgget("key");
-  if(msgq_id < 0)
+  if (msgq_id < 0)
   {
     printf("no free msgqs for main1\n");
     return;
   }
 
-  char* data = malloc(8);
+  char *data = malloc(8);
   ipc_msgsnd(msgq_id, "World!", 7, 1);
   ipc_msgrcv(msgq_id, data, 8, 2);
   printf("%s");
   ipc_msgdel(msgq_id);
+}
+
+void welcome_screen()
+{
+  printf("\n\n\n");
+  printf("      _____                                                         _____ \n");
+  printf("     ( ___ )-------------------------------------------------------( ___ )\n");
+  printf("      |   |                                                         |   | \n");
+  printf("      |   |    ______                      _ __        ____  _____  |   | \n");
+  printf("      |   |   /_  __/__  ____  ____ ______(_) /___  __/ __ \\/ ___/  |   | \n");
+  printf("      |   |    / / / _ \\/ __ \\/ __ `/ ___/ / __/ / / / / / /\\__ \\   |   | \n");
+  printf("      |   |   / / /  __/ / / / /_/ / /__/ / /_/ /_/ / /_/ /___/ /   |   | \n");
+  printf("      |   |  /_/  \\___/_/ /_/\\__,_/\\___/_/\\__/\\__, /\\____//____/    |   | \n");
+  printf("      |   |                                  /____/                 |   | \n");
+  printf("      |___|                                                         |___| \n");
+  printf("     (_____)-------------------------------------------------------(_____)\n");
+  printf("\n\n                         Press any key to continue");
+
+  while (is_buffer_empty())
+    ;
+  pop_key();
+  clear_screen();
 }
 
 int main(multiboot_info_t *mbd, uint32 magic)
@@ -118,6 +139,7 @@ int main(multiboot_info_t *mbd, uint32 magic)
   lapic_map_to_virtual(vmm_get_current_directory());
   fb_map_to_virtual(vmm_get_current_directory());
   init_keyboard();
+  welcome_screen();
 
   // uint8 proc[11000];
   // ide_read(0, 11000, proc);
@@ -135,12 +157,12 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // create_process("proc");
 
   activate_timer();
-  while(1)
+  while (1)
   {
-  //   for(uint32 i = 0; i < 10000; i++);
-  //   printf("main0");
+    //   for(uint32 i = 0; i < 10000; i++);
+    //   printf("main0");
   }
-  
+
   run_filesystem_menu();
 
   return 0;
