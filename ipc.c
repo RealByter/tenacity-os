@@ -2,6 +2,7 @@
 #include "string.h"
 #include "heap.h"
 #include "spinlock.h"
+#include "scheduler.h"
 
 #define MAX_MSGQS 10
 msgq_t msgqs[MAX_MSGQS];
@@ -51,6 +52,24 @@ sint32 ipc_msgget(char key[MSGQ_KEY_LENGTH])
     msgqs[msgq_id].used = 1;
     strcpy(msgqs[msgq_id].key, key);
     msgqs[msgq_id].queue = NULL;
+    msgqs[msgq_id].pids[0] = current_process->id;
+  }
+  else
+  {
+    uint8 assigned = 0;
+    for (uint32 i = 0; i < MAX_MSGQ_USERS; i++)
+    {
+      if (msgqs[msgq_id].pids[i] == NULL)
+      {
+        msgqs[msgq_id].pids[i] = current_process->id;
+        assigned = 1;
+        break;
+      }
+    }
+    if (!assigned)
+    {
+      return IPC_MSGQ_USERS_FULL;
+    }
   }
   release_spinlock(&msgqs_lock);
 
@@ -67,6 +86,21 @@ sint32 ipc_msgsnd(sint32 id, uint8 *data, sint32 size, uint32 type)
   if (!msgqs[id].used)
   {
     return IPC_INVALID_MSGQ_ID;
+  }
+
+  uint8 allowed = 0;
+  for (uint32 i = 0; i < MAX_MSGQ_USERS; i++)
+  {
+    if (msgqs[id].pids[i] == current_process->id)
+    {
+      allowed = 1;
+      break;
+    }
+  }
+
+  if (!allowed)
+  {
+    return IPC_NO_PERMISSIONS;
   }
 
   // Creating the message
@@ -148,19 +182,27 @@ sint32 ipc_msgrcv(sint32 id, uint8 *buffer, sint32 size, uint32 type)
     return IPC_INVALID_MSGQ_ID;
   }
 
+  uint8 allowed = 0;
+  for (uint32 i = 0; i < MAX_MSGQ_USERS; i++)
+  {
+    if (msgqs[id].pids[i] == current_process->id)
+    {
+      allowed = 1;
+      break;
+    }
+  }
+
+  if (!allowed)
+  {
+    return IPC_NO_PERMISSIONS;
+  }
+
   msg_t *msg = NULL;
   if (type == 0) // Get the first message no matter the type
   {
     while (msg == NULL)
     {
-      if (!msgqs[id].used)
-      {
-        return IPC_DELETED_WHILE_WAITING;
-      }
-      else
-      {
-        msg = msgqs[id].queue;
-      }
+      msg = msgqs[id].queue;
     }
   }
 
@@ -175,10 +217,6 @@ sint32 ipc_msgrcv(sint32 id, uint8 *buffer, sint32 size, uint32 type)
         {
           msg = current;
           break;
-        }
-        else if (!msgqs[id].used)
-        {
-          return IPC_DELETED_WHILE_WAITING;
         }
         current = current->next;
       }
@@ -198,10 +236,6 @@ sint32 ipc_msgrcv(sint32 id, uint8 *buffer, sint32 size, uint32 type)
         {
           msg = current;
           break;
-        }
-        else if (!msgqs[id].used)
-        {
-          return IPC_DELETED_WHILE_WAITING;
         }
         current = current->next;
       }
@@ -225,13 +259,35 @@ void ipc_msgdel(sint32 id)
   }
 
   acquire_spinlock(&msgqs_lock);
-  if (!msgqs[id].used)
+  if (!msgqs[id].used) // if it's already unused there's no need to do anything
   {
+    release_spinlock(&msgqs_lock);
+    return;
+  }
+
+  uint8 still_used = 0;
+  for (uint32 i = 0; i < MAX_MSGQ_USERS; i++) // check if there are remaining processes that use this msgq after removing the current one
+  {
+    if (msgqs[id].pids[i] == current_process->id)
+    {
+      msgqs[id].pids[i] = 0;
+    }
+    if (!msgqs[id].pids[i])
+    {
+      still_used = 1;
+      break;
+    }
+  }
+
+  if (still_used)
+  {
+    release_spinlock(&msgqs_lock);
     return;
   }
   msgqs[id].used = 0;
   release_spinlock(&msgqs_lock);
 
+  // delete remaining messages
   acquire_spinlock(&(msgqs[id].lock));
   while (msgqs[id].queue != NULL)
   {

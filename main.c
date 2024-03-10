@@ -54,6 +54,7 @@ void main2()
   ipc_msgsnd(msgq_id, "Hello, ", 8, 2);
   ipc_msgrcv(msgq_id, data, 7, 1);
   printf("%s", data);
+  ipc_msgdel(msgq_id);
 }
 
 void main1()
@@ -82,6 +83,7 @@ void main1()
   ipc_msgsnd(msgq_id, "World!", 7, 1);
   ipc_msgrcv(msgq_id, data, 8, 2);
   printf("%s");
+  ipc_msgdel(msgq_id);
 }
 
 int main(multiboot_info_t *mbd, uint32 magic)
