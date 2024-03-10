@@ -24,4 +24,6 @@ SECTIONS {
         *(COMMON)
         __bss_end = .;
     }
+
+    _PROG_END_ = .;
 }
