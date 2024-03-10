@@ -22,7 +22,7 @@ uint32 page_fault_handler(registers_t *r)
   printf("fault addr: %x\n", fault_addr);
   printf("pte: %x, pde: %x\n", *page_table_entry, *page_directory_entry);
 
-  if (!r->err_code || r->err_code & 2 || r->err_code & 4) // read/write to non-present page
+  if (!r->err_code || r->err_code == 2 || r->err_code == 4 || r->err_code == 6) // read/write to non-present page
   {
     printf("allocating a page in page fault handler for %x\n", fault_addr);
     page_directory_t *page_directory = vmm_get_current_directory();
@@ -289,6 +289,7 @@ void vmm_free_physical_from_directory()
         current_pte = (uint32)current_table + j * sizeof(uint32);
         if (*current_pte & PTE_PRESENT && !(*current_pte & PTE_DONT_UNMAP))
         {
+          printf("free pte: %x;%x\n", current_pte, *current_pte);
           pmm_free_block(PAGE_GET_PHYSICAL_ADDRESS(*current_pte));
         }
         *current_pte = 0;
