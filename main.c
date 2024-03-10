@@ -17,6 +17,7 @@
 #include "vfs.h"
 #include "scheduler.h"
 #include "spinlock.h"
+#include "ipc.h"
 
 extern uint32 _KERNEL_START_;
 extern uint32 _KERNEL_END_;
@@ -28,34 +29,59 @@ uint32 streak_lock = 0;
 
 void main2()
 {
-  char c = 'a';
-  while (1)
+  // char c = 'a';
+  // while (1)
+  // {
+  //   for (int i = 0; i < 10000; i++)
+  //     ;
+  //   acquire_spinlock(&streak_lock);
+  //   for(c = 'a'; c <= 'z'; c++)
+  //   {
+  //     printf("%c", c);
+  //   }
+  //   release_spinlock(&streak_lock);
+  // }
+
+  sint32 msgq_id = ipc_msgget("key");
+  if(msgq_id < 0)
   {
-    for (int i = 0; i < 10000; i++)
-      ;
-    acquire_spinlock(&streak_lock);
-    for(c = 'a'; c <= 'z'; c++)
-    {
-      printf("%c", c);
-    }
-    release_spinlock(&streak_lock);
+    printf("no free msgqs for main2\n");
+    return;
   }
+
+
+  char* data = malloc(7);
+  ipc_msgsnd(msgq_id, "Hello, ", 8, 2);
+  ipc_msgrcv(msgq_id, data, 7, 1);
+  printf("%s", data);
 }
 
 void main1()
 {
-  uint8 n = 0;
-  while (1)
+  // uint8 n = 0;
+  // while (1)
+  // {
+  //   for (int i = 0; i < 10000; i++)
+  //     ;
+  //   acquire_spinlock(&streak_lock);
+  //   for(n = 0; n <= 9; n++)
+  //   {
+  //     printf("%d", n);
+  //   }
+  //   release_spinlock(&streak_lock);
+  // }
+
+  sint32 msgq_id = ipc_msgget("key");
+  if(msgq_id < 0)
   {
-    for (int i = 0; i < 10000; i++)
-      ;
-    acquire_spinlock(&streak_lock);
-    for(n = 0; n <= 9; n++)
-    {
-      printf("%d", n);
-    }
-    release_spinlock(&streak_lock);
+    printf("no free msgqs for main1\n");
+    return;
   }
+
+  char* data = malloc(8);
+  ipc_msgsnd(msgq_id, "World!", 7, 1);
+  ipc_msgrcv(msgq_id, data, 8, 2);
+  printf("%s");
 }
 
 int main(multiboot_info_t *mbd, uint32 magic)
@@ -102,16 +128,16 @@ int main(multiboot_info_t *mbd, uint32 magic)
   init_system_api();
 
   initialize_multiprocessing();
-  // create_task(main1, 1, 0);
+  create_task(main2, 1, 0);
+  create_task(main1, 1, 0);
   // create_process("proc");
-  // create_task(main2, 1, 0);
 
-  // activate_timer();
-  // while(1)
-  // {
+  activate_timer();
+  while(1)
+  {
   //   for(uint32 i = 0; i < 10000; i++);
   //   printf("main0");
-  // }
+  }
   
   run_filesystem_menu();
 

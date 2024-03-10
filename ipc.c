@@ -25,9 +25,9 @@ sint32 ipc_msgget(char key[MSGQ_KEY_LENGTH])
   acquire_spinlock(&msgqs_lock);
   // Getting the msgq by key
   sint32 msgq_id = -1;
-  for(uint32 i = 0; i < MAX_MSGQS; i++)
+  for (uint32 i = 0; i < MAX_MSGQS; i++)
   {
-    if(!strcmp(msgqs[i].key, key) && msgqs[i].used)
+    if (!strcmp(msgqs[i].key, key) && msgqs[i].used)
     {
       msgq_id = i;
       break;
@@ -35,20 +35,26 @@ sint32 ipc_msgget(char key[MSGQ_KEY_LENGTH])
   }
 
   // Trying to get a free msgq
-  if(msgq_id < 0)
+  if (msgq_id < 0)
   {
-    sint32 msgq_id = ipc_get_free_msgq();
+    msgq_id = ipc_get_free_msgq();
   }
 
   if (msgq_id < 0)
   {
+    release_spinlock(&msgqs_lock);
     return IPC_RAN_OUT_OF_MSGQS;
   }
 
-  msgqs[msgq_id].used = 1;
-  strcpy(msgqs[msgq_id].key, key);
+  if (!msgqs[msgq_id].used) // meaning not initiated yet
+  {
+    msgqs[msgq_id].used = 1;
+    strcpy(msgqs[msgq_id].key, key);
+    msgqs[msgq_id].queue = NULL;
+  }
   release_spinlock(&msgqs_lock);
-  msgqs[msgq_id].queue = NULL;
+
+  return msgq_id;
 }
 
 sint32 ipc_msgsnd(sint32 id, uint8 *data, sint32 size, uint32 type)
@@ -58,13 +64,10 @@ sint32 ipc_msgsnd(sint32 id, uint8 *data, sint32 size, uint32 type)
     return IPC_INVALID_MSGQ_ID;
   }
 
-  msgq_t *msgq = &msgqs[id];
-  if (!msgq->used)
+  if (!msgqs[id].used)
   {
     return IPC_INVALID_MSGQ_ID;
   }
-
-  msg_t *head = msgq->queue;
 
   // Creating the message
   msg_t *msg = malloc(sizeof(msg_t));
@@ -75,21 +78,21 @@ sint32 ipc_msgsnd(sint32 id, uint8 *data, sint32 size, uint32 type)
   msg->size = size;
 
   // Adding the message to the queue
-  acquire_spinlock(&msgq->lock);
-  if (head = NULL)
+  acquire_spinlock(&(msgqs[id].lock));
+  if (msgqs[id].queue == NULL)
   {
-    msgq->queue = msg;
+    msgqs[id].queue = msg;
   }
   else
   {
-    msg_t *current = head->next;
+    msg_t *current = msgqs[id].queue;
     while (current->next != NULL)
     {
       current = current->next;
     }
     current->next = msg;
   }
-  release_spinlock(&msgq->lock);
+  release_spinlock(&(msgqs[id].lock));
 
   return size;
 }
@@ -140,8 +143,7 @@ sint32 ipc_msgrcv(sint32 id, uint8 *buffer, sint32 size, uint32 type)
     return IPC_INVALID_MSGQ_ID;
   }
 
-  msgq_t *msgq = &msgqs[id];
-  if (!msgq->used)
+  if (!msgqs[id].used)
   {
     return IPC_INVALID_MSGQ_ID;
   }
@@ -151,13 +153,13 @@ sint32 ipc_msgrcv(sint32 id, uint8 *buffer, sint32 size, uint32 type)
   {
     while (msg == NULL)
     {
-      if (!msgq->used)
+      if (!msgqs[id].used)
       {
         return IPC_DELETED_WHILE_WAITING;
       }
       else
       {
-        msg = msgq->queue;
+        msg = msgqs[id].queue;
       }
     }
   }
@@ -166,15 +168,15 @@ sint32 ipc_msgrcv(sint32 id, uint8 *buffer, sint32 size, uint32 type)
   {
     while (msg == NULL)
     {
-      msg_t *current = msgq->queue;
+      msg_t *current = msgqs[id].queue;
       while (current != NULL)
       {
-        if (current == type)
+        if (current->type == type)
         {
           msg = current;
           break;
         }
-        else if (!msgq->used)
+        else if (!msgqs[id].used)
         {
           return IPC_DELETED_WHILE_WAITING;
         }
@@ -189,15 +191,15 @@ sint32 ipc_msgrcv(sint32 id, uint8 *buffer, sint32 size, uint32 type)
 
     while (msg == NULL)
     {
-      msg_t *current = msgq->queue;
-      while (current <= type)
+      msg_t *current = msgqs[id].queue;
+      while (current != NULL)
       {
-        if (current == type)
+        if (current->type <= type)
         {
           msg = current;
           break;
         }
-        else if (!msgq->used)
+        else if (!msgqs[id].used)
         {
           return IPC_DELETED_WHILE_WAITING;
         }
@@ -208,9 +210,9 @@ sint32 ipc_msgrcv(sint32 id, uint8 *buffer, sint32 size, uint32 type)
 
   // Acquiring the message
   sint32 bytes_read = ipc_read_message(msg, buffer, size);
-  acquire_spinlock(&msgq->lock);
-  ipc_remove_message(&msgq->queue, msg);
-  release_spinlock(&msgq->lock);
+  acquire_spinlock(&(msgqs[id].lock));
+  ipc_remove_message(&(msgqs[id].queue), msg);
+  release_spinlock(&(msgqs[id].lock));
 
   return bytes_read;
 }
@@ -223,18 +225,17 @@ void ipc_msgdel(sint32 id)
   }
 
   acquire_spinlock(&msgqs_lock);
-  msgq_t *msgq = &msgqs[id];
-  if (!msgq->used)
+  if (!msgqs[id].used)
   {
     return;
   }
-  msgq->used = 0;
+  msgqs[id].used = 0;
   release_spinlock(&msgqs_lock);
 
-  acquire_spinlock(&msgq->lock);
-  while (msgq->queue != NULL)
+  acquire_spinlock(&(msgqs[id].lock));
+  while (msgqs[id].queue != NULL)
   {
-    ipc_remove_message(&msgq->queue, msgq->queue);
+    ipc_remove_message(&(msgqs[id].queue), msgqs[id].queue);
   }
-  release_spinlock(&msgq->lock);
+  release_spinlock(&(msgqs[id].lock));
 }

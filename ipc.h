@@ -19,7 +19,7 @@ typedef struct
 {
   char key[MSGQ_KEY_LENGTH];
   uint8 used;
-  uint8 lock;
+  uint32 lock;
   msg_t* queue;
 } msgq_t;
 
