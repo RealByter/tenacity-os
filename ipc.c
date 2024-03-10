@@ -8,7 +8,7 @@ msgq_t msgqs[MAX_MSGQS];
 uint8 msgqs_lock = 0;
 uint32 msgq_id = 0;
 
-sint32 ipc_get_msgq(uint32 id)
+sint32 ipc_get_free_msgq()
 {
   for (uint32 i = 0; i < MAX_MSGQS; i++)
   {
@@ -23,15 +23,31 @@ sint32 ipc_get_msgq(uint32 id)
 sint32 ipc_msgget(char key[MSGQ_KEY_LENGTH])
 {
   acquire_spinlock(&msgqs_lock);
-  sint32 msgq_id = ipc_get_msgq(0);
+  // Getting the msgq by key
+  sint32 msgq_id = -1;
+  for(uint32 i = 0; i < MAX_MSGQS; i++)
+  {
+    if(!strcmp(msgqs[i].key, key) && msgqs[i].used)
+    {
+      msgq_id = i;
+      break;
+    }
+  }
+
+  // Trying to get a free msgq
+  if(msgq_id < 0)
+  {
+    sint32 msgq_id = ipc_get_free_msgq();
+  }
+
   if (msgq_id < 0)
   {
     return IPC_RAN_OUT_OF_MSGQS;
   }
 
   msgqs[msgq_id].used = 1;
-  release_spinlock(&msgqs_lock);
   strcpy(msgqs[msgq_id].key, key);
+  release_spinlock(&msgqs_lock);
   msgqs[msgq_id].queue = NULL;
 }
 
