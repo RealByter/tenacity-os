@@ -68,6 +68,7 @@ sint32 ipc_msgget(char key[MSGQ_KEY_LENGTH])
     }
     if (!assigned)
     {
+      release_spinlock(&msgqs_lock);
       return IPC_MSGQ_USERS_FULL;
     }
   }
