@@ -177,6 +177,7 @@ void ap_startup()
   activate_lapic();
   init_vmm_for_ap();
   printf("woke up");
+  char buf[500];
   // activate_timer();
   // initialize_multitasking();
   asm volatile("sti");

@@ -6,8 +6,10 @@
 #include "lapic.h"
 #include "frame_buffer.h"
 #include "hhdm.h"
+#include "heap.h"
+#include "scheduler.h"
 
-page_directory_t *current_directory = (void *)0;
+page_directory_t ** current_directories = NULL;
 physical_addr current_pdbr = 0;
 const page_directory_t *recursive_directory = 0xFFFFF000;
 
@@ -55,7 +57,7 @@ uint8 vmm_switch_page_directory(physical_addr directory)
     return 0;
   }
 
-  if (current_directory != NULL)
+  if (current_directories[get_core_id()] != NULL)
   {
     page_directory_t *virtual = hhdm_assign_page(directory);
     memcpy(&virtual->entries[512], &recursive_directory->entries[512], sizeof(page_directory_t) / 2); // copy the kernel mappings
@@ -63,7 +65,7 @@ uint8 vmm_switch_page_directory(physical_addr directory)
     hhdm_unassign_page(virtual);
   }
 
-  current_directory = directory;
+  current_directories[get_core_id()] = directory;
   pmm_load_PDBR(directory);
   return 1;
 }
@@ -217,9 +219,11 @@ void init_vmm()
   pde_add_attribute(default_entry, (physical_addr)default_page_table);
 
   register_interrupt_handler(PAGE_FAULT_VECTOR, page_fault_handler);
-  current_pdbr = (physical_addr) & (page_directory->entries);
-  vmm_switch_page_directory(page_directory);
+  // vmm_switch_page_directory(page_directory);
+  pmm_load_PDBR(page_directory);
   pmm_enable_paging();
+  current_directories = malloc(sizeof(page_directory_t*) * ioapic_get_core_num());
+  current_directories[0] = page_directory;
 
   init_hhdm(0xFFFFFFFF - 0x80000000, virtual);          // higher half
   hhdm_deinit_region(0x80000000, virtual - 0x80000000);
@@ -262,7 +266,7 @@ page_directory_t *vmm_create_address_space()
 
 page_directory_t *vmm_get_current_directory()
 {
-  return current_directory;
+  return current_directories[get_core_id()];
 }
 
 void vmm_copy_kernel(page_directory_t *directory)
@@ -313,6 +317,10 @@ void vmm_print_current_directory()
 
 void init_vmm_for_ap()
 {
-  pmm_load_PDBR(current_directory);
+  page_directory_t* directory = pmm_alloc_block();
+  memcpy(directory, current_directories[0], 4096); // copying the main page directory
+  directory->entries[1023] = (uint32)directory | 0x3;
+  current_directories[get_core_id()] = directory;
+  pmm_load_PDBR(directory);
   pmm_enable_paging();
 }
