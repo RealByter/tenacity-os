@@ -111,8 +111,6 @@ void *malloc(uint32 size)
     }
   }
 
-  asm volatile("cli");
-  acquire_spinlock(&heap_lock);
   if (head_block == NULL)
   {
     head_block = (heap_block_t *)brk(size);
@@ -121,8 +119,6 @@ void *malloc(uint32 size)
     head_block->next = NULL;
     head_block->prev = NULL;
     head_block->data = (uint8 *)head_block + sizeof(heap_block_t);
-    release_spinlock(&heap_lock);
-    asm volatile("sti");
     return head_block->data;
   }
   else
@@ -131,7 +127,6 @@ void *malloc(uint32 size)
     if (worst == NULL)
     {
       heap_block_t *new_block = allocate_new_block(size);
-      release_spinlock(&heap_lock);
       if (!new_block)
       {
         return NULL;
@@ -140,7 +135,6 @@ void *malloc(uint32 size)
     }
     else
     {
-      release_spinlock(&heap_lock);
       return worst->data;
     }
   }

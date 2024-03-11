@@ -140,7 +140,23 @@ void initialize_cores()
 
 void ipi_handler(registers_t* context)
 {
+  if(ipi_buffer[get_core_id()].type == IPI_MAP_PAGE)
+  {
+    IPI_map_page* package = (IPI_map_page*)ipi_buffer[get_core_id()].data;
+    uint32* addr = package->addr;
+    uint32 entry = package->entry;
+    virtual_addr virt = package->virt;
 
+    *addr = entry;
+    if(virt) 
+    {
+      vmm_flush_tlb_entry(virt);
+    }
+
+    free(package);
+  }
+
+  ipi_buffer[get_core_id()].pending = 0;
 }
 
 void lapic_map_to_virtual(page_directory_t *directory)
@@ -152,6 +168,6 @@ void lapic_map_to_virtual(page_directory_t *directory)
 
 void lapic_setup_ipi()
 {
-  ipi_buffer = malloc(sizeof(IPI_data) * ioapic_get_core_num());
+  ipi_buffer = malloc(sizeof(IPI_data) * ioapic_get_cores_num());
   register_interrupt_handler(0xFE, ipi_handler);
 }

@@ -75,4 +75,4 @@ void detect_ioapic(uint8 *rsdt);
 void init_ioapic();
 void ioapic_write(uint32 index, uint32 low, uint32 high);
 void ioapic_map_to_virtual(page_directory_t *directory);
-uint32 ioapic_get_core_num();
+uint32 ioapic_get_cores_num();

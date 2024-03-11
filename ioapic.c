@@ -106,7 +106,7 @@ void ioapic_map_to_virtual(page_directory_t *directory)
   hhdm_map_page_with_flags(ioregsel, ioregsel, general_flags, general_flags); // no need to map ioregwin since it's coming after ioregsel within the next 4096 bytes
 }
 
-uint32 ioapic_get_core_num()
+uint32 ioapic_get_cores_num()
 {
   return numcore;
 }

@@ -18,6 +18,7 @@
 #include "scheduler.h"
 #include "spinlock.h"
 #include "ipc.h"
+#include "hhdm.h"
 
 extern uint32 _KERNEL_START_;
 extern uint32 _KERNEL_END_;
@@ -107,6 +108,8 @@ void welcome_screen()
   clear_screen();
 }
 
+uint32* global_variable = 0;
+
 int main(multiboot_info_t *mbd, uint32 magic)
 {
   init_gdt();
@@ -161,11 +164,12 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // uint32 main1_id = create_task(main1, 100, 0);
   // create_process("proc");
 
-  while (1)
+  while (!aprunning)
   {
     //   for(uint32 i = 0; i < 10000; i++);
       // printf("main0\n");
   }
+  printf("global: %x\n", *global_variable);
 
   run_filesystem_menu();
 
@@ -180,6 +184,9 @@ void ap_startup()
   init_vmm_for_ap();
   activate_lapic();
   printf("woke up");
+  global_variable = hhdm_alloc_page();
+  *global_variable = 0xCAFEBABE;
+  aprunning = 1;
   // activate_timer();
   // initialize_multitasking();
   asm volatile("sti");

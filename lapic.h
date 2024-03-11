@@ -15,19 +15,21 @@
 #define LAPIC_TIMER_COUNT 0x390
 #define LAPIC_TIMER_DIVISOR 0x3e0
 
+typedef enum
+{
+  IPI_SWITCH_TASK,
+  IPI_MAP_PAGE,
+  IPI_OTHER
+} IPI_type;
+
 typedef struct IPI_data
 {
-  enum
-  {
-    IPI_SWITCH_TASK,
-    IPI_MAP_PAGE,
-    IPI_OTHER
-  } type;
+  IPI_type type;
   void *data;
-  uint8 done;
+  uint32 pending;
 } __attribute__((packed)) IPI_data;
 
-extern IPI_data* ipi_buffer;
+extern IPI_data *ipi_buffer;
 
 void lapic_write_reg(uint32 offset, uint32 value);
 uint32 lapic_read_reg(uint32 offset);
