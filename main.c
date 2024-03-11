@@ -115,9 +115,7 @@ int main(multiboot_info_t *mbd, uint32 magic)
   serial_configure(SERIAL_COM1_BASE, Baud_115200);
   ata_init();
   memcpy((void *)0x8000, (void *)&ap_trampoline_start, 4096);
-  init_lapic();
   // activate_timer();
-  init_ioapic();
   init_pmm(0xFFFFFFFF, &_KERNEL_END_);
   asm volatile("sti");
 
@@ -132,11 +130,16 @@ int main(multiboot_info_t *mbd, uint32 magic)
   }
 
   pmm_deinit_region(&_KERNEL_START_, ((uint32)&_KERNEL_END_) - ((uint32)&_KERNEL_START_));
+  lapic_get_base_address();
+  lapic_disable_pic();
+  activate_lapic();
+  init_ioapic();
   init_vmm();
   ioapic_map_to_virtual(vmm_get_current_directory());
   lapic_map_to_virtual(vmm_get_current_directory());
   fb_map_to_virtual(vmm_get_current_directory());
   init_keyboard();
+  lapic_setup_ipi();
   // welcome_screen();
 
   install_tss(5, 0x10, 0);
@@ -174,10 +177,9 @@ extern void ap_startup();
 void ap_startup()
 {
   set_idt();
-  activate_lapic();
   init_vmm_for_ap();
+  activate_lapic();
   printf("woke up");
-  char buf[500];
   // activate_timer();
   // initialize_multitasking();
   asm volatile("sti");

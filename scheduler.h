@@ -87,19 +87,7 @@ typedef struct thread_control_block_t
   uint32 id;
 } __attribute__((packed)) thread_control_block_t;
 
-typedef struct IPI_data
-{
-  enum
-  {
-    IPI_SWITCH_TASK,
-    IPI_OTHER
-  } type;
-  void *data;
-  uint8 done;
-} __attribute__((packed)) IPI_data;
-
 extern thread_control_block_t *current_tasks_TCB[NUM_OF_CORES];
-extern IPI_data ipi_buffer[NUM_OF_CORES];
 extern process_t* current_process;
 
 void initialize_multiprocessing();

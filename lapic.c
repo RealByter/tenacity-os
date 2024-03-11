@@ -4,9 +4,11 @@
 #include "isr.h"
 #include "scheduler.h"
 #include "hhdm.h"
+#include "ioapic.h"
 
 uint32 LAPIC_BASE_ADDRESS = 0;
 extern uint32 LAPIC_BASE_ADDRESS;
+IPI_data* ipi_buffer = NULL;
 
 // ----------------------------------------------------------------
 // Disabling PIC
@@ -22,7 +24,7 @@ extern uint32 LAPIC_BASE_ADDRESS;
 #define PIC_ICW_3_S 0x4
 #define PIC_ICW_4 0x01
 
-void disable_pic()
+void lapic_disable_pic()
 {
   outb(PIC_COMMAND_MASTER, PIC_ICW_1);
   outb(PIC_COMMAND_SLAVE, PIC_ICW_1);
@@ -63,14 +65,14 @@ void lapic_send_ipi(sint32 target)
     lapic_write_reg(LAPIC_ICR_HIGH, target << 24);
     lapic_write_reg(LAPIC_ICR_LOW, 0x000000FE); 
   }
-  
+
   do
   {
     asm volatile("pause" : : : "memory");
   } while (lapic_read_reg(LAPIC_ICR_LOW) & (1 << 12)); // wait for delivery
 }
 
-void get_base_address()
+void lapic_get_base_address()
 {
   uint32 eax, edx;
   uint32 ecx = 0x1B;
@@ -78,6 +80,7 @@ void get_base_address()
   LAPIC_BASE_ADDRESS = eax & 0xfffff000;
 }
 
+uint8 first = 1;
 void activate_lapic()
 {
   lapic_write_reg(LAPIC_ERROR_STATUS, 0);
@@ -139,20 +142,15 @@ void ipi_handler(registers_t* context)
 
 }
 
-void init_lapic()
-{
-  register_interrupt_handler(0xFE, ipi_handler);
-  get_base_address();
-  disable_pic();
-  activate_lapic();
-  // activate_timer();
-  // initialize_cores();
-  // disable_timer();
-}
-
 void lapic_map_to_virtual(page_directory_t *directory)
 {
   uint32 general_flags = PTE_PRESENT | PTE_WRITABLE | PTE_DONT_UNMAP;
   // vmm_map_page_with_flags(LAPIC_BASE_ADDRESS, LAPIC_BASE_ADDRESS, general_flags, general_flags);
   hhdm_map_page_with_flags(LAPIC_BASE_ADDRESS, LAPIC_BASE_ADDRESS, general_flags, general_flags);
+}
+
+void lapic_setup_ipi()
+{
+  ipi_buffer = malloc(sizeof(IPI_data) * ioapic_get_core_num());
+  register_interrupt_handler(0xFE, ipi_handler);
 }

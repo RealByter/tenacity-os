@@ -15,11 +15,27 @@
 #define LAPIC_TIMER_COUNT 0x390
 #define LAPIC_TIMER_DIVISOR 0x3e0
 
-void init_lapic();
+typedef struct IPI_data
+{
+  enum
+  {
+    IPI_SWITCH_TASK,
+    IPI_MAP_PAGE,
+    IPI_OTHER
+  } type;
+  void *data;
+  uint8 done;
+} __attribute__((packed)) IPI_data;
+
+extern IPI_data* ipi_buffer;
+
 void lapic_write_reg(uint32 offset, uint32 value);
 uint32 lapic_read_reg(uint32 offset);
-void activate_timer();
-void initialize_cores();
+void lapic_get_base_address();
+void lapic_disable_pic();
+void lapic_activate_timer();
+void lapic_initialize_cores();
 void activate_lapic();
-void lapic_map_to_virtual(page_directory_t* directory);
+void lapic_map_to_virtual(page_directory_t *directory);
 void lapic_send_ipi(sint32 target);
+void lapic_setup_ipi();

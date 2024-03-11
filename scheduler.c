@@ -18,7 +18,6 @@ thread_control_block_t *first_low_priority_task_TCB;
 // thread_control_block_t **current_high_task_TCB = 0;
 
 uint8 scheduling_activated = 0;
-IPI_data ipi_buffer[NUM_OF_CORES];
 process_t *current_process;
 uint32 id_counter = 0;
 process_t *terminated_process_list = 0;
@@ -212,12 +211,6 @@ process_t *process_next_process()
   }
 
   process_t *temp = process_list;
-  // while(temp != NULL)
-  // {
-  //   printf("temp: %d\n", temp->id);
-  //   temp = temp->next;
-  // }
-  // temp = process_list;
   process_t *next_process = temp;
   while (temp != NULL)
   {
