@@ -143,7 +143,6 @@ void *malloc(uint32 size)
 
 void free(void *ptr)
 {
-  acquire_spinlock(&heap_lock);
   heap_block_t *heap_block = (uint8 *)ptr - sizeof(heap_block_t);
   if (heap_block->metadata.used)
   {
@@ -181,7 +180,6 @@ void free(void *ptr)
       next_block->next->prev = heap_block;
     }
   }
-  release_spinlock(&heap_lock);
 }
 
 void heap_print_blocks()

@@ -84,18 +84,17 @@ void vmm_flush_tlb_entry(virtual_addr addr)
 
 void vmm_send_mapping_package(virtual_addr virt, uint32 *addr, uint32 entry)
 {
-  uint32 cores_num = ioapic_get_cores_num();
+  uint32 cores_num = lapic_get_cores_num();
   uint32 core_id = get_core_id();
   heap_acquire_lock();
   for (uint32 i = 0; i < cores_num; i++)
   {
-    if (i != core_id)
+    if (i != core_id && lapic_get_ap_state(i))
     {
       IPI_map_page *package = malloc(sizeof(IPI_map_page));
       package->addr = addr;
       package->entry = entry;
       package->virt = virt;
-
       acquire_spinlock(&(ipi_buffer[i].pending));
       ipi_buffer[i].type = IPI_MAP_PAGE;
       ipi_buffer[i].data = package;
@@ -108,9 +107,8 @@ void vmm_send_mapping_package(virtual_addr virt, uint32 *addr, uint32 entry)
 void vmm_map_page_with_flags(void *physical, void *virtual, uint32 pde_flags, uint32 pte_flags)
 {
   pde *entry = vmm_pde_lookup(virtual);
-
+  // printf("running from: %d\n", get_core_id());
   uint32 pt_index = PAGE_DIRECTORY_INDEX((uint32) virtual);
-
   // 0xFFC00000 is basically accessing the PTE's. By using the index and multiplying it by the size of a page we get the PTE of the table which is mapped to the physical address of it
   virtual_addr table_virt = 0xFFC00000 + pt_index * PAGE_SIZE;
   if ((*entry & PTE_PRESENT) != PTE_PRESENT)
@@ -131,7 +129,7 @@ void vmm_map_page_with_flags(void *physical, void *virtual, uint32 pde_flags, ui
     }
     else if (ap_activated)
     {
-      vmm_send_mapping_package(0, page_directory_entry, *page_directory_entry);
+      // vmm_send_mapping_package(0, page_directory_entry, *page_directory_entry);
     }
 
     memset(table_virt, 0, sizeof(page_table_t));
@@ -147,7 +145,7 @@ void vmm_map_page_with_flags(void *physical, void *virtual, uint32 pde_flags, ui
   }
   else if (ap_activated)
   {
-    vmm_send_mapping_package(virtual, page, *page);
+    // vmm_send_mapping_package(virtual, page, *page);
   }
 
   vmm_flush_tlb_entry(virtual);
@@ -171,6 +169,7 @@ void vmm_unmap_page(void *virtual)
     pte *page = table_virt + pte_index * sizeof(uint32);
 
     *page = 0;
+    // vmm_send_mapping_package(virtual, page, *page);
     vmm_flush_tlb_entry(virtual);
     // if(*page & PTE_PRESENT)
     // {
@@ -185,7 +184,7 @@ void vmm_unmap_page(void *virtual)
   }
 }
 
-void init_vmm()
+void init_vmm(uint32 num_of_cores)
 {
   page_table_t *default_page_table = (page_table_t *)pmm_alloc_block();
   if (!default_page_table)
@@ -252,7 +251,9 @@ void init_vmm()
   // vmm_switch_page_directory(page_directory);
   pmm_load_PDBR(page_directory);
   pmm_enable_paging();
-  current_directories = malloc(sizeof(page_directory_t *) * ioapic_get_cores_num());
+  heap_acquire_lock();
+  current_directories = malloc(sizeof(page_directory_t *) * num_of_cores);
+  heap_release_lock();
   current_directories[0] = page_directory;
 
   init_hhdm(0xFFFFFFFF - 0x80000000, virtual); // higher half

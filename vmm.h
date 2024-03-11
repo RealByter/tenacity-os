@@ -46,5 +46,5 @@ page_directory_t* vmm_get_current_directory();
 void vmm_free_physical_from_directory();
 void vmm_copy_kernel(page_directory_t *directory);
 void vmm_print_current_directory();
-void init_vmm();
+void init_vmm(uint32 num_of_cores);
 void init_vmm_for_ap();

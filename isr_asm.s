@@ -8,7 +8,7 @@
 [extern schedule]
 [extern current_process]
 [extern vmm_switch_page_directory]
-[extern tss]
+[extern tss_list]
 
 ; Common ISR code
 isr_common_stub:
@@ -37,7 +37,6 @@ irq_common_stub:
     ; cmp eax, 0
     ; je skip
     
-skip:
     mov ebx, [LAPIC_BASE_ADDRESS]
     mov [ebx+0xB0], dword 0
     popad
@@ -343,6 +342,11 @@ irq0:
     je skip_context_switch
 
     ; later here is where you get the core id
+    push eax
+    cld
+    call get_core_id
+    mov ebp, eax
+    pop eax
 
     ; save the previous task
     ; get the correct current process
@@ -354,17 +358,24 @@ irq0:
 
     mov eax, [esi + 8] ; get the page_directory
     ; switch the page directory
+    push ebp
     push eax
     cld
     call vmm_switch_page_directory
     pop eax
+    pop ebp
 
     ; switching to the next task
     mov esp, [esi] 
     mov ecx, [esp + 40] ; getting the eip 
 
     ; set the esp0 in the tss to be the top of the kernel stack
-    mov ebx, tss
+    mov ebx, eax
+    mov eax, 104
+    mul ebp
+    add eax, tss_list
+    xchg ebx, eax
+    mov ebx, [ebx]
     mov edx, [esi + 12]
     add edx, 4096
     mov [ebx + 4], edx

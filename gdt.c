@@ -1,5 +1,8 @@
 #include "gdt.h"
 #include "string.h"
+#include "heap.h"
+#include "lapic.h"
+#include "scheduler.h"
 
 /* Access ASM function from C code. */
 extern void gdt_flush(uint32, uint32);
@@ -12,7 +15,8 @@ extern void gdt_flush(uint32, uint32);
 
 /* Define 3 entries each for null, kernel code and kernel data */
 gdt_entry_t gdt_entries[NUM_OF_SEGMENTS];
-tss_entry tss;
+tss_entry *tss_list = NULL;
+#define TSS_ENTRY 5
 
 /* Set the value of GDT entry. */
 static void gdt_set_gate(sint32 num, uint32 base, uint32 limit, uint8 access,
@@ -49,24 +53,35 @@ static void gdt_set_gate(sint32 num, uint32 base, uint32 limit, uint8 access,
   gdt_entries[num].granularity = gran;
 }
 
-void install_tss(uint32 i, uint16 kernelSS, uint16 kernelESP)
+void install_tss()
 {
-  uint32 base = (uint32)&tss;
-  gdt_set_gate(i, base, base + sizeof(tss_entry), 0xE9, 0);
+  if (tss_list == NULL)
+  {
+    heap_acquire_lock();
+    tss_list = malloc(sizeof(tss_entry) * lapic_get_cores_num());
+    heap_release_lock();
+  }
 
-  memset((void *)&tss, 0, sizeof(tss_entry));
+  uint32 core_id = get_core_id();
+  uint32 base = (uint32)&tss_list[core_id];
+  gdt_set_gate(TSS_ENTRY, base, base + sizeof(tss_entry), 0xE9, 0);
 
-  tss.ss0 = kernelSS;
-  tss.esp0 = kernelESP;
+  memset((void *)&tss_list[core_id], 0, sizeof(tss_entry));
+  printf("%d:%x\n", core_id, &tss_list[core_id].esp0);
+  asm volatile("jmp breakp");
+  asm volatile("breakp:");
 
-  tss.cs = 0x0b;
-  tss.ss = 0x13;
-  tss.es = 0x13;
-  tss.ds = 0x13;
-  tss.fs = 0x13;
-  tss.gs = 0x13;
-\
-  uint16 sel = i * sizeof(gdt_entry_t);
+  tss_list[core_id].ss0 = 0x10;
+  // tss.esp0 = kernelESP;
+
+  tss_list[core_id].cs = 0x0b;
+  tss_list[core_id].ss = 0x13;
+  tss_list[core_id].es = 0x13;
+  tss_list[core_id].ds = 0x13;
+  tss_list[core_id].fs = 0x13;
+  tss_list[core_id].gs = 0x13;
+
+  uint16 sel = TSS_ENTRY * sizeof(gdt_entry_t);
   asm volatile("ltr %0" : : "r"(sel));
 }
 

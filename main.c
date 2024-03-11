@@ -136,21 +136,20 @@ int main(multiboot_info_t *mbd, uint32 magic)
   lapic_get_base_address();
   lapic_disable_pic();
   activate_lapic();
-  init_ioapic();
-  init_vmm();
+  uint32 num_of_cores = init_ioapic();
+  init_vmm(num_of_cores);
   ioapic_map_to_virtual(vmm_get_current_directory());
   lapic_map_to_virtual(vmm_get_current_directory());
   fb_map_to_virtual(vmm_get_current_directory());
   init_keyboard();
-  lapic_setup_ipi();
+  lapic_setup_ipi(num_of_cores);
   // welcome_screen();
 
-  install_tss(5, 0x10, 0);
   init_system_api();
   activate_timer();
-  initialize_cores();
+  lapic_initialize_cores(num_of_cores);
+  install_tss();
 
-  // initialize_multiprocessing();
   
   // uint8 proc[13000];
   // ide_read(0xA00000, 13000, proc);
@@ -160,18 +159,19 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // vfs_close_file(fd);
 
 
-  // uint32 main2_id = create_task(main2, 100, 0);
+  // uint32 main2_id = create_task(main2, 10, 0);
   // uint32 main1_id = create_task(main1, 100, 0);
-  // create_process("proc");
+  create_process("proc");
+  initialize_multiprocessing();
+  // run_filesystem_menu();
 
   while (!aprunning)
   {
     //   for(uint32 i = 0; i < 10000; i++);
       // printf("main0\n");
   }
-  printf("global: %x\n", *global_variable);
-
-  run_filesystem_menu();
+  // printf("global: %x\n", *global_variable);
+  while(1);
 
   return 0;
 }
@@ -180,16 +180,22 @@ extern void ap_startup();
 
 void ap_startup()
 {
+  init_gdt();
   set_idt();
   init_vmm_for_ap();
   activate_lapic();
-  printf("woke up");
-  global_variable = hhdm_alloc_page();
-  *global_variable = 0xCAFEBABE;
+  uint32 esp = hhdm_alloc_page();
+
+  printf("%dwoke up", get_core_id());
+  install_tss();
+  asm volatile("mov %0, %%esp" : : "r"(esp) : "%esp");
+  asm volatile("sti");
+  lapic_set_ap_as_awaken();
+  // global_variable = hhdm_alloc_page();
+  // *global_variable = 0xCAFEBABE;
   aprunning = 1;
   // activate_timer();
   // initialize_multitasking();
-  asm volatile("sti");
   aprunning++;
   while (1)
   {

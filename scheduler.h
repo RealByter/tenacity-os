@@ -6,7 +6,6 @@
 #define HIGH_PRIORITY 1
 #define LOW_PRIORITY 0
 
-#define NUM_OF_CORES 2
 #define BSP_ID 0
 
 #define MAX_THREADS 10
@@ -87,7 +86,6 @@ typedef struct thread_control_block_t
   uint32 id;
 } __attribute__((packed)) thread_control_block_t;
 
-extern thread_control_block_t *current_tasks_TCB[NUM_OF_CORES];
 extern process_t* current_process;
 
 void initialize_multiprocessing();

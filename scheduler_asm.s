@@ -4,7 +4,6 @@ global switch_to_task
 global change_registers
 global ret_to_user
 global ret_to_kernel
-extern current_tasks_TCB
 extern get_core_id
 
 
@@ -21,12 +20,12 @@ switch_to_task:
   call get_core_id ; result is put onto eax
   mov ebx, eax 
 
-  mov edi, [current_tasks_TCB]    ; edi = address of the previous task's TCB
+  ; mov edi, [current_tasks_TCB]    ; edi = address of the previous task's TCB
   mov [edi], esp                 ; Save ESP for the previous task's kernel stack in the TCB 
 
   ; Load next task's state
   mov esi, [ebp + 4]    ; the address of the task's TCB pushed on the stack on function call
-  mov [current_tasks_TCB + ebx * 4], esi     ; Current task's TCB is the next task's TCB
+  ; mov [current_tasks_TCB + ebx * 4], esi     ; Current task's TCB is the next task's TCB
 
   mov esp, [esi]     ; Load ESP for the next task's kernel stack from the thread's TCB
 
