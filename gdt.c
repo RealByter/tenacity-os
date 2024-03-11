@@ -67,7 +67,6 @@ void install_tss()
   gdt_set_gate(TSS_ENTRY, base, base + sizeof(tss_entry), 0xE9, 0);
 
   memset((void *)&tss_list[core_id], 0, sizeof(tss_entry));
-  printf("%d:%x\n", core_id, &tss_list[core_id].esp0);
   asm volatile("jmp breakp");
   asm volatile("breakp:");
 
