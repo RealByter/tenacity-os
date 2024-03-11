@@ -157,8 +157,8 @@ void init_heap()
   {
     *i = 0;
   }
-  size_used = 0;
-  head_block = NULL;
+  // size_used = 0;
+  // head_block = NULL;
 }
 
 void suicide()
