@@ -81,11 +81,9 @@ void *hhdm_assign_page(physical_addr block)
     return 0;
   }
 
-  acquire_spinlock(&hhdm_lock);
   sint32 frame = first_free_bit(hhdm_bitmap, hhdm_max_pages);
   if (frame == -1)
   {
-    release_spinlock(&hhdm_lock);
     return 0;
   }
 
@@ -94,7 +92,6 @@ void *hhdm_assign_page(physical_addr block)
 
   virtual_addr addr = frame * PAGE_SIZE + (uint32)hhdm_start;
   vmm_map_page(block, addr);
-  release_spinlock(&hhdm_lock);
 
   return addr;
 }
@@ -103,26 +100,22 @@ void hhdm_free_page(virtual_addr addr)
 {
   physical_addr block = vmm_virtual_to_physical(addr);
   pmm_free_block(block);
-  acquire_spinlock(&hhdm_lock);
   vmm_unmap_page(addr);
 
   uint32 frame = (addr - (uint32)hhdm_start) / PAGE_SIZE;
   unset_bit(hhdm_bitmap, frame);
   hhdm_used_pages--;
-  release_spinlock(&hhdm_lock);
 }
 
 void *hhdm_unassign_page(virtual_addr addr)
 {
   physical_addr block = vmm_virtual_to_physical(addr);
-  acquire_spinlock(&hhdm_lock);
   vmm_unmap_page(addr);
 
   uint32 frame = (addr - (uint32)hhdm_start) / PAGE_SIZE;
   unset_bit(hhdm_bitmap, frame);
   hhdm_used_pages--;
 
-  release_spinlock(&hhdm_lock);
   return block;
 }
 
@@ -137,7 +130,6 @@ void *hhdm_alloc_pages(uint32 num)
   sint32 frame = first_free_bits(hhdm_bitmap, num, hhdm_max_pages);
   if (frame == -1)
   {
-    release_spinlock(&hhdm_lock);
     return 0;
   }
 
@@ -161,7 +153,6 @@ void *hhdm_alloc_pages(uint32 num)
     vmm_map_page(block, addr);
   }
 
-  release_spinlock(&hhdm_lock);
   return frame * PAGE_SIZE + (uint32)hhdm_start;
 }
 
@@ -172,11 +163,9 @@ void *hhdm_assign_pages(physical_addr start_block, uint32 num)
     return 0;
   }
 
-  acquire_spinlock(&hhdm_lock);
   sint32 frame = first_free_bits(hhdm_bitmap, num, hhdm_max_pages);
   if (frame == -1)
   {
-    release_spinlock(&hhdm_lock);
     return 0;
   }
 
@@ -189,7 +178,6 @@ void *hhdm_assign_pages(physical_addr start_block, uint32 num)
     vmm_map_page(start_block + i * PAGE_SIZE, addr);
   }
 
-  release_spinlock(&hhdm_lock);
   return frame * PAGE_SIZE + (uint32)hhdm_start;
 }
 
@@ -218,9 +206,22 @@ void hhdm_map_page(void *physical, void *virtual)
 
 void hhdm_map_page_with_flags(void *physical, void *virtual, uint32 pde_flags, uint32 pte_flags)
 {
-  acquire_spinlock(&hhdm_lock);
   vmm_map_page_with_flags(physical, virtual, pde_flags, pte_flags);
   set_bit(hhdm_bitmap, ((uint32) virtual - (uint32)hhdm_start) / PAGE_SIZE);
   hhdm_used_pages++;
+}
+
+uint32 hhdm_test_lock()
+{
+  return test_spinlock(&hhdm_lock);
+}
+
+void hhdm_acquire_lock()
+{
+  acquire_spinlock(&hhdm_lock);
+}
+
+void hhdm_release_lock()
+{
   release_spinlock(&hhdm_lock);
 }

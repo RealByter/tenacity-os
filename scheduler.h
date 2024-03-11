@@ -65,6 +65,7 @@ typedef struct process_t
   void *initial_user_stack; // only used for user processes
 
   process_space_t type;
+  uint32 initial_priority;
   uint32 priority;
   status_t status;
   uint32 id;

@@ -1,3 +1,4 @@
+global test_spinlock
 global acquire_spinlock
 global release_spinlock
 
@@ -15,6 +16,14 @@ global release_spinlock
 ;   pop ebx
 ;   pop eax
 ;   ret
+
+test_spinlock:
+  push ebx
+  mov ebx, [esp + 8]
+  mov eax, 1
+  lock xchg eax, [ebx]
+  pop ebx
+  ret
 
 acquire_spinlock:
   push eax

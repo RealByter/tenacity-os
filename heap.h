@@ -27,5 +27,8 @@ void *brk(uint32 size);
 void *malloc(uint32 sizeInBytes);
 void free(void *addr);
 void heap_print_blocks();
+uint32 heap_test_lock();
+void heap_acquire_lock();
+void heap_release_lock();
 
 #endif /* INCLUDE_HEAP_H */
