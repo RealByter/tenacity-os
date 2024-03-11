@@ -11,6 +11,8 @@
 #include "hhdm.h"
 #include "gdt.h"
 
+#define PRIORITY_LEVELS 4
+
 thread_control_block_t *current_tasks_TCB[NUM_OF_CORES]; // Each index corresponds to a core id
 thread_control_block_t *first_high_priority_task_TCB;
 thread_control_block_t *first_low_priority_task_TCB;
@@ -19,10 +21,11 @@ thread_control_block_t *first_low_priority_task_TCB;
 
 uint8 scheduling_activated = 0;
 IPI_data ipi_buffer[NUM_OF_CORES];
-process_t *process_list;
 process_t *current_process;
 uint32 id_counter = 0;
 process_t *terminated_process_list = 0;
+
+process_t* process_lists[PRIORITY_LEVELS];
 
 void task_start_up_function(void (*function)(void), uint32 argc, ...)
 {
@@ -55,11 +58,16 @@ void initialize_multiprocessing()
   main_process->page_directory_physical = vmm_get_current_directory();
   main_process->page_directory = hhdm_assign_page(main_process->page_directory_physical);
   main_process->id = ++id_counter;
-  main_process->priority = LOW_PRIORITY;
+  main_process->priority = PRIORITY_LEVELS - 1;
   main_process->type = KERNEL_SPACE;
   main_process->status = RUNNING;
   current_process = main_process;
   scheduling_activated++;
+
+  for(uint32 i = 0; i < PRIORITY_LEVELS; i++)
+  {
+    process_lists[i] = NULL;
+  }
 }
 
 process_t *pop_process_from_beginning(process_t **head)
@@ -67,7 +75,7 @@ process_t *pop_process_from_beginning(process_t **head)
   if (*head == NULL)
   {
     // return current_tasks_TCB[get_core_id()];
-    return current_process;
+    return NULL;
   }
 
   process_t *temp = *head;
@@ -196,6 +204,36 @@ uint32 get_core_id()
 //   return next_task;
 // }
 
+process_t* process_next_process()
+{
+  if(current_process->status == DEAD)
+  {
+    push_process(&terminated_process_list, current_process);
+  }
+  else
+  {
+    current_process->status = READY;
+    push_process(&process_lists[current_process->priority], current_process);
+  }
+
+  process_t* next_process;
+  for(uint32 i = 0; i < PRIORITY_LEVELS; i++)
+  {
+    next_process = pop_process_from_beginning(&process_lists[i]);
+    if(next_process != NULL)
+    {
+      break;
+    }
+  }
+  if(next_process == NULL)
+  {
+    next_process = current_process;
+  }
+
+  next_process->status = RUNNING;
+  return next_process;
+}
+
 page_directory_t *prev_page_directory = NULL;
 
 uint32 schedule()
@@ -255,17 +293,7 @@ uint32 schedule()
   // return next_BSP_task;
   // }
 
-  if (current_process->status == DEAD)
-  {
-    push_process(&terminated_process_list, current_process);
-  }
-  else
-  {
-    current_process->status = READY;
-    push_process(&process_list, current_process);
-  }
-
-  process_t *next_process = pop_process_from_beginning(&process_list);
+  process_t *next_process = process_next_process();
   return next_process;
 
   // for(uint8 i = BSP_ID + 1; i < NUM_OF_CORES; i++)
@@ -322,7 +350,6 @@ uint32 create_process(char *process_name)
   process_t *process = malloc(sizeof(process_t));
   memset(process, 0x00, sizeof(process_t));
   thread_t *main_thread = 0;
-  uint8 *memory = 0;
   uint8 buf[13000];
 
   address_space = vmm_create_address_space();
@@ -358,14 +385,13 @@ uint32 create_process(char *process_name)
   process->id = ++id_counter;
   process->page_directory_physical = vmm_virtual_to_physical(address_space);
   process->page_directory = address_space;
-  process->priority = 1;
+  process->priority = PRIORITY_LEVELS - 1; // user tasks have the lowest priority
   process->status = READY;
   process->initial_kernel_stack = hhdm_alloc_page();
   memset(process->initial_kernel_stack, 0x00, 4096);
   process->kernel_stack = process->initial_kernel_stack + 4096;
   process->initial_user_stack = 0x800000 - 0x1000; // just below the program
   memset(process->initial_user_stack, 0x00, 4096);
-  printf("entry point: %x\n", entry_point);
   process->user_stack = process->initial_user_stack + 4096;
   process->type = USER_SPACE;
 
@@ -382,7 +408,7 @@ uint32 create_process(char *process_name)
 
   /* close file and return process ID */
   vfs_close_file(fd);
-  push_process(&process_list, process);
+  push_process(&process_lists[process->priority], process);
   return process->id;
 }
 
@@ -404,7 +430,7 @@ uint32 create_task(void *function, uint8 priority, uint32 argc, ...)
   process->id = ++id_counter;
   process->page_directory_physical = vmm_virtual_to_physical(address_space);
   process->page_directory = address_space;
-  process->priority = 1;
+  process->priority = priority;
   process->status = READY;
   process->initial_kernel_stack = hhdm_alloc_page();
   memset(process->initial_kernel_stack, 0x00, 4096);
@@ -426,7 +452,7 @@ uint32 create_task(void *function, uint8 priority, uint32 argc, ...)
   context->eflags = 0x202;
   process->kernel_stack = (uint32)context;
 
-  push_process(&process_list, process);
+  push_process(&process_lists[process->priority], process);
   return process->id;
 }
 

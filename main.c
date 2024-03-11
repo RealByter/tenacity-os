@@ -29,60 +29,60 @@ uint32 streak_lock = 0;
 
 void main2()
 {
-  // char c = 'a';
-  // while (1)
-  // {
-  //   for (int i = 0; i < 10000; i++)
-  //     ;
-  //   acquire_spinlock(&streak_lock);
-  //   for(c = 'a'; c <= 'z'; c++)
-  //   {
-  //     printf("%c", c);
-  //   }
-  //   release_spinlock(&streak_lock);
-  // }
-
-  sint32 msgq_id = ipc_msgget("key");
-  if (msgq_id < 0)
+  char c = 'a';
+  while (1)
   {
-    printf("no free msgqs for main2\n");
-    return;
+    for (int i = 0; i < 10000; i++)
+      ;
+    acquire_spinlock(&streak_lock);
+    for(c = 'a'; c <= 'z'; c++)
+    {
+      printf("%c", c);
+    }
+    release_spinlock(&streak_lock);
   }
 
-  char *data = malloc(7);
-  ipc_msgsnd(msgq_id, "Hello, ", 8, 2);
-  ipc_msgrcv(msgq_id, data, 7, 1);
-  printf("%s", data);
-  ipc_msgdel(msgq_id);
+  // sint32 msgq_id = ipc_msgget("key");
+  // if (msgq_id < 0)
+  // {
+  //   printf("no free msgqs for main2\n");
+  //   return;
+  // }
+
+  // char *data = malloc(7);
+  // ipc_msgsnd(msgq_id, "Hello, ", 8, 2);
+  // ipc_msgrcv(msgq_id, data, 7, 1);
+  // printf("%s", data);
+  // ipc_msgdel(msgq_id);
 }
 
 void main1()
 {
-  // uint8 n = 0;
-  // while (1)
-  // {
-  //   for (int i = 0; i < 10000; i++)
-  //     ;
-  //   acquire_spinlock(&streak_lock);
-  //   for(n = 0; n <= 9; n++)
-  //   {
-  //     printf("%d", n);
-  //   }
-  //   release_spinlock(&streak_lock);
-  // }
-
-  sint32 msgq_id = ipc_msgget("key");
-  if (msgq_id < 0)
+  uint8 n = 0;
+  while (1)
   {
-    printf("no free msgqs for main1\n");
-    return;
+    for (int i = 0; i < 10000; i++)
+      ;
+    acquire_spinlock(&streak_lock);
+    for(n = 0; n <= 9; n++)
+    {
+      printf("%d", n);
+    }
+    release_spinlock(&streak_lock);
   }
 
-  char *data = malloc(8);
-  ipc_msgsnd(msgq_id, "World!", 7, 1);
-  ipc_msgrcv(msgq_id, data, 8, 2);
-  printf("%s");
-  ipc_msgdel(msgq_id);
+  // sint32 msgq_id = ipc_msgget("key");
+  // if (msgq_id < 0)
+  // {
+  //   printf("no free msgqs for main1\n");
+  //   return;
+  // }
+
+  // char *data = malloc(8);
+  // ipc_msgsnd(msgq_id, "World!", 7, 1);
+  // ipc_msgrcv(msgq_id, data, 8, 2);
+  // printf("%s");
+  // ipc_msgdel(msgq_id);
 }
 
 void welcome_screen()
@@ -153,15 +153,15 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // vfs_close_file(fd);
 
 
-  // create_task(main2, 1, 0);
-  // create_task(main1, 1, 0);
+  create_task(main2, 1, 0);
+  create_task(main1, 2, 0);
   create_process("proc");
 
   activate_timer();
   while (1)
   {
     //   for(uint32 i = 0; i < 10000; i++);
-    //   printf("main0");
+      printf("main0");
   }
 
   run_filesystem_menu();
