@@ -80,6 +80,7 @@ void *elf_load_exec(Elf32_Ehdr *hdr)
       physical_addr block = pmm_alloc_block();
       vmm_map_page_with_flags(block, phdr->p_vaddr, PDE_PRESENT | PDE_WRITABLE, PTE_PRESENT | PTE_WRITABLE);
       memcpy(phdr->p_vaddr, data + phdr->p_offset, phdr->p_filesz);
+      memset(phdr->p_vaddr + phdr->p_filesz, 0x00, phdr->p_memsz - phdr->p_filesz);
     }
   }
 
