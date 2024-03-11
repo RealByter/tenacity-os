@@ -32,14 +32,14 @@ void main2()
   char c = 'a';
   while (1)
   {
-    for (int i = 0; i < 10000; i++)
-      ;
-    acquire_spinlock(&streak_lock);
+    // for (int i = 0; i < 10000; i++)
+      // ;
+    // acquire_spinlock(&streak_lock);
     for(c = 'a'; c <= 'z'; c++)
     {
       printf("%c", c);
     }
-    release_spinlock(&streak_lock);
+    // release_spinlock(&streak_lock);
   }
 
   // sint32 msgq_id = ipc_msgget("key");
@@ -61,14 +61,14 @@ void main1()
   uint8 n = 0;
   while (1)
   {
-    for (int i = 0; i < 10000; i++)
-      ;
-    acquire_spinlock(&streak_lock);
+    // for (int i = 0; i < 10000; i++)
+    //   ;
+    // acquire_spinlock(&streak_lock);
     for(n = 0; n <= 9; n++)
     {
       printf("%d", n);
     }
-    release_spinlock(&streak_lock);
+    // release_spinlock(&streak_lock);
   }
 
   // sint32 msgq_id = ipc_msgget("key");
@@ -153,15 +153,15 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // vfs_close_file(fd);
 
 
-  create_task(main2, 1, 0);
-  create_task(main1, 2, 0);
-  create_process("proc");
+  uint32 main2_id = create_task(main2, 100, 0);
+  uint32 main1_id = create_task(main1, 100, 0);
+  // create_process("proc");
 
   activate_timer();
   while (1)
   {
     //   for(uint32 i = 0; i < 10000; i++);
-      printf("main0");
+      printf("main0\n");
   }
 
   run_filesystem_menu();
