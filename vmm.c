@@ -129,12 +129,12 @@ void vmm_map_page_with_flags(void *physical, void *virtual, uint32 pde_flags, ui
     {
       *page_directory_entry |= PDE_USER;
     }
-
-    memset(table_virt, 0, sizeof(page_table_t));
-    if (ap_activated)
+    else if (ap_activated)
     {
       vmm_send_mapping_package(0, page_directory_entry, *page_directory_entry);
     }
+
+    memset(table_virt, 0, sizeof(page_table_t));
   }
   // I could also do it using the page_table_t but since I didn't use the page_directory_t I wanted to keep it the same. This is just accessing the PTE for the virtual address
   uint32 pte_index = PAGE_TABLE_INDEX((uint32) virtual);
@@ -145,7 +145,7 @@ void vmm_map_page_with_flags(void *physical, void *virtual, uint32 pde_flags, ui
   {
     *page |= PTE_USER;
   }
-  if (ap_activated)
+  else if (ap_activated)
   {
     vmm_send_mapping_package(virtual, page, *page);
   }
