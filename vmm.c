@@ -222,7 +222,7 @@ void init_vmm()
   pmm_enable_paging();
 
   init_hhdm(0xFFFFFFFF - 0x80000000, virtual);          // higher half
-  hhdm_deinit_region(0x80000000, virtual - 0x80000000); // the 0x1000 because virtual was increased by 0x1000 after the loop
+  hhdm_deinit_region(0x80000000, virtual - 0x80000000);
 }
 
 void *vmm_virtual_to_physical(void *virtual)
@@ -309,4 +309,10 @@ void vmm_print_current_directory()
   {
     printf("%x\n", recursive_directory->entries[i]);
   }
+}
+
+void init_vmm_for_ap()
+{
+  pmm_load_PDBR(current_directory);
+  pmm_enable_paging();
 }

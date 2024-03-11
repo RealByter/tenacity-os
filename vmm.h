@@ -40,3 +40,4 @@ void vmm_free_physical_from_directory();
 void vmm_copy_kernel(page_directory_t *directory);
 void vmm_print_current_directory();
 void init_vmm();
+void init_vmm_for_ap();

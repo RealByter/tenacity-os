@@ -123,7 +123,7 @@ process_t *delete_process(process_t **head, process_t *task)
 }
 
 void push_process(process_t **head, process_t *process)
-{ 
+{
   process->next = NULL;
   if (*head == NULL)
   {
@@ -235,14 +235,13 @@ process_t *process_next_process()
 
   if (next_process == NULL)
   {
-    next_process = current_process;
+    current_process->status = RUNNING;
   }
   else
   {
     delete_process(&process_list, next_process);
   }
 
-  next_process->status = RUNNING;
   return next_process;
 }
 

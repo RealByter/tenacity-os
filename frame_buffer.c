@@ -82,7 +82,7 @@ void fb_cursor_forward()
   fb_move_cursor(cursor);
 }
 
-void fb_map_to_virtual(page_directory_t *directory)
+void fb_map_to_virtual()
 {
   // fb = (char*)0x801b8000;
   // clear_screen();

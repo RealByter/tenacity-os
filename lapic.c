@@ -109,18 +109,14 @@ void initialize_cores()
   // send STARTUP IPI (twice)
   for (uint32 j = 0; j < 2; j++)
   {
-    printf("start sequence");
     lapic_write_reg(LAPIC_ERROR_STATUS, 0);
     lapic_write_reg(LAPIC_ICR_LOW, 0xC0608); // SIPI
     do
     {
       __asm__ __volatile__("pause" : : : "memory");
     } while (*((volatile uint32 *)(LAPIC_BASE_ADDRESS + 0x300)) & (1 << 12)); // wait for delivery
-    printf("before%d", j);
     wait_ticks(2); // wait 200 usec
-    printf("after%d", j);
   }
-  printf("finished");
 }
 
 void init_lapic()

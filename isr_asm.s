@@ -339,6 +339,8 @@ irq0:
     cld
     call schedule
     pop ebx
+    cmp eax, 0
+    je skip_context_switch
 
     ; later here is where you get the core id
 
@@ -388,6 +390,7 @@ irq0:
     mov gs, ax
 
     continue_context_switch:
+    skip_context_switch:
     ; send EOI
     mov ebx, [LAPIC_BASE_ADDRESS]
     mov [ebx + 0xB0], dword 0

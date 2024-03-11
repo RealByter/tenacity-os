@@ -114,11 +114,9 @@ int main(multiboot_info_t *mbd, uint32 magic)
   isr_install();
   serial_configure(SERIAL_COM1_BASE, Baud_115200);
   ata_init();
-  // memcpy((void *)0x8000, (void *)&ap_trampoline_start, 4096);
+  memcpy((void *)0x8000, (void *)&ap_trampoline_start, 4096);
   init_lapic();
-  // initialize_cores();
   // activate_timer();
-  // initialize_multitasking();
   init_ioapic();
   init_pmm(0xFFFFFFFF, &_KERNEL_END_);
   asm volatile("sti");
@@ -139,11 +137,14 @@ int main(multiboot_info_t *mbd, uint32 magic)
   lapic_map_to_virtual(vmm_get_current_directory());
   fb_map_to_virtual(vmm_get_current_directory());
   init_keyboard();
-  welcome_screen();
+  // welcome_screen();
 
   install_tss(5, 0x10, 0);
   init_system_api();
-  initialize_multiprocessing();
+  activate_timer();
+  initialize_cores();
+
+  // initialize_multiprocessing();
   
   // uint8 proc[13000];
   // ide_read(0xA00000, 13000, proc);
@@ -153,15 +154,14 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // vfs_close_file(fd);
 
 
-  uint32 main2_id = create_task(main2, 100, 0);
-  uint32 main1_id = create_task(main1, 100, 0);
+  // uint32 main2_id = create_task(main2, 100, 0);
+  // uint32 main1_id = create_task(main1, 100, 0);
   // create_process("proc");
 
-  activate_timer();
   while (1)
   {
     //   for(uint32 i = 0; i < 10000; i++);
-      printf("main0\n");
+      // printf("main0\n");
   }
 
   run_filesystem_menu();
@@ -175,9 +175,10 @@ void ap_startup()
 {
   set_idt();
   activate_lapic();
+  init_vmm_for_ap();
+  printf("woke up");
   // activate_timer();
   // initialize_multitasking();
-  printf("woke up");
   asm volatile("sti");
   aprunning++;
   while (1)
