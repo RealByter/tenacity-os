@@ -25,7 +25,7 @@ process_t *current_process;
 uint32 id_counter = 0;
 process_t *terminated_process_list = 0;
 
-process_t* process_lists[PRIORITY_LEVELS];
+process_t *process_lists[PRIORITY_LEVELS];
 
 void task_start_up_function(void (*function)(void), uint32 argc, ...)
 {
@@ -64,7 +64,7 @@ void initialize_multiprocessing()
   current_process = main_process;
   scheduling_activated++;
 
-  for(uint32 i = 0; i < PRIORITY_LEVELS; i++)
+  for (uint32 i = 0; i < PRIORITY_LEVELS; i++)
   {
     process_lists[i] = NULL;
   }
@@ -204,9 +204,9 @@ uint32 get_core_id()
 //   return next_task;
 // }
 
-process_t* process_next_process()
+process_t *process_next_process()
 {
-  if(current_process->status == DEAD)
+  if (current_process->status == DEAD)
   {
     push_process(&terminated_process_list, current_process);
   }
@@ -216,16 +216,16 @@ process_t* process_next_process()
     push_process(&process_lists[current_process->priority], current_process);
   }
 
-  process_t* next_process;
-  for(uint32 i = 0; i < PRIORITY_LEVELS; i++)
+  process_t *next_process;
+  for (uint32 i = 0; i < PRIORITY_LEVELS; i++)
   {
     next_process = pop_process_from_beginning(&process_lists[i]);
-    if(next_process != NULL)
+    if (next_process != NULL)
     {
       break;
     }
   }
-  if(next_process == NULL)
+  if (next_process == NULL)
   {
     next_process = current_process;
   }
@@ -235,6 +235,28 @@ process_t* process_next_process()
 }
 
 page_directory_t *prev_page_directory = NULL;
+
+void free_terminated_processes()
+{
+  process_t *temp = NULL;
+  while (terminated_process_list != NULL)
+  {
+    temp = terminated_process_list;
+    delete_process(&terminated_process_list, temp);
+    terminated_process_list = temp->next;
+    if (temp->type == USER_SPACE)
+    {
+      prev_page_directory = vmm_get_current_directory();
+      vmm_switch_page_directory(temp->page_directory_physical);
+      vmm_free_physical_from_directory();
+      vmm_switch_page_directory(prev_page_directory);
+    }
+
+    hhdm_free_page(temp->initial_kernel_stack);
+    hhdm_free_page(temp->page_directory);
+    free(temp);
+  }
+}
 
 uint32 schedule()
 {
@@ -259,31 +281,17 @@ uint32 schedule()
   // lapic_write_reg(LAPIC_ICR_LOW, 0x00000022);
 
   // clean terminated tasks
-  process_t *temp;
 
-  while (terminated_process_list != NULL)
+  uint32 hhdm_state = hhdm_test_lock();
+  if (!hhdm_state)
   {
-    temp = terminated_process_list;
-    delete_process(&terminated_process_list, temp);
-    terminated_process_list = temp->next;
-    if (temp->type == USER_SPACE)
+    uint32 heap_state = heap_test_lock();
+    if (!heap_state)
     {
-      prev_page_directory = vmm_get_current_directory();
-      vmm_switch_page_directory(temp->page_directory_physical);
-      vmm_free_physical_from_directory();
-      vmm_switch_page_directory(prev_page_directory);
+      free_terminated_processes();
+      heap_release_lock();
     }
-
-    // {
-
-    hhdm_free_page(temp->initial_kernel_stack);
-    hhdm_free_page(temp->page_directory);
-    // }
-    // else
-    // {
-    //   // TODO: implement
-    // }
-    free(temp);
+    hhdm_release_lock();
   }
 
   // thread_control_block_t *next_BSP_task = process_next_task(BSP_ID);

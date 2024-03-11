@@ -14,3 +14,6 @@ void hhdm_free_pages(virtual_addr addr, uint32 num);
 void *hhdm_unassign_pages(virtual_addr addr, uint32 num);
 void hhdm_map_page(void* physical, void* virtual);
 void hhdm_map_page_with_flags(void* physical, void* virtual, uint32 pde_flags, uint32 pte_flags);
+uint32 hhdm_test_lock();
+void hhdm_acquire_lock();
+void hhdm_release_lock();
