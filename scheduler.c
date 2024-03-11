@@ -11,14 +11,12 @@
 #include "hhdm.h"
 #include "gdt.h"
 
-thread_control_block_t *current_tasks_TCB[NUM_OF_CORES]; // Each index corresponds to a core id
 thread_control_block_t *first_high_priority_task_TCB;
 thread_control_block_t *first_low_priority_task_TCB;
 // thread_control_block_t **current_low_task_TCB = 0;
 // thread_control_block_t **current_high_task_TCB = 0;
 
 uint8 scheduling_activated = 0;
-IPI_data ipi_buffer[NUM_OF_CORES];
 process_t *current_process;
 uint32 id_counter = 0;
 process_t *terminated_process_list = 0;
@@ -44,7 +42,7 @@ uint32 handle_ipi_schedule()
 {
   if (ipi_buffer[get_core_id()].type == IPI_SWITCH_TASK)
   {
-    ipi_buffer[get_core_id()].done = 1;
+    ipi_buffer[get_core_id()].pending = 0;
     return ipi_buffer[get_core_id()].data;
   }
 }
@@ -62,6 +60,8 @@ void initialize_multiprocessing()
   main_process->status = RUNNING;
   current_process = main_process;
   scheduling_activated++;
+  asm volatile("jmp breakhere");
+  asm volatile("breakhere:");
 }
 
 process_t *pop_process_from_beginning(process_t **head)
@@ -123,7 +123,7 @@ process_t *delete_process(process_t **head, process_t *task)
 }
 
 void push_process(process_t **head, process_t *process)
-{ 
+{
   process->next = NULL;
   if (*head == NULL)
   {
@@ -212,12 +212,6 @@ process_t *process_next_process()
   }
 
   process_t *temp = process_list;
-  // while(temp != NULL)
-  // {
-  //   printf("temp: %d\n", temp->id);
-  //   temp = temp->next;
-  // }
-  // temp = process_list;
   process_t *next_process = temp;
   while (temp != NULL)
   {
@@ -227,7 +221,7 @@ process_t *process_next_process()
     }
     else
     {
-      temp->priority--;
+      temp->priority = temp->priority == 0 ? 0 : temp->priority - 1;
     }
 
     temp = temp->next;
@@ -235,14 +229,13 @@ process_t *process_next_process()
 
   if (next_process == NULL)
   {
-    next_process = current_process;
+    current_process->status = RUNNING;
   }
   else
   {
     delete_process(&process_list, next_process);
   }
 
-  next_process->status = RUNNING;
   return next_process;
 }
 

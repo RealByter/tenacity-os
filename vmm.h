@@ -26,6 +26,13 @@ typedef struct page_directory_t
   pde entries[PAGES_PER_DIRECTORY];
 } page_directory_t;
 
+typedef struct 
+{
+  uint32* addr;
+  uint32 entry;
+  virtual_addr virt;
+} IPI_map_page;
+
 pde* vmm_pde_lookup(virtual_addr addr);
 uint8 vmm_switch_page_directory(physical_addr directory);
 void vmm_flush_tlb_entry(virtual_addr addr);
@@ -39,4 +46,5 @@ page_directory_t* vmm_get_current_directory();
 void vmm_free_physical_from_directory();
 void vmm_copy_kernel(page_directory_t *directory);
 void vmm_print_current_directory();
-void init_vmm();
+void init_vmm(uint32 num_of_cores);
+void init_vmm_for_ap();

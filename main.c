@@ -18,6 +18,7 @@
 #include "scheduler.h"
 #include "spinlock.h"
 #include "ipc.h"
+#include "hhdm.h"
 
 extern uint32 _KERNEL_START_;
 extern uint32 _KERNEL_END_;
@@ -107,6 +108,8 @@ void welcome_screen()
   clear_screen();
 }
 
+uint32* global_variable = 0;
+
 int main(multiboot_info_t *mbd, uint32 magic)
 {
   init_gdt();
@@ -114,12 +117,8 @@ int main(multiboot_info_t *mbd, uint32 magic)
   isr_install();
   serial_configure(SERIAL_COM1_BASE, Baud_115200);
   ata_init();
-  // memcpy((void *)0x8000, (void *)&ap_trampoline_start, 4096);
-  init_lapic();
-  // initialize_cores();
+  memcpy((void *)0x8000, (void *)&ap_trampoline_start, 4096);
   // activate_timer();
-  // initialize_multitasking();
-  init_ioapic();
   init_pmm(0xFFFFFFFF, &_KERNEL_END_);
   asm volatile("sti");
 
@@ -134,16 +133,23 @@ int main(multiboot_info_t *mbd, uint32 magic)
   }
 
   pmm_deinit_region(&_KERNEL_START_, ((uint32)&_KERNEL_END_) - ((uint32)&_KERNEL_START_));
-  init_vmm();
+  lapic_get_base_address();
+  lapic_disable_pic();
+  activate_lapic();
+  uint32 num_of_cores = init_ioapic();
+  init_vmm(num_of_cores);
   ioapic_map_to_virtual(vmm_get_current_directory());
   lapic_map_to_virtual(vmm_get_current_directory());
   fb_map_to_virtual(vmm_get_current_directory());
   init_keyboard();
-  welcome_screen();
+  lapic_setup_ipi(num_of_cores);
+  // welcome_screen();
 
-  install_tss(5, 0x10, 0);
   init_system_api();
-  initialize_multiprocessing();
+  activate_timer();
+  lapic_initialize_cores(num_of_cores);
+  install_tss();
+
   
   // uint8 proc[13000];
   // ide_read(0xA00000, 13000, proc);
@@ -153,18 +159,19 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // vfs_close_file(fd);
 
 
-  uint32 main2_id = create_task(main2, 100, 0);
-  uint32 main1_id = create_task(main1, 100, 0);
-  // create_process("proc");
+  // uint32 main2_id = create_task(main2, 10, 0);
+  // uint32 main1_id = create_task(main1, 100, 0);
+  create_process("proc");
+  initialize_multiprocessing();
+  // run_filesystem_menu();
 
-  activate_timer();
-  while (1)
+  while (!aprunning)
   {
     //   for(uint32 i = 0; i < 10000; i++);
-      printf("main0\n");
+      // printf("main0\n");
   }
-
-  run_filesystem_menu();
+  // printf("global: %x\n", *global_variable);
+  while(1);
 
   return 0;
 }
@@ -173,12 +180,22 @@ extern void ap_startup();
 
 void ap_startup()
 {
+  init_gdt();
   set_idt();
+  init_vmm_for_ap();
   activate_lapic();
+  uint32 esp = hhdm_alloc_page();
+
+  printf("%dwoke up", get_core_id());
+  install_tss();
+  asm volatile("mov %0, %%esp" : : "r"(esp) : "%esp");
+  asm volatile("sti");
+  lapic_set_ap_as_awaken();
+  // global_variable = hhdm_alloc_page();
+  // *global_variable = 0xCAFEBABE;
+  aprunning = 1;
   // activate_timer();
   // initialize_multitasking();
-  printf("woke up");
-  asm volatile("sti");
   aprunning++;
   while (1)
   {

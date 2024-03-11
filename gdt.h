@@ -64,6 +64,6 @@ typedef struct tss_entry tss_entry;
 extern tss_entry tss;
 /* Function to initialize GDT */
 void init_gdt();
-void install_tss(uint32 i, uint16 kernelSS, uint16 kernelESP);
+void install_tss();
 
 #endif /* INCLUDE_GDT_H */

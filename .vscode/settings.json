@@ -12,6 +12,9 @@
       "serial_port.h": "c",
       "semaphore.h": "c",
       "cmath": "c",
-      "vmm.h": "c"
+      "vmm.h": "c",
+      "compare": "c",
+      "limits": "c",
+      "new": "c"
     },
 }

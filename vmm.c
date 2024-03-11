@@ -6,10 +6,14 @@
 #include "lapic.h"
 #include "frame_buffer.h"
 #include "hhdm.h"
+#include "heap.h"
+#include "scheduler.h"
+#include "spinlock.h"
 
-page_directory_t *current_directory = (void *)0;
+page_directory_t **current_directories = NULL;
 physical_addr current_pdbr = 0;
 const page_directory_t *recursive_directory = 0xFFFFF000;
+uint8 ap_activated = 0;
 
 uint32 page_fault_handler(registers_t *r)
 {
@@ -55,7 +59,7 @@ uint8 vmm_switch_page_directory(physical_addr directory)
     return 0;
   }
 
-  if (current_directory != NULL)
+  if (current_directories[get_core_id()] != NULL)
   {
     page_directory_t *virtual = hhdm_assign_page(directory);
     memcpy(&virtual->entries[512], &recursive_directory->entries[512], sizeof(page_directory_t) / 2); // copy the kernel mappings
@@ -63,7 +67,7 @@ uint8 vmm_switch_page_directory(physical_addr directory)
     hhdm_unassign_page(virtual);
   }
 
-  current_directory = directory;
+  current_directories[get_core_id()] = directory;
   pmm_load_PDBR(directory);
   return 1;
 }
@@ -78,12 +82,33 @@ void vmm_flush_tlb_entry(virtual_addr addr)
       : [addr] "m"(addr));
 }
 
+void vmm_send_mapping_package(virtual_addr virt, uint32 *addr, uint32 entry)
+{
+  uint32 cores_num = lapic_get_cores_num();
+  uint32 core_id = get_core_id();
+  heap_acquire_lock();
+  for (uint32 i = 0; i < cores_num; i++)
+  {
+    if (i != core_id && lapic_get_ap_state(i))
+    {
+      IPI_map_page *package = malloc(sizeof(IPI_map_page));
+      package->addr = addr;
+      package->entry = entry;
+      package->virt = virt;
+      acquire_spinlock(&(ipi_buffer[i].pending));
+      ipi_buffer[i].type = IPI_MAP_PAGE;
+      ipi_buffer[i].data = package;
+      lapic_send_ipi(i);
+    }
+  }
+  heap_release_lock();
+}
+
 void vmm_map_page_with_flags(void *physical, void *virtual, uint32 pde_flags, uint32 pte_flags)
 {
   pde *entry = vmm_pde_lookup(virtual);
-
+  // printf("running from: %d\n", get_core_id());
   uint32 pt_index = PAGE_DIRECTORY_INDEX((uint32) virtual);
-
   // 0xFFC00000 is basically accessing the PTE's. By using the index and multiplying it by the size of a page we get the PTE of the table which is mapped to the physical address of it
   virtual_addr table_virt = 0xFFC00000 + pt_index * PAGE_SIZE;
   if ((*entry & PTE_PRESENT) != PTE_PRESENT)
@@ -102,6 +127,10 @@ void vmm_map_page_with_flags(void *physical, void *virtual, uint32 pde_flags, ui
     {
       *page_directory_entry |= PDE_USER;
     }
+    else if (ap_activated)
+    {
+      // vmm_send_mapping_package(0, page_directory_entry, *page_directory_entry);
+    }
 
     memset(table_virt, 0, sizeof(page_table_t));
   }
@@ -112,10 +141,11 @@ void vmm_map_page_with_flags(void *physical, void *virtual, uint32 pde_flags, ui
   *page = (uint32)physical | pte_flags;
   if ((uint32) virtual < 0x80000000) // the kernel is higher half so below it is the user
   {
-    // also updating the pde in case it already exists
-    pde *page_directory_entry = 0xFFFFF000 + pt_index * sizeof(uint32);
-    *page_directory_entry |= PDE_USER | pde_flags;
     *page |= PTE_USER;
+  }
+  else if (ap_activated)
+  {
+    // vmm_send_mapping_package(virtual, page, *page);
   }
 
   vmm_flush_tlb_entry(virtual);
@@ -139,6 +169,7 @@ void vmm_unmap_page(void *virtual)
     pte *page = table_virt + pte_index * sizeof(uint32);
 
     *page = 0;
+    // vmm_send_mapping_package(virtual, page, *page);
     vmm_flush_tlb_entry(virtual);
     // if(*page & PTE_PRESENT)
     // {
@@ -153,7 +184,7 @@ void vmm_unmap_page(void *virtual)
   }
 }
 
-void init_vmm()
+void init_vmm(uint32 num_of_cores)
 {
   page_table_t *default_page_table = (page_table_t *)pmm_alloc_block();
   if (!default_page_table)
@@ -217,12 +248,16 @@ void init_vmm()
   pde_add_attribute(default_entry, (physical_addr)default_page_table);
 
   register_interrupt_handler(PAGE_FAULT_VECTOR, page_fault_handler);
-  current_pdbr = (physical_addr) & (page_directory->entries);
-  vmm_switch_page_directory(page_directory);
+  // vmm_switch_page_directory(page_directory);
+  pmm_load_PDBR(page_directory);
   pmm_enable_paging();
+  heap_acquire_lock();
+  current_directories = malloc(sizeof(page_directory_t *) * num_of_cores);
+  heap_release_lock();
+  current_directories[0] = page_directory;
 
-  init_hhdm(0xFFFFFFFF - 0x80000000, virtual);          // higher half
-  hhdm_deinit_region(0x80000000, virtual - 0x80000000); // the 0x1000 because virtual was increased by 0x1000 after the loop
+  init_hhdm(0xFFFFFFFF - 0x80000000, virtual); // higher half
+  hhdm_deinit_region(0x80000000, virtual - 0x80000000);
 }
 
 void *vmm_virtual_to_physical(void *virtual)
@@ -262,7 +297,7 @@ page_directory_t *vmm_create_address_space()
 
 page_directory_t *vmm_get_current_directory()
 {
-  return current_directory;
+  return current_directories[get_core_id()];
 }
 
 void vmm_copy_kernel(page_directory_t *directory)
@@ -309,4 +344,15 @@ void vmm_print_current_directory()
   {
     printf("%x\n", recursive_directory->entries[i]);
   }
+}
+
+void init_vmm_for_ap()
+{
+  page_directory_t *directory = pmm_alloc_block();
+  memcpy(directory, current_directories[0], 4096); // copying the main page directory
+  directory->entries[1023] = (uint32)directory | 0x3;
+  current_directories[get_core_id()] = directory;
+  pmm_load_PDBR(directory);
+  pmm_enable_paging();
+  ap_activated = 1;
 }

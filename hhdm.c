@@ -58,7 +58,7 @@ void hhdm_deinit_region(virtual_addr base, uint32 size)
 }
 
 void *hhdm_alloc_page()
-{
+{ 
   physical_addr block = pmm_alloc_block();
   if (block == 0)
   {
@@ -89,7 +89,7 @@ void *hhdm_assign_page(physical_addr block)
 
   set_bit(hhdm_bitmap, frame);
   hhdm_used_pages++;
-
+  
   virtual_addr addr = frame * PAGE_SIZE + (uint32)hhdm_start;
   vmm_map_page(block, addr);
 
