@@ -49,10 +49,25 @@ uint32 lapic_read_reg(uint32 offset)
   return *lapic_register;
 }
 
-void lapic_send_ipi(uint32 dest_id, uint8 vector)
+void lapic_send_ipi(sint32 target)
 {
-  lapic_write_reg(LAPIC_ICR_HIGH, dest_id << 24);
-  lapic_write_reg(LAPIC_ICR_LOW, vector);
+  if(target < 0)
+  {
+    target *= -1;
+    uint32 icr_low = 0xFE; // ipi handler being vector number 254/0xFE
+    icr_low |= (target & 0x03) << 18;
+    lapic_write_reg(LAPIC_ICR_LOW, icr_low);
+  } 
+  else
+  {
+    lapic_write_reg(LAPIC_ICR_HIGH, target << 24);
+    lapic_write_reg(LAPIC_ICR_LOW, 0x000000FE); 
+  }
+  
+  do
+  {
+    asm volatile("pause" : : : "memory");
+  } while (lapic_read_reg(LAPIC_ICR_LOW) & (1 << 12)); // wait for delivery
 }
 
 void get_base_address()
@@ -119,8 +134,14 @@ void initialize_cores()
   }
 }
 
+void ipi_handler(registers_t* context)
+{
+
+}
+
 void init_lapic()
 {
+  register_interrupt_handler(0xFE, ipi_handler);
   get_base_address();
   disable_pic();
   activate_lapic();
