@@ -57,13 +57,14 @@ void lapic_send_ipi(sint32 target)
   {
     target *= -1;
     uint32 icr_low = 0xFE; // ipi handler being vector number 254/0xFE
+    icr_low |= (1 << 14); // assert
     icr_low |= (target & 0x03) << 18;
     lapic_write_reg(LAPIC_ICR_LOW, icr_low);
   } 
   else
   {
     lapic_write_reg(LAPIC_ICR_HIGH, target << 24);
-    lapic_write_reg(LAPIC_ICR_LOW, 0x000000FE); 
+    lapic_write_reg(LAPIC_ICR_LOW, 0xFE | (1 << 14)); // ipi handler vecotr number and assert
   }
 
   do
