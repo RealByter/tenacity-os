@@ -324,24 +324,7 @@ isr31:
     push dword 31
     jmp isr_common_stub
 
-; IRQ handlers
-irq0:
-	; error code and vector number
-    push dword 0
-    push dword 32
-
-    ; save the context
-    pushad
-
-    ; call the schedule function
-    push esp
-    cld
-    call schedule
-    pop ebx
-    cmp eax, 0
-    je skip_context_switch
-
-    ; later here is where you get the core id
+perform_context_switch:
     push eax
     cld
     call get_core_id
@@ -373,7 +356,7 @@ irq0:
 
     ; set the esp0 in the tss to be the top of the kernel stack
     mov ebx, eax
-    mov eax, 104
+    mov eax, 104 ; sizeof(tss_entry_t)
     mul ebp
     add eax, tss_list
     xchg ebx, eax
@@ -403,7 +386,9 @@ irq0:
     mov gs, ax
 
     continue_context_switch:
-    skip_context_switch:
+    jmp finish_handling
+
+finish_handling:
     ; send EOI
     mov ebx, [LAPIC_BASE_ADDRESS]
     mov [ebx + 0xB0], dword 0
@@ -411,6 +396,25 @@ irq0:
     popad
     add esp, 8
     iretd
+
+; IRQ handlers
+irq0:
+	; error code and vector number
+    push dword 0
+    push dword 32
+
+    ; save the context
+    pushad
+
+    ; call the schedule function
+    push esp
+    cld
+    call schedule
+    pop ebx
+    cmp eax, 0
+    jne perform_context_switch
+    jmp finish_handling
+
 
 irq1:
 	
