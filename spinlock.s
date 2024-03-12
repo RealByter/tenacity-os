@@ -28,6 +28,7 @@ test_spinlock:
 acquire_spinlock:
   push eax
   push ebx
+  cli
   mov ebx, [esp + 12]
   lock_retry:
     mov eax, 1
@@ -47,6 +48,7 @@ release_spinlock:
   mov ebx, [esp + 12]
   lock xchg eax, [ebx]
   mfence
+  sti
   pop ebx
   pop eax
   ret

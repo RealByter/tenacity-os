@@ -271,9 +271,9 @@ void free_terminated_processes()
     if (temp->type == USER_SPACE)
     {
       prev_page_directory = vmm_get_current_directory();
-      vmm_switch_page_directory(temp->page_directory_physical);
+      vmm_scheduler_switch_page_directory(temp->page_directory_physical);
       vmm_free_physical_from_directory();
-      vmm_switch_page_directory(prev_page_directory);
+      vmm_scheduler_switch_page_directory(prev_page_directory);
     }
 
     hhdm_free_page(temp->initial_kernel_stack);

@@ -220,6 +220,7 @@ uint32 hhdm_test_lock()
 
 void hhdm_acquire_lock()
 {
+  
   acquire_spinlock(&hhdm_lock);
 }
 
