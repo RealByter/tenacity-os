@@ -335,8 +335,6 @@ perform_context_switch:
 
     ; save the previous task
     ; get the correct current process
-    jmp issues
-    issues:
     ; mov edi, eax
     ; mov eax, 4
     ; mul ebp
@@ -361,18 +359,23 @@ perform_context_switch:
 
     mov eax, [esi + 8] ; get the page_directory
     ; switch the page directory
+    jmp changing
+    changing:
     push ebp
+    push esi
     push eax
     cld
     call vmm_switch_page_directory
     pop eax
+    pop esi
     pop ebp
+    jmp afterchanging
+    afterchanging:
 
     ; switching to the next task
     mov esp, [esi] 
     mov ecx, [esp + 40] ; getting the eip 
-jmp unlocking
-    unlocking:
+
     ; set the esp0 in the tss to be the top of the kernel stack
     mov eax, 104 ; sizeof(tss_entry_t)
     mul ebp

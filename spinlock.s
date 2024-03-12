@@ -28,13 +28,13 @@ test_spinlock:
 acquire_spinlock:
   push eax
   push ebx
-  cli
   mov ebx, [esp + 12]
   lock_retry:
     mov eax, 1
     lock xchg eax, [ebx]
     test eax, eax
     jnz lock_retry
+  cli
 
   pop ebx
   pop eax

@@ -9,6 +9,7 @@
 #include "heap.h"
 #include "scheduler.h"
 #include "spinlock.h"
+#include "user_interface.h"
 
 page_directory_t **current_directories = NULL;
 physical_addr current_pdbr = 0;
@@ -16,15 +17,17 @@ const page_directory_t *recursive_directory = 0xFFFFF000;
 uint8 ap_activated = 0;
 
 uint32 page_fault_handler(registers_t *r)
-{
-  printf("err_code: %x at: %x\n", r->err_code, r->eip);
+{ 
+  // printf_acquire_lock();
+  printf("err_code: %x at: %x in: %d\n", r->err_code, r->eip, get_core_id());
   virtual_addr fault_addr = 0;
   asm volatile("mov %%cr2, %0" : "=r"(fault_addr));
   uint32 pt_index = PAGE_DIRECTORY_INDEX(fault_addr);
   pde *page_directory_entry = 0xFFFFF000 + pt_index * sizeof(uint32);
   pte *page_table_entry = 0xFFC00000 + PAGE_TABLE_INDEX(fault_addr) * sizeof(uint32);
-  printf("fault addr: %x\n", fault_addr);
+  printf("fault addr: %x, phys: %x\n", fault_addr, vmm_virtual_to_physical(fault_addr));
   printf("pte: %x, pde: %x\n", *page_table_entry, *page_directory_entry);
+  // printf_release_lock();
 
   if (!r->err_code || r->err_code == 2 || r->err_code == 4 || r->err_code == 6) // read/write to non-present page
   {
@@ -270,6 +273,7 @@ void init_vmm(uint32 num_of_cores)
   pde_add_attribute(default_entry, (physical_addr)default_page_table);
 
   register_interrupt_handler(PAGE_FAULT_VECTOR, page_fault_handler);
+  printf("page directory: %d\n", page_directory);
   // vmm_switch_page_directory(page_directory);
   pmm_load_PDBR(page_directory);
   pmm_enable_paging();
@@ -377,4 +381,5 @@ void init_vmm_for_ap()
   pmm_load_PDBR(directory);
   pmm_enable_paging();
   ap_activated = 1;
+  printf("%ddirectory: %x\n", get_core_id(), directory);
 }

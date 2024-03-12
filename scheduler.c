@@ -45,6 +45,8 @@ uint32 handle_ipi_schedule()
 
 void initialize_multiprocessing()
 {
+  asm volatile("jmp stillworking");
+  asm volatile("stillworking:");
   heap_acquire_lock();
   process_t *main_process = malloc(sizeof(process_t));
   heap_release_lock();

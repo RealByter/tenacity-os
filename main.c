@@ -185,7 +185,8 @@ int main(multiboot_info_t *mbd, uint32 magic)
   uint32 main3_id = create_task(main3, 100, 0);
   uint32 main2_id = create_task(main2, 10, 0);
   uint32 main1_id = create_task(main1, 10, 0);
-  uint32 process_id = create_process("proc");
+  // uint32 process_id = create_process("proc");
+  uint32 process_id = 0;
   printf("1id: %d, 2id: %d, 3id: %d, pid: %d\n", main1_id, main2_id, main3_id, process_id);
   initialize_multiprocessing();
   // run_filesystem_menu();
@@ -215,17 +216,16 @@ void ap_startup()
   hhdm_acquire_lock();
   uint32 esp = hhdm_alloc_page();
   hhdm_release_lock();
-  lapic_set_ap_as_awaken();
+  esp += 4096;
+  printf("%desp: %x\n", get_core_id(), esp);
 
   printf("%dwoke up", get_core_id());
   install_tss();
   asm volatile("mov %0, %%esp" : : "r"(esp) : "%esp");
   asm volatile("sti");
   initialize_multiprocessing();
-  // global_variable = hhdm_alloc_page();
-  // *global_variable = 0xCAFEBABE;
-  // activate_timer();
-  // initialize_multitasking();
+  lapic_set_ap_as_awaken();
+
   aprunning++;
   while (1)
   {
