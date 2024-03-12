@@ -190,6 +190,7 @@ void ap_startup()
   install_tss();
   asm volatile("mov %0, %%esp" : : "r"(esp) : "%esp");
   asm volatile("sti");
+  initialize_multiprocessing();
   lapic_set_ap_as_awaken();
   // global_variable = hhdm_alloc_page();
   // *global_variable = 0xCAFEBABE;

@@ -48,7 +48,9 @@ void initialize_multiprocessing()
   process_t *main_process = malloc(sizeof(process_t));
   memset(main_process, 0x00, sizeof(process_t));
   main_process->page_directory_physical = vmm_get_current_directory();
+  hhdm_acquire_lock();
   main_process->page_directory = hhdm_assign_page(main_process->page_directory_physical);
+  hhdm_release_lock();
   main_process->id = ++id_counter;
   main_process->initial_priority = 10;
   main_process->priority = main_process->initial_priority;
@@ -56,7 +58,6 @@ void initialize_multiprocessing()
   main_process->status = RUNNING;
   if (current_processes == NULL)
   {
-    printf("num of cores: %d\n", lapic_get_cores_num());
     current_processes = malloc(sizeof(process_t *) * lapic_get_cores_num());
   }
   printf("current_processes: %x\n", current_processes);
@@ -291,9 +292,9 @@ uint32 schedule()
 
   // clean terminated tasks
 
-  uint32 hhdm_state = hhdm_test_lock();
   if (terminated_process_list != NULL)
   {
+    uint32 hhdm_state = hhdm_test_lock();
     if (!hhdm_state)
     {
       uint32 heap_state = heap_test_lock();
@@ -314,18 +315,22 @@ uint32 schedule()
   // }
 
   process_t *bsp_next_process = process_next_process();
-  process_t* next_process = NULL;
+  process_t *next_process = NULL;
   uint32 num_of_cores = lapic_get_cores_num();
   uint32 core_id = get_core_id();
-  for(uint32 i = 0; i < num_of_cores; i++)
+  for (uint32 i = 0; i < num_of_cores; i++)
   {
-    if(i == core_id)
+    if (!lapic_get_ap_state(i))
     {
       continue;
     }
-    
+    if (i == core_id)
+    {
+      continue;
+    }
+
     next_process = process_next_process();
-    if(next_process == NULL)
+    if (next_process == NULL)
     {
       continue;
     }
