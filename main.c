@@ -182,7 +182,7 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // vfs_write_file(fd, proc, 13000);
   // vfs_close_file(fd);
 
-  uint32 main3_id = create_task(main3, 10, 0);
+  uint32 main3_id = create_task(main3, 100, 0);
   uint32 main2_id = create_task(main2, 10, 0);
   uint32 main1_id = create_task(main1, 10, 0);
   uint32 process_id = create_process("proc");
