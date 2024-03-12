@@ -159,7 +159,7 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // vfs_close_file(fd);
 
 
-  // uint32 main2_id = create_task(main2, 10, 0);
+  uint32 main2_id = create_task(main2, 10, 0);
   // uint32 main1_id = create_task(main1, 100, 0);
   create_process("proc");
   initialize_multiprocessing();

@@ -9,6 +9,7 @@
 [extern current_processes]
 [extern vmm_switch_page_directory]
 [extern tss_list]
+[extern ipi_handler]
 
 ; Common ISR code
 isr_common_stub:
@@ -415,7 +416,6 @@ irq0:
     jne perform_context_switch
     jmp finish_handling
 
-
 irq1:
 	
 	push dword 1
@@ -512,10 +512,21 @@ syscall_handler: ; 0x80
   jmp irq_common_stub
 
 ipi1:
-
-	push dword 222
+  ; error code and vector number
+  push dword 222
 	push dword 254
-	jmp irq_common_stub
+
+  ; save the context
+  pushad
+
+  ; call the schedule function
+  push esp
+  cld
+  call ipi_handler
+  pop ebx
+  cmp eax, 0
+  jne perform_context_switch
+  jmp finish_handling
 
 spurious_vector:
 	

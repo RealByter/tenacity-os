@@ -10,6 +10,7 @@
 #include "elf.h"
 #include "hhdm.h"
 #include "gdt.h"
+#include "spinlock.h"
 
 uint8 scheduling_activated = 0;
 process_t **current_processes = NULL;
@@ -35,7 +36,7 @@ void task_start_up_function(void (*function)(void), uint32 argc, ...)
 
 uint32 handle_ipi_schedule()
 {
-  if (ipi_buffer[get_core_id()].type == IPI_SWITCH_TASK)
+  if (ipi_buffer[get_core_id()].type == IPI_SWITCH_PROCESS)
   {
     ipi_buffer[get_core_id()].pending = 0;
     return ipi_buffer[get_core_id()].data;
@@ -312,14 +313,35 @@ uint32 schedule()
   // return next_BSP_task;
   // }
 
-  process_t *next_process = process_next_process();
-  return next_process;
+  process_t *bsp_next_process = process_next_process();
+  process_t* next_process = NULL;
+  uint32 num_of_cores = lapic_get_cores_num();
+  uint32 core_id = get_core_id();
+  for(uint32 i = 0; i < num_of_cores; i++)
+  {
+    if(i == core_id)
+    {
+      continue;
+    }
+    
+    next_process = process_next_process();
+    if(next_process == NULL)
+    {
+      continue;
+    }
+
+    acquire_spinlock(&(ipi_buffer[i].pending));
+    ipi_buffer[i].type = IPI_SWITCH_PROCESS;
+    ipi_buffer[i].data = next_process;
+    lapic_send_ipi(i);
+  }
+  return bsp_next_process;
 
   // for(uint8 i = BSP_ID + 1; i < NUM_OF_CORES; i++)
   // {
   //   thread_control_block_t* next_AP_task = process_next_task(i);
   //   ipi_buffer[i].data = (void*)next_AP_task;
-  //   ipi_buffer[i].type = IPI_SWITCH_TASK;
+  //   ipi_buffer[i].type = IPI_SWITCH_PROCESS;
   //   ipi_buffer[i].done = 0;
 
   //   lapic_write_reg(LAPIC_ICR_HIGH, i << 24);
