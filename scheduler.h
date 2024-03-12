@@ -86,7 +86,7 @@ typedef struct thread_control_block_t
   uint32 id;
 } __attribute__((packed)) thread_control_block_t;
 
-extern process_t* current_process;
+extern process_t** current_processes;
 
 void initialize_multiprocessing();
 void create_kernel_task(uint8 priority, void (*start_function)(void), uint32 argc, ...);

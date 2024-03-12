@@ -11,13 +11,8 @@
 #include "hhdm.h"
 #include "gdt.h"
 
-thread_control_block_t *first_high_priority_task_TCB;
-thread_control_block_t *first_low_priority_task_TCB;
-// thread_control_block_t **current_low_task_TCB = 0;
-// thread_control_block_t **current_high_task_TCB = 0;
-
 uint8 scheduling_activated = 0;
-process_t *current_process;
+process_t **current_processes = NULL;
 uint32 id_counter = 0;
 process_t *terminated_process_list = 0;
 
@@ -33,7 +28,7 @@ void task_start_up_function(void (*function)(void), uint32 argc, ...)
   function();
   // TODO: call the terminate syscall
   // current_tasks_TCB[get_core_id()]->status = DEAD;
-  current_process->status = DEAD;
+  current_processes[get_core_id()]->status = DEAD;
   while (1)
     ;
 }
@@ -58,7 +53,14 @@ void initialize_multiprocessing()
   main_process->priority = main_process->initial_priority;
   main_process->type = KERNEL_SPACE;
   main_process->status = RUNNING;
-  current_process = main_process;
+  if (current_processes == NULL)
+  {
+    printf("num of cores: %d\n", lapic_get_cores_num());
+    current_processes = malloc(sizeof(process_t *) * lapic_get_cores_num());
+  }
+  printf("current_processes: %x\n", current_processes);
+  current_processes[get_core_id()] = main_process;
+  printf("core process: %x\n", current_processes[get_core_id()]);
   scheduling_activated++;
   asm volatile("jmp breakhere");
   asm volatile("breakhere:");
@@ -200,15 +202,15 @@ uint32 get_core_id()
 
 process_t *process_next_process()
 {
-  if (current_process->status == DEAD)
+  if (current_processes[get_core_id()]->status == DEAD)
   {
-    push_process(&terminated_process_list, current_process);
+    push_process(&terminated_process_list, current_processes[get_core_id()]);
   }
   else
   {
-    current_process->status = READY;
-    current_process->priority = current_process->initial_priority;
-    push_process(&process_list, current_process);
+    current_processes[get_core_id()]->status = READY;
+    current_processes[get_core_id()]->priority = current_processes[get_core_id()]->initial_priority;
+    push_process(&process_list, current_processes[get_core_id()]);
   }
 
   process_t *temp = process_list;
@@ -229,7 +231,8 @@ process_t *process_next_process()
 
   if (next_process == NULL)
   {
-    current_process->status = RUNNING;
+    current_processes[get_core_id()]->status = RUNNING;
+    delete_process(&process_list, current_processes[get_core_id()]);
   }
   else
   {
@@ -476,7 +479,7 @@ uint32 create_task(void *function, uint8 priority, uint32 argc, ...)
 
 void terminate_process()
 {
-  current_process->status = DEAD;
+  current_processes[get_core_id()]->status = DEAD;
   while (1)
     ;
 }

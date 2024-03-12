@@ -193,7 +193,6 @@ void ap_startup()
   lapic_set_ap_as_awaken();
   // global_variable = hhdm_alloc_page();
   // *global_variable = 0xCAFEBABE;
-  aprunning = 1;
   // activate_timer();
   // initialize_multitasking();
   aprunning++;

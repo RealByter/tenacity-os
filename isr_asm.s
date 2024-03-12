@@ -6,7 +6,7 @@
 [extern get_core_id]
 [extern fb_write_char]
 [extern schedule]
-[extern current_process]
+[extern current_processes]
 [extern vmm_switch_page_directory]
 [extern tss_list]
 
@@ -350,11 +350,13 @@ irq0:
 
     ; save the previous task
     ; get the correct current process
-    mov edi, [current_process]
+    mov edi, [current_processes + ebp * 4]
+    mov edi, [edi]
     mov [edi], esp ; save the kernel stack
 
     mov esi, eax ; transfer the next process to esi
-    mov [current_process], esi ; put the next process in the current process
+    mov edx, [current_processes + ebp * 4]
+    mov [edx], esi ; put the next process in the current process
 
     mov eax, [esi + 8] ; get the page_directory
     ; switch the page directory
