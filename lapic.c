@@ -159,6 +159,7 @@ void lapic_initialize_cores(uint32 amount_of_cores)
 
 uint32 ipi_handler(registers_t *context)
 {
+  // printf("handling at:%d\n", current_processes[get_core_id()]->id);
   uint32 return_value = 0;
   if (ipi_buffer[get_core_id()].type == IPI_MAP_PAGE)
   {
@@ -182,7 +183,7 @@ uint32 ipi_handler(registers_t *context)
     return_value = ipi_buffer[get_core_id()].data;
   }
 
-  ipi_buffer[get_core_id()].pending = 0;
+  // ipi_buffer[get_core_id()].pending = 0;
   return return_value;
 }
 
@@ -195,7 +196,10 @@ void lapic_map_to_virtual(page_directory_t *directory)
 
 void lapic_setup_ipi(uint32 amount_of_cores)
 {
+  heap_acquire_lock();
   ipi_buffer = malloc(sizeof(IPI_data) * amount_of_cores);
+  heap_release_lock();
+  printf("ipi_buffer: %x\n", ipi_buffer);
 }
 
 uint32 lapic_get_cores_num()

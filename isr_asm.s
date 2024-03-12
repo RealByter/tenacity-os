@@ -10,6 +10,7 @@
 [extern vmm_switch_page_directory]
 [extern tss_list]
 [extern ipi_handler]
+[extern ipi_buffer]
 
 ; Common ISR code
 isr_common_stub:
@@ -334,13 +335,29 @@ perform_context_switch:
 
     ; save the previous task
     ; get the correct current process
-    mov edi, [current_processes + ebp * 4]
-    mov edi, [edi]
+    jmp issues
+    issues:
+    ; mov edi, eax
+    ; mov eax, 4
+    ; mul ebp
+    ; add eax, current_processes
+    ; xchg eax, edi
+    mov edi, [current_processes]
+    mov edi, [edi + ebp * 4]
+    ; pop eax
     mov [edi], esp ; save the kernel stack
 
     mov esi, eax ; transfer the next process to esi
-    mov edx, [current_processes + ebp * 4]
-    mov [edx], esi ; put the next process in the current process
+    mov edx, [current_processes]
+    push eax
+    mov eax, 4
+    push edx
+    mul ebp
+    pop edx
+    add edx, eax
+    pop eax
+    mov [edx], esi
+    ; mov [edx + ebp * 4], esi ; put the next process in the current process
 
     mov eax, [esi + 8] ; get the page_directory
     ; switch the page directory
@@ -354,14 +371,13 @@ perform_context_switch:
     ; switching to the next task
     mov esp, [esi] 
     mov ecx, [esp + 40] ; getting the eip 
-
+jmp unlocking
+    unlocking:
     ; set the esp0 in the tss to be the top of the kernel stack
-    mov ebx, eax
     mov eax, 104 ; sizeof(tss_entry_t)
     mul ebp
-    add eax, tss_list
-    xchg ebx, eax
-    mov ebx, [ebx]
+    mov ebx, [tss_list]
+    add ebx, eax
     mov edx, [esi + 12]
     add edx, 4096
     mov [ebx + 4], edx
@@ -387,6 +403,15 @@ perform_context_switch:
     mov gs, ax
 
     continue_context_switch:
+    
+    mov eax, 12
+    mul ebp
+    mov ebx, [ipi_buffer]
+    add ebx, eax
+    jmp ebxvalue
+    ebxvalue:
+    mov [ebx + 8], dword 0
+
     jmp finish_handling
 
 finish_handling:

@@ -17,5 +17,7 @@ int scanInt();
 void scanString(char* str);
 char scanChar();
 
+void printf_acquire_lock();
+void printf_release_lock();
 
 #endif /* INCLUDE_USER_INTERFACE_H */

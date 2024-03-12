@@ -45,7 +45,9 @@ uint32 handle_ipi_schedule()
 
 void initialize_multiprocessing()
 {
+  heap_acquire_lock();
   process_t *main_process = malloc(sizeof(process_t));
+  heap_release_lock();
   memset(main_process, 0x00, sizeof(process_t));
   main_process->page_directory_physical = vmm_get_current_directory();
   hhdm_acquire_lock();
@@ -58,12 +60,19 @@ void initialize_multiprocessing()
   main_process->status = RUNNING;
   if (current_processes == NULL)
   {
+    heap_acquire_lock();
     current_processes = malloc(sizeof(process_t *) * lapic_get_cores_num());
+    heap_release_lock();
   }
+  printf_acquire_lock();
   printf("current_processes: %x\n", current_processes);
   current_processes[get_core_id()] = main_process;
-  printf("core process: %x\n", current_processes[get_core_id()]);
-  scheduling_activated++;
+  printf("core process: %x:%d;%d\n", &current_processes[get_core_id()], get_core_id(), current_processes[get_core_id()]->id);
+  printf_release_lock();
+  if (get_core_id() == 0)
+  {
+    scheduling_activated++;
+  }
   asm volatile("jmp breakhere");
   asm volatile("breakhere:");
 }
@@ -136,10 +145,15 @@ void push_process(process_t **head, process_t *process)
   }
 
   process_t *current = *head;
+  // printf("going through:");
+  // printf("%d,", current->id);
   while (current->next != NULL)
   {
     current = current->next;
+    // printf("%d,", current->id);
   }
+  // printf("\n");
+  // printf("adding: %d\n", process->id);
   current->next = process;
 }
 
@@ -202,17 +216,17 @@ uint32 get_core_id()
 //   return next_task;
 // }
 
-process_t *process_next_process()
+process_t *process_next_process(uint32 core_id)
 {
-  if (current_processes[get_core_id()]->status == DEAD)
+  if (current_processes[core_id]->status == DEAD)
   {
-    push_process(&terminated_process_list, current_processes[get_core_id()]);
+    push_process(&terminated_process_list, current_processes[core_id]);
   }
   else
   {
-    current_processes[get_core_id()]->status = READY;
-    current_processes[get_core_id()]->priority = current_processes[get_core_id()]->initial_priority;
-    push_process(&process_list, current_processes[get_core_id()]);
+    current_processes[core_id]->status = READY;
+    current_processes[core_id]->priority = current_processes[core_id]->initial_priority;
+    push_process(&process_list, current_processes[core_id]);
   }
 
   process_t *temp = process_list;
@@ -233,8 +247,8 @@ process_t *process_next_process()
 
   if (next_process == NULL)
   {
-    current_processes[get_core_id()]->status = RUNNING;
-    delete_process(&process_list, current_processes[get_core_id()]);
+    current_processes[core_id]->status = RUNNING;
+    delete_process(&process_list, current_processes[core_id]);
   }
   else
   {
@@ -273,25 +287,8 @@ uint32 schedule()
   ticks++;
   if (!scheduling_activated)
     return 0;
-  // printf("id:%d;", current_tasks_TCB[BSP_ID]->id);
-  // printf("rtasks: ");
-  // thread_control_block_t* current_task_to_print = first_high_priority_task_TCB;
-  // while (current_task_to_print != NULL)
-  // {
-  //   printf("%d, ", current_task_to_print->id);
-  //   current_task_to_print = current_task_to_print->next_task;
-  // }
-  // printf("; ");
-  // do
-  // {
-  //   __asm__ __volatile__("pause" : : : "memory");
-  // } while (lapic_read_reg(LAPIC_ICR_LOW) & (1 << 12)); // wait for delivery
-
-  // lapic_write_reg(LAPIC_ICR_HIGH, 1 << 24);
-  // lapic_write_reg(LAPIC_ICR_LOW, 0x00000022);
 
   // clean terminated tasks
-
   if (terminated_process_list != NULL)
   {
     uint32 hhdm_state = hhdm_test_lock();
@@ -307,17 +304,20 @@ uint32 schedule()
     }
   }
 
-  // thread_control_block_t *next_BSP_task = process_next_task(BSP_ID);
-
-  // if (scheduling_activated != NUM_OF_CORES)
-  // {
-  // return next_BSP_task;
-  // }
-
-  process_t *bsp_next_process = process_next_process();
-  process_t *next_process = NULL;
+  // make sure all cores replaced their current process
   uint32 num_of_cores = lapic_get_cores_num();
   uint32 core_id = get_core_id();
+  for (uint32 i = 0; i < num_of_cores; i++)
+  {
+    if (i == get_core_id())
+    {
+      continue;
+    }
+    acquire_spinlock(&(ipi_buffer[i].pending));
+  }
+
+  process_t *bsp_next_process = process_next_process(0);
+  process_t *next_process = NULL;
   for (uint32 i = 0; i < num_of_cores; i++)
   {
     if (!lapic_get_ap_state(i))
@@ -329,35 +329,19 @@ uint32 schedule()
       continue;
     }
 
-    next_process = process_next_process();
+    next_process = process_next_process(i);
     if (next_process == NULL)
     {
       continue;
     }
 
-    acquire_spinlock(&(ipi_buffer[i].pending));
     ipi_buffer[i].type = IPI_SWITCH_PROCESS;
     ipi_buffer[i].data = next_process;
     lapic_send_ipi(i);
   }
+
+  // printf("id: %d\n", bsp_next_process->id);
   return bsp_next_process;
-
-  // for(uint8 i = BSP_ID + 1; i < NUM_OF_CORES; i++)
-  // {
-  //   thread_control_block_t* next_AP_task = process_next_task(i);
-  //   ipi_buffer[i].data = (void*)next_AP_task;
-  //   ipi_buffer[i].type = IPI_SWITCH_PROCESS;
-  //   ipi_buffer[i].done = 0;
-
-  //   lapic_write_reg(LAPIC_ICR_HIGH, i << 24);
-  //   lapic_write_reg(LAPIC_ICR_LOW, 0xFF);
-  //   do
-  //   {
-  //     asm volatile("pause" : : : "memory");
-  //   } while(!(ipi_buffer[i].done));
-  // }
-
-  // return next_BSP_task;
 }
 
 // void yield(thread_control_block_t *task, uint8 core_id)

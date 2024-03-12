@@ -220,12 +220,10 @@ uint32 hhdm_test_lock()
 
 void hhdm_acquire_lock()
 {
-  printf("--%d:%d--\n", get_core_id(), hhdm_lock);
   acquire_spinlock(&hhdm_lock);
 }
 
 void hhdm_release_lock()
 {
   release_spinlock(&hhdm_lock);
-  printf("--%d:%d--\n", get_core_id(), hhdm_lock);
 }
