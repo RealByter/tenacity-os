@@ -52,6 +52,26 @@ pde *vmm_pde_lookup(virtual_addr addr)
   return &(recursive_directory->entries[PAGE_DIRECTORY_INDEX(addr)]);
 }
 
+uint8 vmm_scheduler_switch_page_directory(physical_addr directory)
+{
+  if(!directory)
+  {
+    return 0;
+  }
+
+  if(current_directories[get_core_id()] != NULL)
+  {
+    page_directory_t *virtual = hhdm_assign_page(directory);
+    memcpy(&virtual->entries[512], &recursive_directory->entries[512], sizeof(page_directory_t) / 2); // copy the kernel mappings
+    virtual->entries[1023] = directory | 0x3;
+    hhdm_unassign_page(virtual);
+  }
+
+  current_directories[get_core_id()] = directory;
+  pmm_load_PDBR(directory);
+  return 1;
+}
+
 uint8 vmm_switch_page_directory(physical_addr directory)
 {
   if (!directory)
@@ -61,10 +81,12 @@ uint8 vmm_switch_page_directory(physical_addr directory)
 
   if (current_directories[get_core_id()] != NULL)
   {
+    hhdm_acquire_lock();
     page_directory_t *virtual = hhdm_assign_page(directory);
     memcpy(&virtual->entries[512], &recursive_directory->entries[512], sizeof(page_directory_t) / 2); // copy the kernel mappings
     virtual->entries[1023] = directory | 0x3;
     hhdm_unassign_page(virtual);
+    hhdm_release_lock();
   }
 
   current_directories[get_core_id()] = directory;

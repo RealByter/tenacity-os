@@ -3,10 +3,18 @@
 
 uint32 print_lock;
 
+void printf_acquire_lock()
+{
+  acquire_spinlock(&print_lock);
+}
+
+void printf_release_lock()
+{
+  release_spinlock(&print_lock);
+}
+
 void printf(const char *str, ...)
 {
-  // acquire_spinlock(&print_lock);
-
   void **arg = (void **)&str + 1;
   for (char *p = str; *p; p++)
   {
@@ -42,8 +50,6 @@ void printf(const char *str, ...)
       break;
     }
   }
-
-  // release_spinlock(&print_lock);
 }
 
 void scanf(const char *str, ...)

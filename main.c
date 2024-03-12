@@ -28,19 +28,40 @@ uint32 aprunning = 0;
 
 uint32 streak_lock = 0;
 
+void main3()
+{
+  while (1)
+  {
+    for (int i = 0; i < 10000; i++)
+      ;
+
+    acquire_spinlock(&streak_lock);
+    for (int i = 0; i < 15; i++)
+    {
+      printf("main3:%d", get_core_id());
+    }
+    release_spinlock(&streak_lock);
+  }
+}
+
 void main2()
 {
   char c = 'a';
   while (1)
   {
-    // for (int i = 0; i < 10000; i++)
-      // ;
-    // acquire_spinlock(&streak_lock);
-    for(c = 'a'; c <= 'z'; c++)
+    for (int i = 0; i < 10000; i++)
+      ;
+    // asm volatile("cli");
+    // printf_acquire_lock();
+    acquire_spinlock(&streak_lock);
+    for (c = 'a'; c <= 'z'; c++)
     {
+      // printf("main2:%d", get_core_id());
       printf("%c", c);
     }
-    // release_spinlock(&streak_lock);
+    release_spinlock(&streak_lock);
+    // printf_release_lock();
+    // asm volatile("sti");
   }
 
   // sint32 msgq_id = ipc_msgget("key");
@@ -62,14 +83,18 @@ void main1()
   uint8 n = 0;
   while (1)
   {
-    // for (int i = 0; i < 10000; i++)
-    //   ;
-    // acquire_spinlock(&streak_lock);
-    for(n = 0; n <= 9; n++)
+    for (int i = 0; i < 10000; i++)
+      ;
+    // asm volatile("cli");
+    // printf_acquire_lock();
+    acquire_spinlock(&streak_lock);
+    for (n = 0; n <= 9; n++)
     {
       printf("%d", n);
     }
-    // release_spinlock(&streak_lock);
+    release_spinlock(&streak_lock);
+    // printf_release_lock();
+    // asm volatile("sti");
   }
 
   // sint32 msgq_id = ipc_msgget("key");
@@ -108,7 +133,7 @@ void welcome_screen()
   clear_screen();
 }
 
-uint32* global_variable = 0;
+uint32 *global_variable = 0;
 
 int main(multiboot_info_t *mbd, uint32 magic)
 {
@@ -150,7 +175,6 @@ int main(multiboot_info_t *mbd, uint32 magic)
   lapic_initialize_cores(num_of_cores);
   install_tss();
 
-  
   // uint8 proc[13000];
   // ide_read(0xA00000, 13000, proc);
   ext2_init();
@@ -158,20 +182,24 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // vfs_write_file(fd, proc, 13000);
   // vfs_close_file(fd);
 
-
-  // uint32 main2_id = create_task(main2, 10, 0);
-  // uint32 main1_id = create_task(main1, 100, 0);
-  create_process("proc");
+  uint32 main3_id = create_task(main3, 100, 0);
+  uint32 main2_id = create_task(main2, 10, 0);
+  uint32 main1_id = create_task(main1, 10, 0);
+  uint32 process_id = create_process("proc");
+  printf("1id: %d, 2id: %d, 3id: %d, pid: %d\n", main1_id, main2_id, main3_id, process_id);
   initialize_multiprocessing();
   // run_filesystem_menu();
 
   while (!aprunning)
   {
     //   for(uint32 i = 0; i < 10000; i++);
-      // printf("main0\n");
+    // printf("main0\n");
   }
   // printf("global: %x\n", *global_variable);
-  while(1);
+  while (1)
+  {
+    // printf("main0");
+  }
 
   return 0;
 }
@@ -184,16 +212,18 @@ void ap_startup()
   set_idt();
   init_vmm_for_ap();
   activate_lapic();
+  hhdm_acquire_lock();
   uint32 esp = hhdm_alloc_page();
+  hhdm_release_lock();
+  lapic_set_ap_as_awaken();
 
   printf("%dwoke up", get_core_id());
   install_tss();
   asm volatile("mov %0, %%esp" : : "r"(esp) : "%esp");
   asm volatile("sti");
-  lapic_set_ap_as_awaken();
+  initialize_multiprocessing();
   // global_variable = hhdm_alloc_page();
   // *global_variable = 0xCAFEBABE;
-  aprunning = 1;
   // activate_timer();
   // initialize_multitasking();
   aprunning++;

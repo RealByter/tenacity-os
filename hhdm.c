@@ -2,6 +2,7 @@
 #include "bitmap.h"
 #include "vmm.h"
 #include "spinlock.h"
+#include "scheduler.h"
 
 #define PAGES_PER_BYTE 8
 #define PAGES_PER_BIT 32
@@ -31,7 +32,9 @@ void init_hhdm(uint32 size, virtual_addr bitmap)
   hhdm_size = size;
   hhdm_bitmap = bitmap;
   hhdm_max_pages = size / PAGE_SIZE + 1; // to be sure
-
+  printf("lock: %x\n", &hhdm_lock);
+  asm volatile("jmp break2");
+  asm volatile("break2:");
   for (uint32 i = bitmap; i <= bitmap + hhdm_max_pages / PAGES_PER_BYTE; i += PAGE_SIZE)
   {
     vmm_map_page(i, i); // identity map the bitmap
@@ -58,7 +61,7 @@ void hhdm_deinit_region(virtual_addr base, uint32 size)
 }
 
 void *hhdm_alloc_page()
-{ 
+{
   physical_addr block = pmm_alloc_block();
   if (block == 0)
   {
@@ -89,7 +92,7 @@ void *hhdm_assign_page(physical_addr block)
 
   set_bit(hhdm_bitmap, frame);
   hhdm_used_pages++;
-  
+
   virtual_addr addr = frame * PAGE_SIZE + (uint32)hhdm_start;
   vmm_map_page(block, addr);
 
@@ -126,7 +129,6 @@ void *hhdm_alloc_pages(uint32 num)
     return 0;
   }
 
-  acquire_spinlock(&hhdm_lock);
   sint32 frame = first_free_bits(hhdm_bitmap, num, hhdm_max_pages);
   if (frame == -1)
   {
@@ -218,6 +220,7 @@ uint32 hhdm_test_lock()
 
 void hhdm_acquire_lock()
 {
+  
   acquire_spinlock(&hhdm_lock);
 }
 

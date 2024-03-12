@@ -48,3 +48,4 @@ void vmm_copy_kernel(page_directory_t *directory);
 void vmm_print_current_directory();
 void init_vmm(uint32 num_of_cores);
 void init_vmm_for_ap();
+uint8 vmm_scheduler_switch_page_directory(physical_addr directory);

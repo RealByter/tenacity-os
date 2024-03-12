@@ -52,7 +52,7 @@ sint32 ipc_msgget(char key[MSGQ_KEY_LENGTH])
     msgqs[msgq_id].used = 1;
     strcpy(msgqs[msgq_id].key, key);
     msgqs[msgq_id].queue = NULL;
-    msgqs[msgq_id].pids[0] = current_process->id;
+    msgqs[msgq_id].pids[0] = current_processes[get_core_id()]->id;
   }
   else
   {
@@ -61,7 +61,7 @@ sint32 ipc_msgget(char key[MSGQ_KEY_LENGTH])
     {
       if (msgqs[msgq_id].pids[i] == NULL)
       {
-        msgqs[msgq_id].pids[i] = current_process->id;
+        msgqs[msgq_id].pids[i] = current_processes[get_core_id()]->id;
         assigned = 1;
         break;
       }
@@ -92,7 +92,7 @@ sint32 ipc_msgsnd(sint32 id, uint8 *data, sint32 size, uint32 type)
   uint8 allowed = 0;
   for (uint32 i = 0; i < MAX_MSGQ_USERS; i++)
   {
-    if (msgqs[id].pids[i] == current_process->id)
+    if (msgqs[id].pids[i] == current_processes[get_core_id()]->id)
     {
       allowed = 1;
       break;
@@ -186,7 +186,7 @@ sint32 ipc_msgrcv(sint32 id, uint8 *buffer, sint32 size, uint32 type)
   uint8 allowed = 0;
   for (uint32 i = 0; i < MAX_MSGQ_USERS; i++)
   {
-    if (msgqs[id].pids[i] == current_process->id)
+    if (msgqs[id].pids[i] == current_processes[get_core_id()]->id)
     {
       allowed = 1;
       break;
@@ -269,7 +269,7 @@ void ipc_msgdel(sint32 id)
   uint8 still_used = 0;
   for (uint32 i = 0; i < MAX_MSGQ_USERS; i++) // check if there are remaining processes that use this msgq after removing the current one
   {
-    if (msgqs[id].pids[i] == current_process->id)
+    if (msgqs[id].pids[i] == current_processes[get_core_id()]->id)
     {
       msgqs[id].pids[i] = 0;
     }

@@ -17,7 +17,7 @@
 
 typedef enum
 {
-  IPI_SWITCH_TASK,
+  IPI_SWITCH_PROCESS,
   IPI_MAP_PAGE,
   IPI_OTHER
 } IPI_type;
