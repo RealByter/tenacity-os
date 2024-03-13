@@ -273,7 +273,6 @@ void init_vmm(uint32 num_of_cores)
   pde_add_attribute(default_entry, (physical_addr)default_page_table);
 
   register_interrupt_handler(PAGE_FAULT_VECTOR, page_fault_handler);
-  printf("page directory: %d\n", page_directory);
   // vmm_switch_page_directory(page_directory);
   pmm_load_PDBR(page_directory);
   pmm_enable_paging();
@@ -381,5 +380,4 @@ void init_vmm_for_ap()
   pmm_load_PDBR(directory);
   pmm_enable_paging();
   ap_activated = 1;
-  printf("%ddirectory: %x\n", get_core_id(), directory);
 }

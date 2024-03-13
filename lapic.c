@@ -199,7 +199,6 @@ void lapic_setup_ipi(uint32 amount_of_cores)
   heap_acquire_lock();
   ipi_buffer = malloc(sizeof(IPI_data) * amount_of_cores);
   heap_release_lock();
-  printf("ipi_buffer: %x\n", ipi_buffer);
 }
 
 uint32 lapic_get_cores_num()
