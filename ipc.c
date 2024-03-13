@@ -105,8 +105,10 @@ sint32 ipc_msgsnd(sint32 id, uint8 *data, sint32 size, uint32 type)
   }
 
   // Creating the message
+  heap_acquire_lock();
   msg_t *msg = malloc(sizeof(msg_t));
   msg->data = malloc(size);
+  heap_release_lock();
   memcpy(msg->data, data, size);
   msg->type = type;
   msg->next = NULL;
@@ -152,8 +154,10 @@ void ipc_remove_message(msg_t **head, msg_t *msg)
     prev->next = current->next;
   }
 
+  heap_acquire_lock();
   free(msg->data);
   free(msg);
+  heap_release_lock();
 }
 
 sint32 ipc_read_message(msg_t *msg, uint8 *buffer, sint32 size)

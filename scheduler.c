@@ -28,11 +28,12 @@ void task_start_up_function(void (*function)(void), uint32 argc, ...)
     asm volatile("push %0" : : "r"(argv[i]));
   }
   function();
-  // TODO: call the terminate syscall
-  // current_tasks_TCB[get_core_id()]->status = DEAD;
-  current_processes[get_core_id()]->status = DEAD;
-  while (1)
-    ;
+  for(uint32 i = 0; i < argc; i++)
+  {
+    asm volatile("pop %%ebx" : : : "%ebx");
+  }
+
+  terminate_process();
 }
 
 uint32 handle_ipi_schedule()
@@ -99,6 +100,10 @@ void initialize_multiprocessing()
     context->eflags = 0x202;
     idle_process->kernel_stack = (uint32)context;
   }
+  printf("statusaddr: %x\n", &(main_process->status));
+
+  asm volatile("jmp initialized");
+  asm volatile("initialized:");
 
   if (get_core_id() == 0)
   {
@@ -211,11 +216,12 @@ process_t *process_next_process(uint32 core_id)
 {
   if (current_processes[core_id]->id != 0) // idle task
   {
-    if (current_processes[core_id]->status == DEAD)
-    {
-      push_process(&terminated_process_list, current_processes[core_id]);
-    }
-    else
+    // if (current_processes[core_id]->status == DEAD)
+    // {
+    //   push_process(&terminated_process_list, current_processes[core_id]);
+    //   printf("terminated\n");
+    // }
+    // else 
     {
       current_processes[core_id]->status = READY;
       current_processes[core_id]->priority = current_processes[core_id]->initial_priority;
@@ -226,7 +232,14 @@ process_t *process_next_process(uint32 core_id)
   process_t *temp = process_list;
   process_t *next_process = temp;
   while (temp != NULL)
-  {
+  { 
+    if(temp->status == DEAD)
+    {
+      temp = temp->next;
+      printf("continued\n");
+      continue;
+    }
+
     if (temp->priority < next_process->priority)
     {
       next_process = temp;
@@ -246,6 +259,7 @@ process_t *process_next_process(uint32 core_id)
   }
   else
   {
+    printf("returning idle\n");
     return idle_process;
   }
 }
@@ -281,24 +295,26 @@ void schedule()
     return 0;
 
   // clean terminated tasks
-  if (terminated_process_list != NULL)
-  {
-    uint32 hhdm_state = hhdm_test_lock();
-    if (!hhdm_state)
-    {
-      uint32 heap_state = heap_test_lock();
-      if (!heap_state)
-      {
-        free_terminated_processes();
-        heap_release_lock();
-      }
-      hhdm_release_lock();
-    }
-  }
+  // if (terminated_process_list != NULL)
+  // {
+  //   uint32 hhdm_state = hhdm_test_lock();
+  //   if (!hhdm_state)
+  //   {
+  //     uint32 heap_state = heap_test_lock();
+  //     if (!heap_state)
+  //     {
+  //       free_terminated_processes();
+  //       heap_release_lock();
+  //     }
+  //     hhdm_release_lock();
+  //   }
+  // }
 
   // make sure all cores replaced their current process
   uint32 num_of_cores = lapic_get_cores_num();
   uint32 core_id = get_core_id();
+  asm volatile("jmp acquiring_locks");
+  asm volatile("acquiring_locks:");
   for (uint32 i = 0; i < num_of_cores; i++)
   {
     if (i == get_core_id())
@@ -307,12 +323,15 @@ void schedule()
     }
     acquire_spinlock(&(ipi_buffer[i].pending));
   }
+  asm volatile("jmp acquired_locks");
+  asm volatile("acquired_locks:");
 
   process_t *next_process = NULL;
   for (uint32 i = 0; i < num_of_cores; i++)
   {
     if (!lapic_get_ap_state(i))
     {
+      release_spinlock(&(ipi_buffer[i].pending));
       continue;
     }
     if (i == core_id)
@@ -326,7 +345,7 @@ void schedule()
       release_spinlock(&(ipi_buffer[i].pending));
       continue;
     }
-    
+
     ipi_buffer[i].type = IPI_SWITCH_PROCESS;
     ipi_buffer[i].data = next_process;
     lapic_send_ipi(i);
@@ -337,7 +356,9 @@ uint32 create_process(char *process_name)
 {
   sint32 fd;
   page_directory_t *address_space = 0;
+  heap_acquire_lock();
   process_t *process = malloc(sizeof(process_t));
+  heap_release_lock();
   memset(process, 0x00, sizeof(process_t));
   thread_t *main_thread = 0;
   uint8 buf[13000];
@@ -410,7 +431,9 @@ uint32 create_task(void *function, uint8 priority, uint32 argc, ...)
   uint32 *argv = (uint32 *)&argc + 1;
 
   page_directory_t *address_space = NULL;
+  heap_acquire_lock();
   process_t *process = malloc(sizeof(process_t));
+  heap_release_lock();
   memset(process, 0x00, sizeof(process_t));
   address_space = vmm_create_address_space();
   if (!address_space)
@@ -448,13 +471,20 @@ uint32 create_task(void *function, uint8 priority, uint32 argc, ...)
   context->eflags = 0x202;
   process->kernel_stack = (uint32)context;
 
+  printf("statusaddr: %x\n", &(process->status));
   push_process(&process_list, process);
+  asm volatile("jmp pushed");
+  asm volatile("pushed:");
   return process->id;
 }
 
 void terminate_process()
 {
   current_processes[get_core_id()]->status = DEAD;
+  printf("terminating at: %x\n", &(current_processes[get_core_id()]->status));
+  asm volatile("jmp terminated");
+  asm volatile("terminated:");
+  printf("");
   while (1)
     ;
 }

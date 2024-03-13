@@ -38,7 +38,7 @@ void main4()
     acquire_spinlock(&streak_lock);
     for (int i = 0; i < 15; i++)
     {
-      // printf("main4:%d", get_core_id());
+      printf("main4:%d", get_core_id());
     }
     release_spinlock(&streak_lock);
   }
@@ -54,7 +54,7 @@ void main3()
     acquire_spinlock(&streak_lock);
     for (int i = 0; i < 15; i++)
     {
-      // printf("main3:%d", get_core_id());
+      printf("main3:%d", get_core_id());
     }
     release_spinlock(&streak_lock);
   }
@@ -62,70 +62,80 @@ void main3()
 
 void main2()
 {
-  char c = 'a';
-  while (1)
-  {
-    for (int i = 0; i < 10000; i++)
-      ;
-    // asm volatile("cli");
-    // printf_acquire_lock();
-    acquire_spinlock(&streak_lock);
-    for (c = 'a'; c <= 'z'; c++)
-    {
-      // printf("main2:%d", get_core_id());
-      // printf("%c", c);
-    }
-    release_spinlock(&streak_lock);
-    // printf_release_lock();
-    // asm volatile("sti");
-  }
-
-  // sint32 msgq_id = ipc_msgget("key");
-  // if (msgq_id < 0)
+  // char c = 'a';
+  // while (1)
   // {
-  //   printf("no free msgqs for main2\n");
-  //   return;
+  //   for (int i = 0; i < 10000; i++)
+  //     ;
+  //   // asm volatile("cli");
+  //   // printf_acquire_lock();
+  //   acquire_spinlock(&streak_lock);
+  //   for (c = 'a'; c <= 'z'; c++)
+  //   {
+  //     printf("main2:%d", get_core_id());
+  //     // printf("%c", c);
+  //   }
+  //   release_spinlock(&streak_lock);
+  //   // printf_release_lock();
+  //   // asm volatile("sti");
   // }
 
-  // char *data = malloc(7);
-  // ipc_msgsnd(msgq_id, "Hello, ", 8, 2);
-  // ipc_msgrcv(msgq_id, data, 7, 1);
-  // printf("%s", data);
-  // ipc_msgdel(msgq_id);
+  sint32 msgq_id = ipc_msgget("key");
+  if (msgq_id < 0)
+  {
+    printf("no free msgqs for main2\n");
+    return;
+  }
+
+  heap_acquire_lock();
+  char *data = malloc(7);
+  heap_release_lock();
+  ipc_msgsnd(msgq_id, "Hello, ", 8, 2);
+  ipc_msgrcv(msgq_id, data, 7, 1);
+  acquire_spinlock(&streak_lock);
+  printf("%s", data);
+  release_spinlock(&streak_lock);
+  ipc_msgdel(msgq_id);
+  while(1);
 }
 
 void main1()
 {
-  uint8 n = 0;
-  while (1)
-  {
-    for (int i = 0; i < 10000; i++)
-      ;
-    // asm volatile("cli");
-    // printf_acquire_lock();
-    acquire_spinlock(&streak_lock);
-    for (n = 0; n <= 9; n++)
-    {
-      // printf("%d", n);
-      // printf("main1:%d", get_core_id());
-    }
-    release_spinlock(&streak_lock);
-    // printf_release_lock();
-    // asm volatile("sti");
-  }
-
-  // sint32 msgq_id = ipc_msgget("key");
-  // if (msgq_id < 0)
+  // uint8 n = 0;
+  // while (1)
   // {
-  //   printf("no free msgqs for main1\n");
-  //   return;
+  //   for (int i = 0; i < 10000; i++)
+  //     ;
+  //   // asm volatile("cli");
+  //   // printf_acquire_lock();
+  //   acquire_spinlock(&streak_lock);
+  //   for (n = 0; n <= 9; n++)
+  //   {
+  //     // printf("%d", n);
+  //     printf("main1:%d", get_core_id());
+  //   }
+  //   release_spinlock(&streak_lock);
+  //   // printf_release_lock();
+  //   // asm volatile("sti");
   // }
 
-  // char *data = malloc(8);
-  // ipc_msgsnd(msgq_id, "World!", 7, 1);
-  // ipc_msgrcv(msgq_id, data, 8, 2);
-  // printf("%s");
-  // ipc_msgdel(msgq_id);
+  sint32 msgq_id = ipc_msgget("key");
+  if (msgq_id < 0)
+  {
+    printf("no free msgqs for main1\n");
+    return;
+  }
+
+  heap_acquire_lock();
+  char *data = malloc(8);
+  heap_release_lock();
+  ipc_msgsnd(msgq_id, "World!", 7, 1);
+  ipc_msgrcv(msgq_id, data, 8, 2);
+  acquire_spinlock(&streak_lock);
+  printf("%s");
+  release_spinlock(&streak_lock);
+  ipc_msgdel(msgq_id);
+  while(1);
 }
 
 void welcome_screen()
@@ -198,9 +208,9 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // vfs_write_file(fd, proc, 13000);
   // vfs_close_file(fd);
 
-  // uint32 main4_id = create_task(main4, 10, 0);
-  // uint32 main3_id = create_task(main3, 10, 0);
-  // uint32 main2_id = create_task(main2, 10, 0);
+  uint32 main4_id = create_task(main4, 10, 0);
+  uint32 main3_id = create_task(main3, 10, 0);
+  uint32 main2_id = create_task(main2, 10, 0);
   uint32 main1_id = create_task(main1, 10, 0);
   // uint32 process_id = create_process("proc");
   // uint32 process_id = 0;

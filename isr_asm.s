@@ -326,100 +326,6 @@ isr31:
     push dword 31
     jmp isr_common_stub
 
-perform_context_switch:
-    push eax
-    cld
-    call get_core_id
-    mov ebp, eax
-    pop eax
-
-    ; save the previous task
-    ; get the correct current process
-    ; mov edi, eax
-    ; mov eax, 4
-    ; mul ebp
-    ; add eax, current_processes
-    ; xchg eax, edi
-    mov edi, [current_processes]
-    mov edi, [edi + ebp * 4]
-    ; pop eax
-    mov [edi], esp ; save the kernel stack
-
-    mov esi, eax ; transfer the next process to esi
-    mov edx, [current_processes]
-    push eax
-    mov eax, 4
-    push edx
-    mul ebp
-    pop edx
-    add edx, eax
-    pop eax
-    mov [edx], esi
-    ; mov [edx + ebp * 4], esi ; put the next process in the current process
-
-    mov eax, [esi + 8] ; get the page_directory
-    ; switch the page directory
-    push ebp
-    push esi
-    push eax
-    cld
-    call vmm_switch_page_directory
-    pop eax
-    pop esi
-    pop ebp
-
-    ; switching to the next task
-    mov esp, [esi] 
-    mov ecx, [esp + 40] ; getting the eip 
-
-    ; set the esp0 in the tss to be the top of the kernel stack
-    mov eax, 104 ; sizeof(tss_entry_t)
-    mul ebp
-    mov ebx, [tss_list]
-    add ebx, eax
-    mov edx, [esi + 12]
-    add edx, 4096
-    mov [ebx + 4], edx
-
-    cmp ecx, 0x80000000 ; check if the next process is a kernel or user process
-    jb change_to_user_segments
-
-    ; load the kernel stack
-    ; chnage the registers to the kernel's
-    mov ax, 0x10
-    mov ds, ax
-    mov es, ax
-    mov fs, ax
-    mov gs, ax
-    jmp continue_context_switch
-
-    change_to_user_segments:
-    ; change the registers to the userspace's
-    mov ax, 0x23
-    mov ds, ax
-    mov es, ax
-    mov fs, ax
-    mov gs, ax
-
-    continue_context_switch:
-    
-    mov eax, 12
-    mul ebp
-    mov ebx, [ipi_buffer]
-    add ebx, eax
-    mov [ebx + 8], dword 0
-
-    jmp finish_handling
-
-finish_handling:
-    ; send EOI
-    mov ebx, [LAPIC_BASE_ADDRESS]
-    mov [ebx + 0xB0], dword 0
-
-    popad
-    add esp, 8
-    iretd
-
 ; IRQ handlers
 irq0:
     push dword 0
@@ -535,8 +441,82 @@ ipi1:
   call ipi_handler
   pop ebx
   cmp eax, 0
-  jne perform_context_switch
+  je finish_handling
+  ; context switch
+  push eax
+  cld
+  call get_core_id
+  mov ebp, eax
+  pop eax
+
+  ; save the previous task
+  mov edi, [current_processes]
+  mov edi, [edi + ebp * 4]
+  mov [edi], esp ; save the kernel stack
+
+  mov esi, eax ; transfer the next process to esi
+  mov edx, [current_processes]
+  mov [edx + ebp * 4], esi
+
+  mov eax, [esi + 8] ; get the page_directory
+  ; switch the page directory
+  push ebp
+  push esi
+  push eax
+  cld
+  call vmm_switch_page_directory
+  pop eax
+  pop esi
+  pop ebp
+
+  ; switching to the next task
+  mov esp, [esi] 
+  mov ecx, [esp + 40] ; getting the eip 
+
+  ; set the esp0 in the tss to be the top of the kernel stack
+  mov eax, 104 ; sizeof(tss_entry_t)
+  mul ebp
+  mov ebx, [tss_list]
+  add ebx, eax
+  mov edx, [esi + 12]
+  add edx, 4096
+  mov [ebx + 4], edx
+
+  cmp ecx, 0x80000000 ; check if the next process is a kernel or user process
+  jb change_to_user_segments
+
+  ; chnage the registers to the kernel's
+  mov ax, 0x10
+  mov ds, ax
+  mov es, ax
+  mov fs, ax
+  mov gs, ax
   jmp finish_handling
+
+  change_to_user_segments:
+  ; change the registers to the userspace's
+  mov ax, 0x23
+  mov ds, ax
+  mov es, ax
+  mov fs, ax
+  mov gs, ax
+
+
+finish_handling:
+  mov eax, 12
+  mul ebp
+  mov ebx, [ipi_buffer]
+  add ebx, eax
+  mov [ebx + 8], dword 0
+
+  ; send EOI
+  mov ebx, [LAPIC_BASE_ADDRESS]
+  mov [ebx + 0xB0], dword 0
+
+  popad
+  add esp, 8
+  iretd
+  
 
 spurious_vector:
 	
