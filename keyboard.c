@@ -66,7 +66,7 @@ void keyboard_driver()
 void init_keyboard()
 {
   register_interrupt_handler(IRQ1, keyboard_driver);
-  ioapic_write(0x12, IRQ1, 0);
+  ioapic_write(0x12, IRQ1, 1 << 24);
 }
 
 uint8 is_buffer_empty()

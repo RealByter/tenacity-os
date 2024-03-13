@@ -45,8 +45,10 @@ uint32 handle_ipi_schedule()
 
 void initialize_multiprocessing()
 {
-  asm volatile("jmp stillworking");
-  asm volatile("stillworking:");
+  if(get_core_id() == 0)
+  {
+    register_interrupt_handler(IRQ0, schedule);
+  }
   heap_acquire_lock();
   process_t *main_process = malloc(sizeof(process_t));
   heap_release_lock();
@@ -67,16 +69,12 @@ void initialize_multiprocessing()
     heap_release_lock();
   }
   printf_acquire_lock();
-  printf("current_processes: %x\n", current_processes);
   current_processes[get_core_id()] = main_process;
-  printf("core process: %x:%d;%d\n", &current_processes[get_core_id()], get_core_id(), current_processes[get_core_id()]->id);
   printf_release_lock();
   if (get_core_id() == 0)
   {
     scheduling_activated++;
   }
-  asm volatile("jmp breakhere");
-  asm volatile("breakhere:");
 }
 
 process_t *pop_process_from_beginning(process_t **head)
@@ -147,15 +145,10 @@ void push_process(process_t **head, process_t *process)
   }
 
   process_t *current = *head;
-  // printf("going through:");
-  // printf("%d,", current->id);
   while (current->next != NULL)
   {
     current = current->next;
-    // printf("%d,", current->id);
   }
-  // printf("\n");
-  // printf("adding: %d\n", process->id);
   current->next = process;
 }
 
@@ -184,39 +177,6 @@ uint32 get_core_id()
 
   return core_id;
 }
-
-// thread_control_block_t *process_next_task(uint8 core_id)
-// {
-//   thread_control_block_t *current_task = current_tasks_TCB[core_id];
-//   if (current_task->status == DEAD)
-//   {
-//     push_task(&terminated_task_list, current_task);
-//   }
-//   else
-//   {
-//     current_task->status = READY;
-//     if (current_task->priority == HIGH_PRIORITY)
-//     {
-//       push_task(&first_high_priority_task_TCB, current_task);
-//     }
-//     else if (current_task->priority == LOW_PRIORITY)
-//     {
-//       push_task(&first_low_priority_task_TCB, current_task);
-//     } // currently there's no other option
-//   }
-
-//   thread_control_block_t *next_task = NULL;
-//   if (first_high_priority_task_TCB != NULL)
-//   {
-//     next_task = pop_task_from_beginning(&first_high_priority_task_TCB);
-//   }
-//   else if (first_low_priority_task_TCB != NULL)
-//   {
-//     next_task = pop_task_from_beginning(&first_low_priority_task_TCB);
-//   } // handle else (idle task)
-
-//   return next_task;
-// }
 
 process_t *process_next_process(uint32 core_id)
 {
@@ -284,12 +244,11 @@ void free_terminated_processes()
   }
 }
 
-uint32 schedule()
+void schedule()
 {
   ticks++;
   if (!scheduling_activated)
     return 0;
-  // printf("scheduling%d\n", ticks);
 
   // clean terminated tasks
   if (terminated_process_list != NULL)
@@ -319,7 +278,6 @@ uint32 schedule()
     acquire_spinlock(&(ipi_buffer[i].pending));
   }
 
-  // process_t *bsp_next_process = process_next_process(0);
   process_t *next_process = NULL;
   for (uint32 i = 0; i < num_of_cores; i++)
   {
@@ -342,40 +300,7 @@ uint32 schedule()
     ipi_buffer[i].data = next_process;
     lapic_send_ipi(i);
   }
-
-  // printf("id: %d\n", bsp_next_process->id);
-  // return bsp_next_process;
-  return 0;
 }
-
-// void yield(thread_control_block_t *task, uint8 core_id)
-// {
-//   const uint8 JUNK_VALUES = 2;
-//   asm volatile("cli");
-//   thread_control_block_t *current_task = current_tasks_TCB[core_id];
-//   if (current_task->status == DEAD)
-//   {
-//     push_task(&terminated_task_list, current_task);
-//   }
-//   else
-//   {
-//     current_task->status = READY;
-//     if (current_task->priority == HIGH_PRIORITY)
-//     {
-//       push_task(&first_high_priority_task_TCB, current_task);
-//     }
-//     else if (current_task->priority == LOW_PRIORITY)
-//     {
-//       push_task(&first_low_priority_task_TCB, current_task);
-//     } // currently there's no other option
-//   }
-
-//   asm volatile("pushf");
-//   asm volatile("push %cs");
-
-//   switch_to_task(task);
-//   asm volatile("sti");
-// }
 
 uint32 create_process(char *process_name)
 {

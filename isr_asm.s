@@ -359,8 +359,6 @@ perform_context_switch:
 
     mov eax, [esi + 8] ; get the page_directory
     ; switch the page directory
-    jmp changing
-    changing:
     push ebp
     push esi
     push eax
@@ -369,8 +367,6 @@ perform_context_switch:
     pop eax
     pop esi
     pop ebp
-    jmp afterchanging
-    afterchanging:
 
     ; switching to the next task
     mov esp, [esi] 
@@ -411,8 +407,6 @@ perform_context_switch:
     mul ebp
     mov ebx, [ipi_buffer]
     add ebx, eax
-    jmp ebxvalue
-    ebxvalue:
     mov [ebx + 8], dword 0
 
     jmp finish_handling
@@ -428,21 +422,9 @@ finish_handling:
 
 ; IRQ handlers
 irq0:
-	; error code and vector number
     push dword 0
     push dword 32
-
-    ; save the context
-    pushad
-
-    ; call the schedule function
-    push esp
-    cld
-    call schedule
-    pop ebx
-    cmp eax, 0
-    jne perform_context_switch
-    jmp finish_handling
+    jmp irq_common_stub
 
 irq1:
 	

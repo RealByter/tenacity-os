@@ -68,8 +68,6 @@ void install_tss()
   gdt_set_gate(TSS_ENTRY, base, base + sizeof(tss_entry), 0xE9, 0);
 
   memset((void *)&tss_list[core_id], 0, sizeof(tss_entry));
-  asm volatile("jmp breakp");
-  asm volatile("breakp:");
 
   tss_list[core_id].ss0 = 0x10;
   // tss.esp0 = kernelESP;

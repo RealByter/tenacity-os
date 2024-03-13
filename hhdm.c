@@ -32,9 +32,6 @@ void init_hhdm(uint32 size, virtual_addr bitmap)
   hhdm_size = size;
   hhdm_bitmap = bitmap;
   hhdm_max_pages = size / PAGE_SIZE + 1; // to be sure
-  printf("lock: %x\n", &hhdm_lock);
-  asm volatile("jmp break2");
-  asm volatile("break2:");
   for (uint32 i = bitmap; i <= bitmap + hhdm_max_pages / PAGES_PER_BYTE; i += PAGE_SIZE)
   {
     vmm_map_page(i, i); // identity map the bitmap

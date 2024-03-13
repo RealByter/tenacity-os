@@ -38,7 +38,7 @@ void main4()
     acquire_spinlock(&streak_lock);
     for (int i = 0; i < 15; i++)
     {
-      printf("main4:%d", get_core_id());
+      // printf("main4:%d", get_core_id());
     }
     release_spinlock(&streak_lock);
   }
@@ -54,7 +54,7 @@ void main3()
     acquire_spinlock(&streak_lock);
     for (int i = 0; i < 15; i++)
     {
-      printf("main3:%d", get_core_id());
+      // printf("main3:%d", get_core_id());
     }
     release_spinlock(&streak_lock);
   }
@@ -72,7 +72,7 @@ void main2()
     acquire_spinlock(&streak_lock);
     for (c = 'a'; c <= 'z'; c++)
     {
-      printf("main2:%d", get_core_id());
+      // printf("main2:%d", get_core_id());
       // printf("%c", c);
     }
     release_spinlock(&streak_lock);
@@ -107,7 +107,7 @@ void main1()
     for (n = 0; n <= 9; n++)
     {
       // printf("%d", n);
-      printf("main1:%d", get_core_id());
+      // printf("main1:%d", get_core_id());
     }
     release_spinlock(&streak_lock);
     // printf_release_lock();
@@ -183,7 +183,6 @@ int main(multiboot_info_t *mbd, uint32 magic)
   ioapic_map_to_virtual(vmm_get_current_directory());
   lapic_map_to_virtual(vmm_get_current_directory());
   fb_map_to_virtual(vmm_get_current_directory());
-  init_keyboard();
   lapic_setup_ipi(num_of_cores);
   // welcome_screen();
 
@@ -203,11 +202,10 @@ int main(multiboot_info_t *mbd, uint32 magic)
   uint32 main3_id = create_task(main3, 10, 0);
   uint32 main2_id = create_task(main2, 10, 0);
   uint32 main1_id = create_task(main1, 10, 0);
-  uint32 process_id = create_process("proc");
+  // uint32 process_id = create_process("proc");
   // uint32 process_id = 0;
-  printf("1id: %d, 2id: %d, 3id: %d, pid: %d\n", main1_id, main2_id, main3_id, process_id);
+  // printf("1id: %d, 2id: %d, 3id: %d, pid: %d\n", main1_id, main2_id, main3_id, process_id);
   initialize_multiprocessing();
-  // run_filesystem_menu();
 
   while (!aprunning)
   {
@@ -215,6 +213,7 @@ int main(multiboot_info_t *mbd, uint32 magic)
     // printf("main0:%d", get_core_id());
   }
   // printf("global: %x\n", *global_variable);
+  // run_filesystem_menu();
   while (1)
   {
     // printf("main0:%d", get_core_id());
@@ -232,15 +231,19 @@ void ap_startup()
   set_idt();
   init_vmm_for_ap();
   activate_lapic();
+
   hhdm_acquire_lock();
   uint32 esp = hhdm_alloc_page();
   hhdm_release_lock();
   esp += 4096;
-  printf("%desp: %x\n", get_core_id(), esp);
-  uint32 core_id = get_core_id();
-  printf("%dwoke up", get_core_id());
-  install_tss();
   asm volatile("mov %0, %%esp" : : "r"(esp) : "%esp");
+
+  uint32 core_id = get_core_id();
+  if (core_id == 1)
+  {
+    init_keyboard();
+  }
+  install_tss();
   asm volatile("sti");
   initialize_multiprocessing();
   lapic_set_ap_as_awaken();
@@ -248,6 +251,6 @@ void ap_startup()
   aprunning++;
   while (1)
   {
-    printf("ap%d:%d", core_id,get_core_id());
+    // printf("ap%d:%d", core_id, get_core_id());
   }
 }
