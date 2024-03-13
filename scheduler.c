@@ -289,6 +289,7 @@ uint32 schedule()
   ticks++;
   if (!scheduling_activated)
     return 0;
+  // printf("scheduling%d\n", ticks);
 
   // clean terminated tasks
   if (terminated_process_list != NULL)
@@ -318,7 +319,7 @@ uint32 schedule()
     acquire_spinlock(&(ipi_buffer[i].pending));
   }
 
-  process_t *bsp_next_process = process_next_process(0);
+  // process_t *bsp_next_process = process_next_process(0);
   process_t *next_process = NULL;
   for (uint32 i = 0; i < num_of_cores; i++)
   {
@@ -343,7 +344,8 @@ uint32 schedule()
   }
 
   // printf("id: %d\n", bsp_next_process->id);
-  return bsp_next_process;
+  // return bsp_next_process;
+  return 0;
 }
 
 // void yield(thread_control_block_t *task, uint8 core_id)

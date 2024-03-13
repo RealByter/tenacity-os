@@ -28,6 +28,22 @@ uint32 aprunning = 0;
 
 uint32 streak_lock = 0;
 
+void main4()
+{
+  while (1)
+  {
+    for (int i = 0; i < 10000; i++)
+      ;
+
+    acquire_spinlock(&streak_lock);
+    for (int i = 0; i < 15; i++)
+    {
+      printf("main4:%d", get_core_id());
+    }
+    release_spinlock(&streak_lock);
+  }
+}
+
 void main3()
 {
   while (1)
@@ -56,8 +72,8 @@ void main2()
     acquire_spinlock(&streak_lock);
     for (c = 'a'; c <= 'z'; c++)
     {
-      // printf("main2:%d", get_core_id());
-      printf("%c", c);
+      printf("main2:%d", get_core_id());
+      // printf("%c", c);
     }
     release_spinlock(&streak_lock);
     // printf_release_lock();
@@ -90,7 +106,8 @@ void main1()
     acquire_spinlock(&streak_lock);
     for (n = 0; n <= 9; n++)
     {
-      printf("%d", n);
+      // printf("%d", n);
+      printf("main1:%d", get_core_id());
     }
     release_spinlock(&streak_lock);
     // printf_release_lock();
@@ -182,11 +199,12 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // vfs_write_file(fd, proc, 13000);
   // vfs_close_file(fd);
 
-  uint32 main3_id = create_task(main3, 100, 0);
+  uint32 main4_id = create_task(main4, 10, 0);
+  uint32 main3_id = create_task(main3, 10, 0);
   uint32 main2_id = create_task(main2, 10, 0);
   uint32 main1_id = create_task(main1, 10, 0);
-  // uint32 process_id = create_process("proc");
-  uint32 process_id = 0;
+  uint32 process_id = create_process("proc");
+  // uint32 process_id = 0;
   printf("1id: %d, 2id: %d, 3id: %d, pid: %d\n", main1_id, main2_id, main3_id, process_id);
   initialize_multiprocessing();
   // run_filesystem_menu();
@@ -194,11 +212,12 @@ int main(multiboot_info_t *mbd, uint32 magic)
   while (!aprunning)
   {
     //   for(uint32 i = 0; i < 10000; i++);
-    // printf("main0\n");
+    // printf("main0:%d", get_core_id());
   }
   // printf("global: %x\n", *global_variable);
   while (1)
   {
+    // printf("main0:%d", get_core_id());
     // printf("main0");
   }
 
@@ -218,7 +237,7 @@ void ap_startup()
   hhdm_release_lock();
   esp += 4096;
   printf("%desp: %x\n", get_core_id(), esp);
-
+  uint32 core_id = get_core_id();
   printf("%dwoke up", get_core_id());
   install_tss();
   asm volatile("mov %0, %%esp" : : "r"(esp) : "%esp");
@@ -229,5 +248,6 @@ void ap_startup()
   aprunning++;
   while (1)
   {
+    printf("ap%d:%d", core_id,get_core_id());
   }
 }
