@@ -18,6 +18,7 @@ uint32 id_counter = 0;
 process_t *terminated_process_list = 0;
 
 process_t *process_list = NULL;
+process_t *idle_process = NULL;
 
 void task_start_up_function(void (*function)(void), uint32 argc, ...)
 {
@@ -43,9 +44,11 @@ uint32 handle_ipi_schedule()
   }
 }
 
+extern uint32 idle_process_addr;
+
 void initialize_multiprocessing()
 {
-  if(get_core_id() == 0)
+  if (get_core_id() == 0)
   {
     register_interrupt_handler(IRQ0, schedule);
   }
@@ -62,15 +65,41 @@ void initialize_multiprocessing()
   main_process->priority = main_process->initial_priority;
   main_process->type = KERNEL_SPACE;
   main_process->status = RUNNING;
+
   if (current_processes == NULL)
   {
     heap_acquire_lock();
     current_processes = malloc(sizeof(process_t *) * lapic_get_cores_num());
     heap_release_lock();
   }
-  printf_acquire_lock();
   current_processes[get_core_id()] = main_process;
-  printf_release_lock();
+
+  if (idle_process == NULL)
+  {
+    heap_acquire_lock();
+    idle_process = malloc(sizeof(process_t));
+    heap_release_lock();
+    memset(idle_process, 0x00, sizeof(process_t));
+
+    page_directory_t *address_space = vmm_create_address_space();
+    vmm_copy_kernel(address_space);
+    idle_process->page_directory_physical = vmm_virtual_to_physical(address_space);
+    idle_process->page_directory = address_space;
+
+    hhdm_acquire_lock();
+    idle_process->initial_kernel_stack = hhdm_alloc_page();
+    hhdm_release_lock();
+    memset(idle_process->initial_kernel_stack, 0x00, 4096);
+    idle_process->kernel_stack = idle_process->initial_kernel_stack + 4096;
+
+    registers_t *context = (registers_t *)((uint32)idle_process->kernel_stack - sizeof(registers_t) + sizeof(uint32) * 2);
+    context->eip = &idle_process_addr;
+    context->esp = (uint32) & (context->esp);
+    context->cs = 0x08;
+    context->eflags = 0x202;
+    idle_process->kernel_stack = (uint32)context;
+  }
+
   if (get_core_id() == 0)
   {
     scheduling_activated++;
@@ -180,15 +209,18 @@ uint32 get_core_id()
 
 process_t *process_next_process(uint32 core_id)
 {
-  if (current_processes[core_id]->status == DEAD)
+  if (current_processes[core_id]->id != 0) // idle task
   {
-    push_process(&terminated_process_list, current_processes[core_id]);
-  }
-  else
-  {
-    current_processes[core_id]->status = READY;
-    current_processes[core_id]->priority = current_processes[core_id]->initial_priority;
-    push_process(&process_list, current_processes[core_id]);
+    if (current_processes[core_id]->status == DEAD)
+    {
+      push_process(&terminated_process_list, current_processes[core_id]);
+    }
+    else
+    {
+      current_processes[core_id]->status = READY;
+      current_processes[core_id]->priority = current_processes[core_id]->initial_priority;
+      push_process(&process_list, current_processes[core_id]);
+    }
   }
 
   process_t *temp = process_list;
@@ -207,17 +239,15 @@ process_t *process_next_process(uint32 core_id)
     temp = temp->next;
   }
 
-  if (next_process == NULL)
+  if (next_process != NULL)
   {
-    current_processes[core_id]->status = RUNNING;
-    delete_process(&process_list, current_processes[core_id]);
+    delete_process(&process_list, next_process);
+    return next_process;
   }
   else
   {
-    delete_process(&process_list, next_process);
+    return idle_process;
   }
-
-  return next_process;
 }
 
 page_directory_t *prev_page_directory = NULL;
@@ -291,11 +321,12 @@ void schedule()
     }
 
     next_process = process_next_process(i);
-    if (next_process == NULL)
+    if(current_processes[i]->id == 0 && next_process->id == 0)
     {
+      release_spinlock(&(ipi_buffer[i].pending));
       continue;
     }
-
+    
     ipi_buffer[i].type = IPI_SWITCH_PROCESS;
     ipi_buffer[i].data = next_process;
     lapic_send_ipi(i);
@@ -347,7 +378,9 @@ uint32 create_process(char *process_name)
   process->initial_priority = 10; // user tasks have the lowest priority
   process->priority = process->initial_priority;
   process->status = READY;
+  hhdm_acquire_lock();
   process->initial_kernel_stack = hhdm_alloc_page();
+  hhdm_release_lock();
   memset(process->initial_kernel_stack, 0x00, 4096);
   process->kernel_stack = process->initial_kernel_stack + 4096;
   process->initial_user_stack = 0x800000 - 0x1000; // just below the program
@@ -393,7 +426,9 @@ uint32 create_task(void *function, uint8 priority, uint32 argc, ...)
   process->initial_priority = priority;
   process->priority = process->initial_priority;
   process->status = READY;
+  hhdm_acquire_lock();
   process->initial_kernel_stack = hhdm_alloc_page();
+  hhdm_release_lock();
   memset(process->initial_kernel_stack, 0x00, 4096);
   process->kernel_stack = process->initial_kernel_stack + 4096;
   process->type = KERNEL_SPACE;

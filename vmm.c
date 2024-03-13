@@ -307,7 +307,9 @@ page_directory_t *vmm_create_address_space()
 {
   page_directory_t *directory = 0;
 
+  hhdm_acquire_lock();
   directory = (page_directory_t *)hhdm_alloc_page();
+  hhdm_release_lock();
   if (!directory)
   {
     printf("Couldn't allocate a block for create_address_space\n");

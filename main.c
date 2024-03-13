@@ -198,9 +198,9 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // vfs_write_file(fd, proc, 13000);
   // vfs_close_file(fd);
 
-  uint32 main4_id = create_task(main4, 10, 0);
-  uint32 main3_id = create_task(main3, 10, 0);
-  uint32 main2_id = create_task(main2, 10, 0);
+  // uint32 main4_id = create_task(main4, 10, 0);
+  // uint32 main3_id = create_task(main3, 10, 0);
+  // uint32 main2_id = create_task(main2, 10, 0);
   uint32 main1_id = create_task(main1, 10, 0);
   // uint32 process_id = create_process("proc");
   // uint32 process_id = 0;
@@ -249,6 +249,7 @@ void ap_startup()
   lapic_set_ap_as_awaken();
 
   aprunning++;
+  terminate_process();
   while (1)
   {
     // printf("ap%d:%d", core_id, get_core_id());

@@ -543,3 +543,7 @@ spurious_vector:
 	push dword 223
 	push dword 255
 	jmp irq_common_stub
+
+global idle_process_addr
+idle_process_addr:
+  jmp idle_process_addr
