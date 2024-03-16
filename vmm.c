@@ -40,6 +40,8 @@ uint32 page_fault_handler(registers_t *r)
         ;
     }
     vmm_map_page(page_block, fault_addr);
+    asm volatile("jmp ending");
+    asm volatile("ending:");
   }
   else
   {

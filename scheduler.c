@@ -317,6 +317,8 @@ process_t *schedule()
     ticks++;
   if (core_id == 0 && !scheduling_activated)
     return 0;
+  if(current_processes[core_id] == NULL)
+    return 0;
 
   acquire_spinlock(&process_list_lock);
   process_t *next_process = process_next_process(core_id);
@@ -458,7 +460,11 @@ uint32 create_task(void *function, uint8 priority, uint32 argc, ...)
 
 void terminate_process()
 {
+  asm volatile("cli");
+  acquire_spinlock(&terminated_process_list_lock);
   current_processes[get_core_id()]->status = DEAD;
+  release_spinlock(&terminated_process_list_lock);
+  asm volatile("sti");
   while (1)
     ;
 }
