@@ -51,30 +51,30 @@ typedef struct inode
 
 typedef struct superblock
 {
-  uint32 inodesCount;
+  uint32 inodes_count;
   uint32 blocksCount;
-  uint32 rBlocksCount;
-  uint32 freeBlocksCount;
-  uint32 freeInodesCount;
-  uint32 firstDataBlock;
-  uint8 blockSize;
-  uint8 fragmentSize;
-  uint32 blocksPerGroup;
-  uint32 fragsPerGroup;
-  uint32 inodesPerGroup;
+  uint32 rblocks_count;
+  uint32 free_blocks_count;
+  uint32 free_inodes_count;
+  uint32 first_data_block;
+  uint8 block_size;
+  uint8 fragment_size;
+  uint32 blocks_per_group;
+  uint32 frags_per_group;
+  uint32 inodes_per_group;
   uint16 magic;
   uint16 state;
-  uint16 blockGroupNum;
+  uint16 block_group_num;
 } __attribute__((packed)) superblock_t;
 
 typedef struct
 {
-  uint32 blockBitmap;
-  uint32 inodeBitmap;
-  uint32 inodeTable;
-  uint16 freeBlocksCount;
-  uint16 freeInodesCount;
-  uint16 usedDirsCount;
+  uint32 block_bitmap;
+  uint32 inode_bitmap;
+  uint32 inode_table;
+  uint16 free_blocks_count;
+  uint16 free_inodes_count;
+  uint16 used_dirs_count;
   uint16 pad[7];
 } __attribute__((packed)) group_descriptor_t;
 

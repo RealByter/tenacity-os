@@ -1,5 +1,6 @@
 #include "ext2.h"
 #include "vfs.h"
+#include "bitmap.h"
 
 #define DRIVE 0 // We are using drive 0, the harddisk
 #define BYTE_SIZE 8
@@ -15,14 +16,6 @@ unsigned char block_bitmap[BLOCKS_COUNT / BYTE_SIZE] = {0};
 unsigned char inode_bitmap[INODES_COUNT / BYTE_SIZE] = {0};
 uint32 active_dir_inode_number = EXT2_ROOT_INODE;
 
-typedef struct ext2_fd_data_t
-{
-  uint32 inode_num;
-  inode_t inode;
-  uint8 flags;
-  uint32 offset;
-} ext2_fd_data_t;
-
 uint32 find_free_bit(unsigned char *bitmap, uint32 size)
 {
   for (uint32 byte_index = 0; byte_index < size; byte_index++)
@@ -37,64 +30,28 @@ uint32 find_free_bit(unsigned char *bitmap, uint32 size)
   }
 }
 
-void mark_bit(uint32 address, unsigned char *bitmap, uint8 state)
+typedef struct ext2_fd_data_t
 {
-  uint32 byte_pos = address / BYTE_SIZE;
-  uint8 bit_pos = address % BYTE_SIZE;
-  if (state)
-  {
-    bitmap[byte_pos] |= (1 << bit_pos);
-  }
-  else
-  {
-    bitmap[byte_pos] &= ~(1 << bit_pos);
-  }
-}
-
-uint8 get_bit(uint32 address, unsigned char *bitmap)
-{
-  return (bitmap[address / 8] >> (address % 8)) & 1;
-}
-
-void print_bitmap(unsigned char *bitmap, uint32 size)
-{
-  printf("\n");
-  uint32 ones = 0;
-  uint32 zeros = 0;
-  for (uint32 i = 0; i < size; i++)
-  {
-    for (uint32 j = 0; j < BYTE_SIZE; j++)
-    {
-      uint8 value = (bitmap[i] >> j) & 1;
-      if (value)
-      {
-        ones++;
-      }
-      else
-      {
-        zeros++;
-      }
-      printf("%d", (bitmap[i] >> j) & 1);
-    }
-  }
-
-  printf("ones: %d, zeros: %d\n\n", ones, zeros);
-}
+  uint32 inode_num;
+  inode_t inode;
+  uint8 flags;
+  uint32 offset;
+} ext2_fd_data_t;
 
 uint32 create_inode(inode_t inode_data)
 {
   uint32 free_bit_addr = find_free_bit(inode_bitmap, INODES_COUNT / BYTE_SIZE);
-  mark_bit(free_bit_addr, inode_bitmap, 1);
-  ide_write(gd.inodeBitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap);
+  set_bit(inode_bitmap, free_bit_addr);
+  ide_write(gd.inode_bitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap);
   for (int i = 0; i < AMOUNT_OF_DATA_BLOCKS; i++)
   {
     inode_data.direct_block_pointers[i] = NULL;
   }
   inode_data.single_indirect_block_pointer = NULL;
   inode_data.double_indirect_block_pointer = NULL;
-  ide_write(gd.inodeTable + free_bit_addr * sizeof(inode_t), sizeof(inode_t), &inode_data);
-  sb.freeInodesCount--;
-  gd.freeInodesCount--;
+  ide_write(gd.inode_table + free_bit_addr * sizeof(inode_t), sizeof(inode_t), &inode_data);
+  sb.free_inodes_count--;
+  gd.free_inodes_count--;
   ide_write(0, sizeof(superblock_t), &sb);
   ide_write(BLOCK_SIZE, sizeof(group_descriptor_t), &gd);
   return free_bit_addr;
@@ -143,37 +100,37 @@ uint32 create_file_inode()
 void ext2_firstInit()
 {
   superblock_t superBlock;
-  superBlock.inodesCount = INODES_COUNT;
+  superBlock.inodes_count = INODES_COUNT;
   superBlock.blocksCount = BLOCKS_COUNT;
-  superBlock.rBlocksCount = 72;
-  superBlock.freeBlocksCount = BLOCKS_COUNT;
-  superBlock.freeInodesCount = INODES_COUNT;
-  superBlock.firstDataBlock = 0;
-  superBlock.blockSize = 0;
-  superBlock.fragmentSize = 0;
-  superBlock.blocksPerGroup = BLOCKS_COUNT;
-  superBlock.fragsPerGroup = 0;
-  superBlock.inodesPerGroup = INODES_COUNT;
+  superBlock.rblocks_count = 72;
+  superBlock.free_blocks_count = BLOCKS_COUNT;
+  superBlock.free_inodes_count = INODES_COUNT;
+  superBlock.first_data_block = 0;
+  superBlock.block_size = 0;
+  superBlock.fragment_size = 0;
+  superBlock.blocks_per_group = BLOCKS_COUNT;
+  superBlock.frags_per_group = 0;
+  superBlock.inodes_per_group = INODES_COUNT;
   superBlock.magic = 0xEF53;
   superBlock.state = 0;
-  superBlock.blockGroupNum = 1;
+  superBlock.block_group_num = 1;
   ide_write(0, sizeof(superblock_t), &superBlock);
 
   group_descriptor_t groupDescriptor;
-  groupDescriptor.blockBitmap = 2 * BLOCK_SIZE;
-  groupDescriptor.inodeBitmap = groupDescriptor.blockBitmap + superBlock.blocksCount / BYTE_SIZE + BLOCK_SIZE;
-  groupDescriptor.inodeTable = groupDescriptor.inodeBitmap + BLOCK_SIZE;
-  groupDescriptor.freeBlocksCount = BLOCKS_COUNT;
-  groupDescriptor.freeInodesCount = INODES_COUNT;
-  groupDescriptor.usedDirsCount = 0;
+  groupDescriptor.block_bitmap = 2 * BLOCK_SIZE;
+  groupDescriptor.inode_bitmap = groupDescriptor.block_bitmap + superBlock.blocksCount / BYTE_SIZE + BLOCK_SIZE;
+  groupDescriptor.inode_table = groupDescriptor.inode_bitmap + BLOCK_SIZE;
+  groupDescriptor.free_blocks_count = BLOCKS_COUNT;
+  groupDescriptor.free_inodes_count = INODES_COUNT;
+  groupDescriptor.used_dirs_count = 0;
   groupDescriptor.pad[7];
   ide_write(BLOCK_SIZE, sizeof(group_descriptor_t), &groupDescriptor);
 
-  uint32 initial_block_bitmap = (1 << (groupDescriptor.inodeTable + sizeof(inode_t) * superBlock.inodesCount) / BLOCK_SIZE + 1) - 1; // the first 4 blocks are taken by the superblock, block_group_descriptor and the bitmaps. the taken blocks that are calculated here are the inode table blocks and the length of the blocks bitmap
-  ide_write(groupDescriptor.blockBitmap, sizeof(uint32), &initial_block_bitmap);
+  uint32 initial_block_bitmap = (1 << (groupDescriptor.inode_table + sizeof(inode_t) * superBlock.inodes_count) / BLOCK_SIZE + 1) - 1; // the first 4 blocks are taken by the superblock, block_group_descriptor and the bitmaps. the taken blocks that are calculated here are the inode table blocks and the length of the blocks bitmap
+  ide_write(groupDescriptor.block_bitmap, sizeof(uint32), &initial_block_bitmap);
 
   unsigned char inode_bitmap_init[INODES_COUNT / BYTE_SIZE] = {0};
-  ide_write(groupDescriptor.inodeBitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap_init);
+  ide_write(groupDescriptor.inode_bitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap_init);
 
   ext2_init();
   create_directory("", "/");
@@ -217,23 +174,23 @@ uint32 getInodeData(inode_t inode)
 
 uint8 get_inode(uint32 inode_number, inode_t *inode)
 {
-  uint8 inode_bit = get_bit(inode_number, inode_bitmap);
+  uint8 inode_bit = test_bit(inode_bitmap, inode_number);
 
   if (!inode_bit)
   {
     return 1;
   }
-  ide_read(gd.inodeTable + inode_number * sizeof(inode_t), sizeof(inode_t), inode);
+  ide_read(gd.inode_table + inode_number * sizeof(inode_t), sizeof(inode_t), inode);
   return 0;
 }
 
 uint32 allocate_block()
 {
   uint32 free_block = find_free_bit(block_bitmap, BLOCKS_COUNT);
-  mark_bit(free_block, block_bitmap, 1);
-  ide_write(gd.blockBitmap, BLOCKS_COUNT / BYTE_SIZE, block_bitmap);
-  sb.freeBlocksCount--;
-  gd.freeBlocksCount--;
+  set_bit(block_bitmap, free_block);
+  ide_write(gd.block_bitmap, BLOCKS_COUNT / BYTE_SIZE, block_bitmap);
+  sb.free_blocks_count--;
+  gd.free_blocks_count--;
   ide_write(0, sizeof(superblock_t), &sb);
   ide_write(BLOCK_SIZE, sizeof(group_descriptor_t), &gd);
   return free_block;
@@ -241,10 +198,10 @@ uint32 allocate_block()
 
 void deallocate_block(uint32 address)
 {
-  mark_bit(address, block_bitmap, 0);
-  ide_write(gd.blockBitmap, BLOCKS_COUNT / BYTE_SIZE, block_bitmap);
-  sb.freeBlocksCount++;
-  gd.freeBlocksCount++;
+  unset_bit(block_bitmap, address);
+  ide_write(gd.block_bitmap, BLOCKS_COUNT / BYTE_SIZE, block_bitmap);
+  sb.free_blocks_count++;
+  gd.free_blocks_count++;
   ide_write(0, sizeof(superblock_t), &sb);
   ide_write(BLOCK_SIZE, sizeof(group_descriptor_t), &gd);
 }
@@ -305,18 +262,18 @@ uint8 write_inode_data(inode_t *inode, uint32 inode_num, uint32 size, uint32 dat
     inode->single_indirect_block_pointer = 0;
   }
 
-  ide_write(gd.inodeTable + sizeof(inode_t) * inode_num, sizeof(inode_t), inode);
+  ide_write(gd.inode_table + sizeof(inode_t) * inode_num, sizeof(inode_t), inode);
 
   return 0;
 }
 
 void write_inode(uint32 inode_number, const inode_t *inode)
 {
-  uint8 inode_bit = get_bit(inode_number, inode_bitmap);
+  uint8 inode_bit = test_bit(inode_bitmap, inode_number);
 
   if (!inode_bit)
     return;
-  ide_write(gd.inodeTable + inode_number * sizeof(inode_t), sizeof(inode_t), inode);
+  ide_write(gd.inode_table + inode_number * sizeof(inode_t), sizeof(inode_t), inode);
 }
 
 uint32 complete_block(uint32 block_num, uint32 data_in_last_block, uint32 data_size, uint32 data)
@@ -393,7 +350,7 @@ uint8 append_inode_data(uint32 inode_number, uint32 new_data_size, uint32 data)
     ide_write(inode.single_indirect_block_pointer * BLOCK_SIZE, BLOCK_SIZE, block_data);
   }
 
-  ide_write(gd.inodeTable + inode_number * sizeof(inode_t), sizeof(inode_t), &inode);
+  ide_write(gd.inode_table + inode_number * sizeof(inode_t), sizeof(inode_t), &inode);
   return 0;
 }
 
@@ -610,7 +567,7 @@ sint32 create_file(const char *parent_path, const char *file_name)
 
 void free_inode(uint32 inode_number)
 {
-  uint8 inode_bit = get_bit(inode_number, inode_bitmap);
+  uint8 inode_bit = test_bit(inode_bitmap, inode_number);
   if (!inode_bit)
     return;
 
@@ -654,10 +611,10 @@ void free_inode(uint32 inode_number)
     deallocate_block(inode.single_indirect_block_pointer);
   }
 
-  mark_bit(inode_number, inode_bitmap, 0);
-  ide_write(gd.inodeBitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap);
-  sb.freeInodesCount++;
-  gd.freeInodesCount++;
+  unset_bit(inode_bitmap, inode_number);
+  ide_write(gd.inode_bitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap);
+  sb.free_inodes_count++;
+  gd.free_inodes_count++;
   ide_write(0, sizeof(superblock_t), &sb);
   ide_write(BLOCK_SIZE, sizeof(group_descriptor_t), &gd);
 }
@@ -1166,8 +1123,8 @@ void ext2_init()
   }
 
   ide_read(BLOCK_SIZE, sizeof(group_descriptor_t), &gd);
-  ide_read(gd.blockBitmap, BLOCKS_COUNT / BYTE_SIZE, block_bitmap);
-  ide_read(gd.inodeBitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap);
+  ide_read(gd.block_bitmap, BLOCKS_COUNT / BYTE_SIZE, block_bitmap);
+  ide_read(gd.inode_bitmap, INODES_COUNT / BYTE_SIZE, inode_bitmap);
 
   strcpy(ext2_filesystem.name, "ext2");
   ext2_filesystem.seekable = 1;
