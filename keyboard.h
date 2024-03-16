@@ -33,7 +33,7 @@ typedef struct key_event_t
   uint8 status_mask;
 } key_event_t;
 
-void init_keyboard();
+void init_keyboard(uint32 target_core);
 uint8 is_buffer_empty();
 key_event_t pop_key();
 void clean_buffer();

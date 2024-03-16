@@ -111,8 +111,9 @@ sint32 ipc_msgsnd(sint32 id, uint8 *data, sint32 size, uint32 type)
   heap_release_lock();
   memcpy(msg->data, data, size);
   msg->type = type;
-  msg->next = NULL;
   msg->size = size;
+  msg->sender_pid = current_processes[get_core_id()]->id;
+  msg->next = NULL;
 
   // Adding the message to the queue
   acquire_spinlock(&(msgqs[id].lock));
@@ -205,7 +206,7 @@ sint32 ipc_msgrcv(sint32 id, uint8 *buffer, sint32 size, uint32 type)
   msg_t *msg = NULL;
   if (type == 0) // Get the first message no matter the type
   {
-    while (msg == NULL)
+    while (msg == NULL && msg->sender_pid != current_processes[get_core_id()]->id)
     {
       msg = msgqs[id].queue;
     }
@@ -218,7 +219,7 @@ sint32 ipc_msgrcv(sint32 id, uint8 *buffer, sint32 size, uint32 type)
       msg_t *current = msgqs[id].queue;
       while (current != NULL)
       {
-        if (current->type == type)
+        if (current->type == type && current->sender_pid != current_processes[get_core_id()]->id)
         {
           msg = current;
           break;
@@ -237,7 +238,7 @@ sint32 ipc_msgrcv(sint32 id, uint8 *buffer, sint32 size, uint32 type)
       msg_t *current = msgqs[id].queue;
       while (current != NULL)
       {
-        if (current->type <= type)
+        if (current->type <= type && current->sender_pid != current_processes[get_core_id()]->id)
         {
           msg = current;
           break;

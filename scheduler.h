@@ -90,9 +90,10 @@ extern process_t** current_processes;
 
 void initialize_multiprocessing();
 void create_kernel_task(uint8 priority, void (*start_function)(void), uint32 argc, ...);
-void schedule();
+process_t* schedule();
 extern uint32 get_core_id();
 void wait_ticks(uint32 amount);
+void cleanup_terminated_processes();
 uint32 create_process(char *process_name);
 uint32 create_task(void *function, uint8 priority, uint32 argc, ...);
 void terminate_process();

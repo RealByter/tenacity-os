@@ -34,7 +34,6 @@ acquire_spinlock:
     lock xchg eax, [ebx]
     test eax, eax
     jnz lock_retry
-  cli
 
   pop ebx
   pop eax
@@ -48,7 +47,6 @@ release_spinlock:
   mov ebx, [esp + 12]
   lock xchg eax, [ebx]
   mfence
-  sti
   pop ebx
   pop eax
   ret

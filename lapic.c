@@ -94,7 +94,7 @@ void activate_lapic()
   lapic_write_reg(LAPIC_LINT1, 0x8400);
 }
 
-void activate_timer()
+void lapic_activate_timer()
 {
   register_interrupt_handler(IRQ0, schedule);
   // Configure timer register

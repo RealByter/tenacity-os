@@ -96,7 +96,7 @@ void main2()
   printf("%s", data);
   release_spinlock(&streak_lock);
   ipc_msgdel(msgq_id);
-  while(1);
+  // while(1);
 }
 
 void main1()
@@ -135,7 +135,7 @@ void main1()
   printf("%s");
   release_spinlock(&streak_lock);
   ipc_msgdel(msgq_id);
-  while(1);
+  // while(1);
 }
 
 void welcome_screen()
@@ -193,11 +193,12 @@ int main(multiboot_info_t *mbd, uint32 magic)
   ioapic_map_to_virtual(vmm_get_current_directory());
   lapic_map_to_virtual(vmm_get_current_directory());
   fb_map_to_virtual(vmm_get_current_directory());
+  init_keyboard(0);
   lapic_setup_ipi(num_of_cores);
   // welcome_screen();
 
   init_system_api();
-  activate_timer();
+  lapic_activate_timer();
   lapic_initialize_cores(num_of_cores);
   install_tss();
 
@@ -209,25 +210,26 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // vfs_close_file(fd);
 
   uint32 main4_id = create_task(main4, 10, 0);
-  uint32 main3_id = create_task(main3, 10, 0);
+  // uint32 main3_id = create_task(main3, 10, 0);
   uint32 main2_id = create_task(main2, 10, 0);
+  uint32 cleanup_id = create_task(cleanup_terminated_processes, 100, 0);
   uint32 main1_id = create_task(main1, 10, 0);
   // uint32 process_id = create_process("proc");
   // uint32 process_id = 0;
-  // printf("1id: %d, 2id: %d, 3id: %d, pid: %d\n", main1_id, main2_id, main3_id, process_id);
+  printf("1id: %d, 2id: %d, cleaupid: %d, pid: %d\n", main1_id, main2_id, cleanup_id, main4_id);
   initialize_multiprocessing();
 
-  while (!aprunning)
-  {
-    //   for(uint32 i = 0; i < 10000; i++);
-    // printf("main0:%d", get_core_id());
-  }
+  // while (!aprunning)
+  // {
+  //   //   for(uint32 i = 0; i < 10000; i++);
+  //   // printf("main0:%d", get_core_id());
+  // }
   // printf("global: %x\n", *global_variable);
   // run_filesystem_menu();
   while (1)
   {
     // printf("main0:%d", get_core_id());
-    // printf("main0");
+    printf("main0");
   }
 
   return 0;
@@ -249,19 +251,19 @@ void ap_startup()
   asm volatile("mov %0, %%esp" : : "r"(esp) : "%esp");
 
   uint32 core_id = get_core_id();
-  if (core_id == 1)
-  {
-    init_keyboard();
-  }
+  // if (core_id == 1)
+  // {
+  //   init_keyboard(1);
+  // }
   install_tss();
-  asm volatile("sti");
   initialize_multiprocessing();
+  lapic_activate_timer();
   lapic_set_ap_as_awaken();
 
   aprunning++;
-  terminate_process();
+  // terminate_process();
   while (1)
   {
-    // printf("ap%d:%d", core_id, get_core_id());
+    printf("ap%d:%d", core_id, get_core_id());
   }
 }

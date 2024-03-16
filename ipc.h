@@ -15,6 +15,7 @@ typedef struct msg_t
   uint32 type;
   uint8* data;
   uint32 size;
+  uint32 sender_pid;
   struct msg_t* next;
 } msg_t;
 

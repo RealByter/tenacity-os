@@ -15,9 +15,13 @@
 uint8 scheduling_activated = 0;
 process_t **current_processes = NULL;
 uint32 id_counter = 0;
-process_t *terminated_process_list = 0;
+
+process_t *terminated_process_list = NULL;
+uint32 terminated_process_list_lock = 0;
 
 process_t *process_list = NULL;
+uint32 process_list_lock = 0;
+
 process_t *idle_process = NULL;
 
 void task_start_up_function(void (*function)(void), uint32 argc, ...)
@@ -28,7 +32,7 @@ void task_start_up_function(void (*function)(void), uint32 argc, ...)
     asm volatile("push %0" : : "r"(argv[i]));
   }
   function();
-  for(uint32 i = 0; i < argc; i++)
+  for (uint32 i = 0; i < argc; i++)
   {
     asm volatile("pop %%ebx" : : : "%ebx");
   }
@@ -49,10 +53,6 @@ extern uint32 idle_process_addr;
 
 void initialize_multiprocessing()
 {
-  if (get_core_id() == 0)
-  {
-    register_interrupt_handler(IRQ0, schedule);
-  }
   heap_acquire_lock();
   process_t *main_process = malloc(sizeof(process_t));
   heap_release_lock();
@@ -100,10 +100,6 @@ void initialize_multiprocessing()
     context->eflags = 0x202;
     idle_process->kernel_stack = (uint32)context;
   }
-  printf("statusaddr: %x\n", &(main_process->status));
-
-  asm volatile("jmp initialized");
-  asm volatile("initialized:");
 
   if (get_core_id() == 0)
   {
@@ -184,6 +180,14 @@ void push_process(process_t **head, process_t *process)
     current = current->next;
   }
   current->next = process;
+
+  // current = *head;
+  // printf("list\n");
+  // while(current != NULL)
+  // {
+  //   printf("%x;%d\n", current, current->id);
+  //   current = current->next;
+  // }
 }
 
 uint32 ticks = 0;
@@ -216,12 +220,13 @@ process_t *process_next_process(uint32 core_id)
 {
   if (current_processes[core_id]->id != 0) // idle task
   {
-    // if (current_processes[core_id]->status == DEAD)
-    // {
-    //   push_process(&terminated_process_list, current_processes[core_id]);
-    //   printf("terminated\n");
-    // }
-    // else 
+    if (current_processes[core_id]->status == DEAD)
+    {
+      acquire_spinlock(&terminated_process_list_lock);
+      push_process(&terminated_process_list, current_processes[core_id]);
+      release_spinlock(&terminated_process_list_lock);
+    }
+    else
     {
       current_processes[core_id]->status = READY;
       current_processes[core_id]->priority = current_processes[core_id]->initial_priority;
@@ -232,21 +237,10 @@ process_t *process_next_process(uint32 core_id)
   process_t *temp = process_list;
   process_t *next_process = temp;
   while (temp != NULL)
-  { 
-    if(temp->status == DEAD)
-    {
-      temp = temp->next;
-      printf("continued\n");
-      continue;
-    }
-
+  {
     if (temp->priority < next_process->priority)
     {
       next_process = temp;
-    }
-    else
-    {
-      temp->priority = temp->priority == 0 ? 0 : temp->priority - 1;
     }
 
     temp = temp->next;
@@ -259,97 +253,72 @@ process_t *process_next_process(uint32 core_id)
   }
   else
   {
-    printf("returning idle\n");
     return idle_process;
   }
 }
 
-page_directory_t *prev_page_directory = NULL;
-
-void free_terminated_processes()
+void cleanup_terminated_processes()
 {
   process_t *temp = NULL;
-  while (terminated_process_list != NULL)
+  while (1)
   {
-    temp = terminated_process_list;
-    delete_process(&terminated_process_list, temp);
-    terminated_process_list = temp->next;
-    if (temp->type == USER_SPACE)
+    asm volatile("cli");
+    acquire_spinlock(&terminated_process_list_lock);
+    heap_acquire_lock();
+    hhdm_acquire_lock();
+    while (terminated_process_list != NULL)
     {
-      prev_page_directory = vmm_get_current_directory();
-      vmm_scheduler_switch_page_directory(temp->page_directory_physical);
-      vmm_free_physical_from_directory();
-      vmm_scheduler_switch_page_directory(prev_page_directory);
-    }
+      temp = pop_process_from_beginning(&terminated_process_list);
+      if (temp->type == USER_SPACE)
+      {
+        physical_addr prev_page_directory = vmm_get_current_directory();
+        vmm_scheduler_switch_page_directory(temp->page_directory_physical);
+        vmm_free_physical_from_directory();
+        vmm_scheduler_switch_page_directory(prev_page_directory);
+      }
 
-    hhdm_free_page(temp->initial_kernel_stack);
-    hhdm_free_page(temp->page_directory);
-    free(temp);
+      hhdm_free_page(temp->initial_kernel_stack);
+      hhdm_free_page(temp->page_directory);
+      free(temp);
+    }
+    hhdm_release_lock();
+    heap_release_lock();
+    release_spinlock(&terminated_process_list_lock);
+    asm volatile("sti");
+    wait_ticks(1);
   }
 }
 
-void schedule()
+void age_processes()
 {
-  ticks++;
-  if (!scheduling_activated)
+  acquire_spinlock(&process_list_lock);
+  process_t *temp = process_list;
+  while (temp != NULL)
+  {
+    temp->priority = temp->priority == 0 ? 0 : temp->priority - 1;
+    temp = temp->next;
+  }
+  release_spinlock(&process_list_lock);
+}
+
+process_t *schedule()
+{
+  uint32 core_id = get_core_id();
+  if (core_id == 0)
+    ticks++;
+  if (core_id == 0 && !scheduling_activated)
     return 0;
 
-  // clean terminated tasks
-  // if (terminated_process_list != NULL)
-  // {
-  //   uint32 hhdm_state = hhdm_test_lock();
-  //   if (!hhdm_state)
-  //   {
-  //     uint32 heap_state = heap_test_lock();
-  //     if (!heap_state)
-  //     {
-  //       free_terminated_processes();
-  //       heap_release_lock();
-  //     }
-  //     hhdm_release_lock();
-  //   }
-  // }
+  acquire_spinlock(&process_list_lock);
+  process_t *next_process = process_next_process(core_id);
+  release_spinlock(&process_list_lock);
 
-  // make sure all cores replaced their current process
-  uint32 num_of_cores = lapic_get_cores_num();
-  uint32 core_id = get_core_id();
-  asm volatile("jmp acquiring_locks");
-  asm volatile("acquiring_locks:");
-  for (uint32 i = 0; i < num_of_cores; i++)
-  {
-    if (i == get_core_id())
-    {
-      continue;
-    }
-    acquire_spinlock(&(ipi_buffer[i].pending));
-  }
-  asm volatile("jmp acquired_locks");
-  asm volatile("acquired_locks:");
+  if (current_processes[core_id]->id == next_process->id)
+    next_process = NULL;
 
-  process_t *next_process = NULL;
-  for (uint32 i = 0; i < num_of_cores; i++)
-  {
-    if (!lapic_get_ap_state(i))
-    {
-      release_spinlock(&(ipi_buffer[i].pending));
-      continue;
-    }
-    if (i == core_id)
-    {
-      continue;
-    }
-
-    next_process = process_next_process(i);
-    if(current_processes[i]->id == 0 && next_process->id == 0)
-    {
-      release_spinlock(&(ipi_buffer[i].pending));
-      continue;
-    }
-
-    ipi_buffer[i].type = IPI_SWITCH_PROCESS;
-    ipi_buffer[i].data = next_process;
-    lapic_send_ipi(i);
-  }
+  if (core_id == 0)
+    age_processes();
+  return next_process;
 }
 
 uint32 create_process(char *process_name)
@@ -388,7 +357,7 @@ uint32 create_process(char *process_name)
     vfs_close_file(fd);
     return 0;
   }
-  prev_page_directory = vmm_get_current_directory();
+  physical_addr prev_page_directory = vmm_get_current_directory();
   vmm_switch_page_directory(vmm_virtual_to_physical(address_space));
   void *entry_point = elf_load_exec(buf);
 
@@ -422,7 +391,9 @@ uint32 create_process(char *process_name)
 
   /* close file and return process ID */
   vfs_close_file(fd);
+  acquire_spinlock(&process_list_lock);
   push_process(&process_list, process);
+  release_spinlock(&process_list_lock);
   return process->id;
 }
 
@@ -471,20 +442,15 @@ uint32 create_task(void *function, uint8 priority, uint32 argc, ...)
   context->eflags = 0x202;
   process->kernel_stack = (uint32)context;
 
-  printf("statusaddr: %x\n", &(process->status));
+  acquire_spinlock(&process_list_lock);
   push_process(&process_list, process);
-  asm volatile("jmp pushed");
-  asm volatile("pushed:");
+  release_spinlock(&process_list_lock);
   return process->id;
 }
 
 void terminate_process()
 {
   current_processes[get_core_id()]->status = DEAD;
-  printf("terminating at: %x\n", &(current_processes[get_core_id()]->status));
-  asm volatile("jmp terminated");
-  asm volatile("terminated:");
-  printf("");
   while (1)
     ;
 }

@@ -17,7 +17,7 @@ const page_directory_t *recursive_directory = 0xFFFFF000;
 uint8 ap_activated = 0;
 
 uint32 page_fault_handler(registers_t *r)
-{ 
+{
   // printf_acquire_lock();
   printf("err_code: %x at: %x in: %d\n", r->err_code, r->eip, get_core_id());
   virtual_addr fault_addr = 0;
@@ -57,12 +57,12 @@ pde *vmm_pde_lookup(virtual_addr addr)
 
 uint8 vmm_scheduler_switch_page_directory(physical_addr directory)
 {
-  if(!directory)
+  if (!directory)
   {
     return 0;
   }
 
-  if(current_directories[get_core_id()] != NULL)
+  if (current_directories[get_core_id()] != NULL)
   {
     page_directory_t *virtual = hhdm_assign_page(directory);
     memcpy(&virtual->entries[512], &recursive_directory->entries[512], sizeof(page_directory_t) / 2); // copy the kernel mappings
@@ -217,60 +217,92 @@ void init_vmm(uint32 num_of_cores)
     return;
   }
 
-  page_table_t *kernel_page_table = (page_table_t *)pmm_alloc_block();
-  if (!kernel_page_table)
+  page_table_t *kernel_page_table1 = (page_table_t *)pmm_alloc_block();
+  if (!kernel_page_table1)
   {
     pmm_free_block(default_page_table);
     return;
   }
 
+  page_table_t *kernel_page_table2 = (page_table_t*)pmm_alloc_block();
+  if(!kernel_page_table2)
+  {
+    pmm_free_block(default_page_table);
+    pmm_free_block(kernel_page_table1);
+  }
+  
+
   memset(default_page_table, 0, sizeof(page_table_t));
-  memset(kernel_page_table, 0, sizeof(page_table_t));
+  memset(kernel_page_table1, 0, sizeof(page_table_t));
+  memset(kernel_page_table2, 0, sizeof(page_table_t));
 
   // identity map first 4mb
-  for (uint32 i = 0, frame = 0x00000000, virtual = 0x00000000; i < PAGES_PER_TABLE; i++, frame += PAGE_SIZE, virtual += PAGE_SIZE)
+  uint32 addr = 0x00000000;
+  for (uint32 i = 0; i < PAGES_PER_TABLE; i++, addr += PAGE_SIZE)
   {
     pte page;
     pte_add_attribute(&page, PTE_PRESENT);
     pte_add_attribute(&page, PTE_DONT_UNMAP);
-    pte_set_frame(&page, frame);
-    default_page_table->entries[PAGE_TABLE_INDEX(virtual)] = page;
+    pte_add_attribute(&page, PTE_WRITABLE);
+    pte_set_frame(&page, addr);
+    default_page_table->entries[PAGE_TABLE_INDEX(addr)] = page;
   }
 
   // identity map higher half kernel
-  uint32 virtual = 0x80000000;
-  for (uint32 i = 0, frame = 0x80000000; i < PAGES_PER_TABLE; i++, frame += PAGE_SIZE, virtual += PAGE_SIZE)
+  addr = 0x80000000;
+  for (uint32 i = 0; i < PAGES_PER_TABLE; i++, addr += PAGE_SIZE)
   {
     pte page;
     memset(&page, 0, sizeof(pte));
     pte_add_attribute(&page, PTE_PRESENT);
     pte_add_attribute(&page, PTE_DONT_UNMAP);
-    pte_set_frame(&page, frame);
-    kernel_page_table->entries[PAGE_TABLE_INDEX(virtual)] = page;
+    pte_add_attribute(&page, PTE_WRITABLE);
+    pte_set_frame(&page, addr);
+    kernel_page_table1->entries[PAGE_TABLE_INDEX(addr)] = page;
+  }
+  
+  for(uint32 i = 0; i < PAGES_PER_TABLE; i++, addr += PAGE_SIZE)
+  {
+    pte page;
+    memset(&page, 0, sizeof(pte));
+    pte_add_attribute(&page, PTE_PRESENT);
+    pte_add_attribute(&page, PTE_DONT_UNMAP);
+    pte_add_attribute(&page, PTE_WRITABLE);
+    pte_set_frame(&page, addr);
+    kernel_page_table2->entries[PAGE_TABLE_INDEX(addr)] = page;
   }
 
   page_directory_t *page_directory = (page_directory_t *)pmm_alloc_block();
   if (!page_directory)
   {
     pmm_free_block(default_page_table);
-    pmm_free_block(kernel_page_table);
+    pmm_free_block(kernel_page_table1);
+    pmm_free_block(kernel_page_table2);
     return;
   }
 
   memset(page_directory, 0, sizeof(page_directory_t));
   page_directory->entries[1023] = (uint32)page_directory | 0x3; // 0x3 - PRESENT + WRITABLE
 
-  pde *kernel_entry = &(page_directory->entries[PAGE_DIRECTORY_INDEX(0x80000000)]);
-  pde_add_attribute(kernel_entry, PDE_PRESENT);
-  pde_add_attribute(kernel_entry, PDE_WRITABLE);
-  pde_add_attribute(kernel_entry, PDE_DONT_UNMAP);
-  pde_set_frame(kernel_entry, (physical_addr)kernel_page_table);
+  // there is no specific reason as to why the order is reversed
+  pde* kernel_entry2 = &(page_directory->entries[PAGE_DIRECTORY_INDEX(0x80400000)]);
+  pde_add_attribute(kernel_entry2, PDE_PRESENT);
+  pde_add_attribute(kernel_entry2, PDE_WRITABLE);
+  pde_add_attribute(kernel_entry2, PDE_DONT_UNMAP);
+  pde_set_frame(kernel_entry2, (physical_addr)kernel_page_table2);
+
+  pde *kernel_entry1 = &(page_directory->entries[PAGE_DIRECTORY_INDEX(0x80000000)]);
+  pde_add_attribute(kernel_entry1, PDE_PRESENT);
+  pde_add_attribute(kernel_entry1, PDE_WRITABLE);
+  pde_add_attribute(kernel_entry1, PDE_DONT_UNMAP);
+  pde_set_frame(kernel_entry1, (physical_addr)kernel_page_table1);
 
   pde *default_entry = &(page_directory->entries[PAGE_DIRECTORY_INDEX(0x00000000)]);
   pde_add_attribute(default_entry, PDE_PRESENT);
   pde_add_attribute(default_entry, PDE_PRESENT);
   pde_add_attribute(default_entry, PDE_DONT_UNMAP);
   pde_add_attribute(default_entry, (physical_addr)default_page_table);
+
 
   register_interrupt_handler(PAGE_FAULT_VECTOR, page_fault_handler);
   // vmm_switch_page_directory(page_directory);
@@ -281,8 +313,8 @@ void init_vmm(uint32 num_of_cores)
   heap_release_lock();
   current_directories[0] = page_directory;
 
-  init_hhdm(0xFFFFFFFF - 0x80000000, virtual); // higher half
-  hhdm_deinit_region(0x80000000, virtual - 0x80000000);
+  init_hhdm(0xFFFFFFFF - 0x80000000, addr); // higher half
+  hhdm_deinit_region(0x80000000, addr - 0x80000000);
 }
 
 void *vmm_virtual_to_physical(void *virtual)

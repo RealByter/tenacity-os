@@ -43,6 +43,9 @@ void init_hhdm(uint32 size, virtual_addr bitmap)
     set_bit(hhdm_bitmap, i);
     hhdm_used_pages++;
   }
+  printf("lock addr: %x\n", &hhdm_lock);
+  asm volatile("jmp printaddr");
+  asm volatile("printaddr:");
 }
 
 void hhdm_deinit_region(virtual_addr base, uint32 size)
@@ -217,7 +220,6 @@ uint32 hhdm_test_lock()
 
 void hhdm_acquire_lock()
 {
-  
   acquire_spinlock(&hhdm_lock);
 }
 

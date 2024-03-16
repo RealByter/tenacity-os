@@ -91,7 +91,7 @@ heap_block_t *allocate_new_block(uint32 size)
   {
     return NULL;
   }
-  printf("new_block: %x\n", new_block);
+
   new_block->metadata.used = USED;
   new_block->metadata.size = size;
   new_block->data = (uint8 *)new_block + sizeof(heap_block_t);
@@ -120,7 +120,6 @@ void *malloc(uint32 size)
     head_block->next = NULL;
     head_block->prev = NULL;
     head_block->data = (uint8 *)head_block + sizeof(heap_block_t);
-    heap_print_blocks();
     return head_block->data;
   }
   else
@@ -133,12 +132,10 @@ void *malloc(uint32 size)
       {
         return NULL;
       }
-      heap_print_blocks();
       return new_block->data;
     }
     else
     {
-      heap_print_blocks();
       return worst->data;
     }
   }
@@ -184,7 +181,6 @@ void free(void *ptr)
       next_block->next->prev = heap_block;
     }
   }
-  heap_print_blocks();
 }
 
 void heap_print_blocks()
