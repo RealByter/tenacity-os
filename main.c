@@ -171,12 +171,13 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // welcome_screen();
 
   init_system_api();
-  activate_timer();
+  // activate_timer();
   // lapic_initialize_cores(num_of_cores);
   install_tss();
 
   // uint8 proc[13000];
   // ide_read(0xA00000, 13000, proc);
+  // printf("after\n");
   ext2_init();
   // sint32 fd = vfs_open_file("proc", "w");
   // vfs_write_file(fd, proc, 13000);
