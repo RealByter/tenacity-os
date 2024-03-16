@@ -136,7 +136,7 @@ void ext2_firstInit()
   create_directory("", "/");
 }
 
-uint32 getInodeData(inode_t inode)
+uint32 get_inode_data(inode_t inode)
 {
   uint32 size = inode.size;
   uint32 data = malloc(size);
@@ -267,15 +267,6 @@ uint8 write_inode_data(inode_t *inode, uint32 inode_num, uint32 size, uint32 dat
   return 0;
 }
 
-void write_inode(uint32 inode_number, const inode_t *inode)
-{
-  uint8 inode_bit = test_bit(inode_bitmap, inode_number);
-
-  if (!inode_bit)
-    return;
-  ide_write(gd.inode_table + inode_number * sizeof(inode_t), sizeof(inode_t), inode);
-}
-
 uint32 complete_block(uint32 block_num, uint32 data_in_last_block, uint32 data_size, uint32 data)
 {
   uint32 remaining_space = BLOCK_SIZE - data_in_last_block;
@@ -395,24 +386,6 @@ sint32 get_inode_number_by_path(const char *path)
       {
         return INODE_NOT_FOUND;
       }
-      // {
-      //   if(strcont(next_token,"/'\""))
-      //   {
-      //     return INVALID_NAME;
-      //   }
-
-      //   uint32 file_inode_num = create_file_inode();
-      //   dirent_t directory_entry;
-      //   directory_entry.inode = file_inode_num;
-      //   directory_entry.dirent_size = sizeof(dirent_t) + strlen(token);
-      //   directory_entry.name_len = strlen(token);
-      //   directory_entry.type = EXT2_FT_FILE;
-      //   strcpy(directory_entry.name, token);
-      //   directory_entry.name[directory_entry.name_len] = 0;
-      //   append_inode_data(current_inode_number, directory_entry.dirent_size, &directory_entry);
-
-      //   return file_inode_num;
-      // }
     }
     // Move to the next level
     current_inode_number = target_inode_number;
@@ -426,7 +399,7 @@ sint32 get_inode_number_by_path(const char *path)
 // Function to search for a directory entry by name within a directory's inode
 sint32 search_directory_entry(const inode_t *directory_inode, const char *name)
 {
-  char *data = getInodeData(*directory_inode);
+  char *data = get_inode_data(*directory_inode);
   char *currentData = data;
   uint32 size = 0;
   while (size < directory_inode->size)
@@ -507,24 +480,6 @@ sint32 create_directory(const char *parent_path, const char *folder_name)
   }
 
   return folder_number;
-}
-
-void printDirectories(uint32 inode_number)
-{
-  inode_t inode;
-  uint8 error = get_inode(inode_number, &inode);
-  char *data = getInodeData(inode);
-  char *currentData = data;
-  uint32 size = 0;
-  while (size < inode.size)
-  {
-    dirent_t *entry = currentData;
-    serial_write(SERIAL_COM1_BASE, entry->name, strlen(entry->name));
-    printf("name: %s, inode: %d\n", entry->name, entry->inode);
-    size += entry->dirent_size;
-    currentData += entry->dirent_size;
-  }
-  free(data);
 }
 
 sint32 create_file(const char *parent_path, const char *file_name)
@@ -633,7 +588,7 @@ uint8 delete_from_folder(const char *parent_path, const char *name)
   {
     INODE_NOT_FOUND;
   }
-  char *parent_data = getInodeData(parent_inode);
+  char *parent_data = get_inode_data(parent_inode);
   char *current_data = parent_data;
   dirent_t current_entry = *((dirent_t *)parent_data);
 
@@ -679,7 +634,7 @@ void delete_directory_recursive(uint32 parent_inode_number)
   {
     return;
   }
-  char *data = getInodeData(parent_inode);
+  char *data = get_inode_data(parent_inode);
   char *current_data = data;
   uint32 size = 0;
 
@@ -735,56 +690,6 @@ sint32 change_directory(const char *dir_path)
   }
 }
 
-sint32 write_to_file(const char *file_path, uint32 data, uint32 size)
-{
-  sint32 inode_number = get_inode_number_by_path(file_path);
-  if (inode_number < 0)
-  {
-    return inode_number;
-  }
-
-  inode_t inode;
-  uint8 error = get_inode(inode_number, &inode);
-  if (error)
-  {
-    return GENERAL_ERROR;
-  }
-
-  if (inode.mode == FOLDER_MODE)
-  {
-    return INCORRECT_TYPE;
-  }
-
-  write_inode_data(&inode, inode_number, size, data);
-
-  return OPERATION_SUCCESSFULL;
-}
-
-sint32 get_file_content(const char *file_path)
-{
-  sint32 inode_number = get_inode_number_by_path(file_path);
-  if (inode_number < 0)
-  {
-    return inode_number;
-  }
-
-  inode_t inode;
-  uint8 error = get_inode(inode_number, &inode);
-  if (error)
-  {
-    return GENERAL_ERROR;
-  }
-  if (inode.mode == FOLDER_MODE)
-  {
-    return INCORRECT_TYPE;
-  }
-
-  uint8 *inode_data = getInodeData(inode);
-  printf("remember to delete later\n");
-  inode_data[inode.size] = 0; // we read the bytes, not a string. meaning that there isn't any null terminator
-  return inode_data;
-}
-
 void print_current_directory()
 {
   inode_t inode;
@@ -793,7 +698,7 @@ void print_current_directory()
   {
     return;
   }
-  char *data = getInodeData(inode);
+  char *data = get_inode_data(inode);
   char *currentData = data;
   uint8 first = 1;
   uint32 size = 0;
@@ -822,66 +727,6 @@ void print_current_directory()
 
   free(data);
   printf("\n");
-}
-
-sint32 copy_file(const char *source_file_path, const char *destination_parent_path, const char *destination_file_name)
-{
-  if (strcont(destination_file_name, "/'\""))
-  {
-    return INVALID_NAME;
-  }
-
-  sint32 source_inode_number = get_inode_number_by_path(source_file_path);
-  if (source_inode_number < 0)
-  {
-    return source_inode_number;
-  }
-
-  inode_t source_inode;
-  uint8 error = get_inode(source_inode_number, &source_inode);
-  if (error)
-  {
-    return GENERAL_ERROR;
-  }
-  if (source_inode.mode == FOLDER_MODE)
-  {
-    return INCORRECT_TYPE;
-  }
-
-  sint32 parent_inode_number = 0;
-  parent_inode_number = get_inode_number_by_path(destination_parent_path);
-  if (parent_inode_number == INODE_NOT_FOUND || parent_inode_number == NOT_FULL_PATH)
-  {
-    return DIRECTORY_NOT_CREATED;
-  }
-
-  inode_t parent_inode;
-  error = get_inode(parent_inode_number, &parent_inode);
-  if (error)
-  {
-    return GENERAL_ERROR;
-  }
-  if (search_directory_entry(&parent_inode, destination_file_name) != INODE_NOT_FOUND)
-  {
-    return ALREADY_EXISTS;
-  }
-
-  uint32 destination_inode_number = create_inode(source_inode);
-  sint32 original_data = get_file_content(source_file_path); // im using this instead of getInodeData because for some reason when i get the object from the inode pointer, the first direct block pointer is reset to 0
-  // write_inode_data(destination_inode_number, source_inode.size, original_data);
-  printf("Copy is obselete\n");
-  free(original_data);
-
-  dirent_t directory_entry;
-  directory_entry.inode = destination_inode_number;
-  directory_entry.dirent_size = sizeof(dirent_t) + strlen(destination_file_name);
-  directory_entry.name_len = strlen(destination_file_name);
-  directory_entry.type = EXT2_FT_FILE;
-  strcpy(directory_entry.name, destination_file_name);
-  directory_entry.name[directory_entry.name_len] = 0;
-  append_inode_data(parent_inode_number, directory_entry.dirent_size, &directory_entry);
-
-  return destination_inode_number;
 }
 
 sint8 Open(char *file_path, PFILE file, const char *mode)
@@ -966,7 +811,7 @@ sint32 Read(void *file_data, uint8 *buffer, uint32 count)
   {
     bytes_read = bytes_remaining < 0 ? 0 : bytes_remaining; // prevent negative
   }
-  uint32 content = getInodeData(data->inode); // todo: read only n amount of bytes
+  uint32 content = get_inode_data(data->inode); // todo: read only n amount of bytes
   memcpy(buffer, content + data->offset, bytes_read);
   free(content);
 
@@ -984,7 +829,7 @@ sint32 Write(void *file_data, uint8 *buffer, uint32 count)
   }
 
   uint32 new_content = malloc(size_to_allocate);
-  uint32 old_content = getInodeData(data->inode);
+  uint32 old_content = get_inode_data(data->inode);
 
   if (data->offset)
   {
@@ -1026,7 +871,7 @@ sint32 Seek(void *file_data, uint32 offset, uint8 whence)
   if (data->offset >= data->inode.size)
   {
     uint32 new_content = malloc(offset);
-    uint32 old_content = getInodeData(data->inode);
+    uint32 old_content = get_inode_data(data->inode);
 
     memcpy(new_content, old_content, data->inode.size);
     memset(new_content + data->inode.size, 0x00, data->offset + 1 - data->inode.size);
