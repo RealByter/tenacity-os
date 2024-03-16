@@ -19,7 +19,7 @@ uint32 id_counter = 0;
 process_t *terminated_process_list = NULL;
 uint32 terminated_process_list_lock = 0;
 
-process_t *process_list = NULL;
+process_t **process_lists = NULL;
 uint32 process_list_lock = 0;
 
 process_t *idle_process = NULL;
@@ -51,8 +51,10 @@ uint32 handle_ipi_schedule()
 
 extern uint32 idle_process_addr;
 
+uint32 initialization_lock = 0;
 void initialize_multiprocessing()
 {
+  acquire_spinlock(&initialization_lock);
   heap_acquire_lock();
   process_t *main_process = malloc(sizeof(process_t));
   heap_release_lock();
@@ -74,6 +76,13 @@ void initialize_multiprocessing()
     heap_release_lock();
   }
   current_processes[get_core_id()] = main_process;
+
+  if (process_lists == NULL)
+  {
+    heap_acquire_lock();
+    process_lists = malloc(sizeof(process_t *) * lapic_get_cores_num());
+    heap_release_lock();
+  }
 
   if (idle_process == NULL)
   {
@@ -105,6 +114,7 @@ void initialize_multiprocessing()
   {
     scheduling_activated++;
   }
+  release_spinlock(&initialization_lock);
 }
 
 process_t *pop_process_from_beginning(process_t **head)
@@ -230,11 +240,11 @@ process_t *process_next_process(uint32 core_id)
     {
       current_processes[core_id]->status = READY;
       current_processes[core_id]->priority = current_processes[core_id]->initial_priority;
-      push_process(&process_list, current_processes[core_id]);
+      push_process(&process_lists[core_id], current_processes[core_id]);
     }
   }
 
-  process_t *temp = process_list;
+  process_t *temp = process_lists[core_id];
   process_t *next_process = temp;
   while (temp != NULL)
   {
@@ -248,7 +258,7 @@ process_t *process_next_process(uint32 core_id)
 
   if (next_process != NULL)
   {
-    delete_process(&process_list, next_process);
+    delete_process(&process_lists[core_id], next_process);
     return next_process;
   }
   else
@@ -276,7 +286,6 @@ void cleanup_terminated_processes()
         vmm_free_physical_from_directory();
         vmm_scheduler_switch_page_directory(prev_page_directory);
       }
-
       hhdm_free_page(temp->initial_kernel_stack);
       hhdm_free_page(temp->page_directory);
       free(temp);
@@ -292,7 +301,7 @@ void cleanup_terminated_processes()
 void age_processes()
 {
   acquire_spinlock(&process_list_lock);
-  process_t *temp = process_list;
+  process_t *temp = process_lists[get_core_id()];
   while (temp != NULL)
   {
     temp->priority = temp->priority == 0 ? 0 : temp->priority - 1;
@@ -316,8 +325,7 @@ process_t *schedule()
   if (current_processes[core_id]->id == next_process->id)
     next_process = NULL;
 
-  if (core_id == 0)
-    age_processes();
+  age_processes();
   return next_process;
 }
 
@@ -391,9 +399,9 @@ uint32 create_process(char *process_name)
 
   /* close file and return process ID */
   vfs_close_file(fd);
-  acquire_spinlock(&process_list_lock);
-  push_process(&process_list, process);
-  release_spinlock(&process_list_lock);
+  // acquire_spinlock(&process_list_lock);
+  push_process(&process_lists[get_core_id()], process);
+  // release_spinlock(&process_list_lock);
   return process->id;
 }
 
@@ -442,9 +450,9 @@ uint32 create_task(void *function, uint8 priority, uint32 argc, ...)
   context->eflags = 0x202;
   process->kernel_stack = (uint32)context;
 
-  acquire_spinlock(&process_list_lock);
-  push_process(&process_list, process);
-  release_spinlock(&process_list_lock);
+  // acquire_spinlock(&process_list_lock);
+  push_process(&process_lists[get_core_id()], process);
+  // release_spinlock(&process_list_lock);
   return process->id;
 }
 

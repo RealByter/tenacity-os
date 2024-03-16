@@ -32,7 +32,6 @@ uint32 page_fault_handler(registers_t *r)
   if (!r->err_code || r->err_code == 2 || r->err_code == 4 || r->err_code == 6) // read/write to non-present page
   {
     printf("allocating a page in page fault handler for %x\n", fault_addr);
-    page_directory_t *page_directory = vmm_get_current_directory();
     physical_addr page_block = pmm_alloc_block();
     if (!page_block)
     {
@@ -61,7 +60,6 @@ uint8 vmm_scheduler_switch_page_directory(physical_addr directory)
   {
     return 0;
   }
-
   if (current_directories[get_core_id()] != NULL)
   {
     page_directory_t *virtual = hhdm_assign_page(directory);
@@ -100,9 +98,7 @@ uint8 vmm_switch_page_directory(physical_addr directory)
 void vmm_flush_tlb_entry(virtual_addr addr)
 {
   asm volatile(
-      "cli\n\t"
-      "invlpg %[addr]\n\t"
-      "sti\n\t"
+      "invlpg %[addr]"
       :
       : [addr] "m"(addr));
 }
@@ -116,7 +112,9 @@ void vmm_send_mapping_package(virtual_addr virt, uint32 *addr, uint32 entry)
   {
     if (i != core_id && lapic_get_ap_state(i))
     {
+      heap_acquire_lock();
       IPI_map_page *package = malloc(sizeof(IPI_map_page));
+      heap_release_lock();
       package->addr = addr;
       package->entry = entry;
       package->virt = virt;
@@ -224,13 +222,12 @@ void init_vmm(uint32 num_of_cores)
     return;
   }
 
-  page_table_t *kernel_page_table2 = (page_table_t*)pmm_alloc_block();
-  if(!kernel_page_table2)
+  page_table_t *kernel_page_table2 = (page_table_t *)pmm_alloc_block();
+  if (!kernel_page_table2)
   {
     pmm_free_block(default_page_table);
     pmm_free_block(kernel_page_table1);
   }
-  
 
   memset(default_page_table, 0, sizeof(page_table_t));
   memset(kernel_page_table1, 0, sizeof(page_table_t));
@@ -260,8 +257,8 @@ void init_vmm(uint32 num_of_cores)
     pte_set_frame(&page, addr);
     kernel_page_table1->entries[PAGE_TABLE_INDEX(addr)] = page;
   }
-  
-  for(uint32 i = 0; i < PAGES_PER_TABLE; i++, addr += PAGE_SIZE)
+
+  for (uint32 i = 0; i < PAGES_PER_TABLE; i++, addr += PAGE_SIZE)
   {
     pte page;
     memset(&page, 0, sizeof(pte));
@@ -285,7 +282,7 @@ void init_vmm(uint32 num_of_cores)
   page_directory->entries[1023] = (uint32)page_directory | 0x3; // 0x3 - PRESENT + WRITABLE
 
   // there is no specific reason as to why the order is reversed
-  pde* kernel_entry2 = &(page_directory->entries[PAGE_DIRECTORY_INDEX(0x80400000)]);
+  pde *kernel_entry2 = &(page_directory->entries[PAGE_DIRECTORY_INDEX(0x80400000)]);
   pde_add_attribute(kernel_entry2, PDE_PRESENT);
   pde_add_attribute(kernel_entry2, PDE_WRITABLE);
   pde_add_attribute(kernel_entry2, PDE_DONT_UNMAP);
@@ -302,7 +299,6 @@ void init_vmm(uint32 num_of_cores)
   pde_add_attribute(default_entry, PDE_PRESENT);
   pde_add_attribute(default_entry, PDE_DONT_UNMAP);
   pde_add_attribute(default_entry, (physical_addr)default_page_table);
-
 
   register_interrupt_handler(PAGE_FAULT_VECTOR, page_fault_handler);
   // vmm_switch_page_directory(page_directory);
