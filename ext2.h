@@ -51,30 +51,30 @@ typedef struct inode
 
 typedef struct superblock
 {
-  uint32 inodesCount;
+  uint32 inodes_count;
   uint32 blocksCount;
-  uint32 rBlocksCount;
-  uint32 freeBlocksCount;
-  uint32 freeInodesCount;
-  uint32 firstDataBlock;
-  uint8 blockSize;
-  uint8 fragmentSize;
-  uint32 blocksPerGroup;
-  uint32 fragsPerGroup;
-  uint32 inodesPerGroup;
+  uint32 rblocks_count;
+  uint32 free_blocks_count;
+  uint32 free_inodes_count;
+  uint32 first_data_block;
+  uint8 block_size;
+  uint8 fragment_size;
+  uint32 blocks_per_group;
+  uint32 frags_per_group;
+  uint32 inodes_per_group;
   uint16 magic;
   uint16 state;
-  uint16 blockGroupNum;
+  uint16 block_group_num;
 } __attribute__((packed)) superblock_t;
 
 typedef struct
 {
-  uint32 blockBitmap;
-  uint32 inodeBitmap;
-  uint32 inodeTable;
-  uint16 freeBlocksCount;
-  uint16 freeInodesCount;
-  uint16 usedDirsCount;
+  uint32 block_bitmap;
+  uint32 inode_bitmap;
+  uint32 inode_table;
+  uint16 free_blocks_count;
+  uint16 free_inodes_count;
+  uint16 used_dirs_count;
   uint16 pad[7];
 } __attribute__((packed)) group_descriptor_t;
 
@@ -87,42 +87,6 @@ typedef struct dirent
   uint8 name[32];
 } __attribute__((packed)) dirent_t;
 
-void parseGroupDescriptor(uint32 block_group);
-
-uint32 find_free_bit(unsigned char *bitmap, uint32 size);
-uint8 get_bit(uint32 address, unsigned char *bitmap);
-void mark_bit(uint32 address, unsigned char *bitmap, uint8 state);
-
-uint32 create_inode(inode_t inode_data);
-void free_inode(uint32 inode_number);
-uint8 delete_from_folder(const char *parent_path, const char *name);
-uint32 create_folder_inode();
-uint32 create_file_inode();
-uint8 get_inode(uint32 inode_number, inode_t* inode);
-void write_inode(uint32 inode_number, const inode_t *inode);
-uint8 write_inode_data(inode_t* inode, uint32 inode_number, uint32 size, uint32 data);
-uint8 append_inode_data(uint32 inode_number, uint32 new_data_size, uint32 data);
-sint32 get_inode_number_by_path(const char *path);
-uint32 getInodeData(inode_t inode);
-
-sint32 create_directory(const char *parent_path, const char *folder_name);
-sint32 search_directory_entry(const inode_t *directory_inode, const char *name);
-sint32 change_directory(const char *dir_path);
-void delete_directory_recursive(uint32 parent_inode_number);
-void printDirectories(uint32 inode_number);
-void print_current_directory();
-
-sint32 create_file(const char *parent_path, const char *file_name);
-sint32 write_to_file(const char* file_path, uint32 data, uint32 size);
-sint32 get_file_content(const char* file_path);
-sint32 copy_file(const char* source_file_path, const char* destination_parent_path, const char* destination_file_name);
-
-uint32 allocate_block();
-void deallocate_block(uint32 address);
-uint32 write_to_pointers(uint32 data, uint32 size, uint32 *pointers, uint32 pointers_count);
-uint32 complete_block(uint32 block_num, uint32 data_in_last_block, uint32 data_size, uint32 data);
-
 void ext2_init();
-void ext2_firstInit();
 
 #endif /* INCLUDE_EXT2_H */

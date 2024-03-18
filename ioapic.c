@@ -80,7 +80,7 @@ void parse_madt(uint32 madt_ptr)
   }
 }
 
-void init_ioapic()
+uint32 init_ioapic()
 {
   rsdp_t *rsdp = findRSDP();
   madt_t *madt = findMADT(rsdp->rsdt_addr);
@@ -89,6 +89,7 @@ void init_ioapic()
   // printf("%d, %d, %d;", ioapic_ptr, lapic_ptr, numcore);
   ioregsel = (volatile uint32 *)(ioapic_ptr + IOREGSEL);
   ioregwin = (volatile uint32 *)(ioapic_ptr + IOREGWIN);
+  return numcore;
 }
 
 void ioapic_write(uint32 index, uint32 low, uint32 high)

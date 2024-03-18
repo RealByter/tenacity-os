@@ -10,19 +10,14 @@
 #include "elf.h"
 #include "hhdm.h"
 #include "gdt.h"
-
-thread_control_block_t *current_tasks_TCB[NUM_OF_CORES]; // Each index corresponds to a core id
-thread_control_block_t *first_high_priority_task_TCB;
-thread_control_block_t *first_low_priority_task_TCB;
-// thread_control_block_t **current_low_task_TCB = 0;
-// thread_control_block_t **current_high_task_TCB = 0;
+#include "spinlock.h"
 
 uint8 scheduling_activated = 0;
-IPI_data ipi_buffer[NUM_OF_CORES];
-process_t *process_list;
-process_t *current_process;
+process_t **current_processes = NULL;
 uint32 id_counter = 0;
 process_t *terminated_process_list = 0;
+
+process_t *process_list = NULL;
 
 void task_start_up_function(void (*function)(void), uint32 argc, ...)
 {
@@ -34,32 +29,52 @@ void task_start_up_function(void (*function)(void), uint32 argc, ...)
   function();
   // TODO: call the terminate syscall
   // current_tasks_TCB[get_core_id()]->status = DEAD;
-  current_process->status = DEAD;
+  current_processes[get_core_id()]->status = DEAD;
   while (1)
     ;
 }
 
 uint32 handle_ipi_schedule()
 {
-  if (ipi_buffer[get_core_id()].type == IPI_SWITCH_TASK)
+  if (ipi_buffer[get_core_id()].type == IPI_SWITCH_PROCESS)
   {
-    ipi_buffer[get_core_id()].done = 1;
+    ipi_buffer[get_core_id()].pending = 0;
     return ipi_buffer[get_core_id()].data;
   }
 }
 
 void initialize_multiprocessing()
 {
+  heap_acquire_lock();
   process_t *main_process = malloc(sizeof(process_t));
+  heap_release_lock();
   memset(main_process, 0x00, sizeof(process_t));
   main_process->page_directory_physical = vmm_get_current_directory();
+  hhdm_acquire_lock();
   main_process->page_directory = hhdm_assign_page(main_process->page_directory_physical);
+  hhdm_release_lock();
   main_process->id = ++id_counter;
-  main_process->priority = LOW_PRIORITY;
+  main_process->initial_priority = 10;
+  main_process->priority = main_process->initial_priority;
   main_process->type = KERNEL_SPACE;
   main_process->status = RUNNING;
-  current_process = main_process;
-  scheduling_activated++;
+  if (current_processes == NULL)
+  {
+    heap_acquire_lock();
+    current_processes = malloc(sizeof(process_t *) * lapic_get_cores_num());
+    heap_release_lock();
+  }
+  printf_acquire_lock();
+  printf("current_processes: %x\n", current_processes);
+  current_processes[get_core_id()] = main_process;
+  printf("core process: %x:%d;%d\n", &current_processes[get_core_id()], get_core_id(), current_processes[get_core_id()]->id);
+  printf_release_lock();
+  if (get_core_id() == 0)
+  {
+    scheduling_activated++;
+  }
+  asm volatile("jmp breakhere");
+  asm volatile("breakhere:");
 }
 
 process_t *pop_process_from_beginning(process_t **head)
@@ -67,7 +82,7 @@ process_t *pop_process_from_beginning(process_t **head)
   if (*head == NULL)
   {
     // return current_tasks_TCB[get_core_id()];
-    return current_process;
+    return NULL;
   }
 
   process_t *temp = *head;
@@ -80,7 +95,6 @@ process_t *pop_process_from_end(process_t **head)
 {
   process_t *end = *head;
   process_t *prev = NULL;
-  printf("before crash\n");
   while (end->next != NULL)
   {
     prev = end;
@@ -123,6 +137,7 @@ process_t *delete_process(process_t **head, process_t *task)
 
 void push_process(process_t **head, process_t *process)
 {
+  process->next = NULL;
   if (*head == NULL)
   {
     *head = process;
@@ -130,10 +145,15 @@ void push_process(process_t **head, process_t *process)
   }
 
   process_t *current = *head;
+  // printf("going through:");
+  // printf("%d,", current->id);
   while (current->next != NULL)
   {
     current = current->next;
+    // printf("%d,", current->id);
   }
+  // printf("\n");
+  // printf("adding: %d\n", process->id);
   current->next = process;
 }
 
@@ -196,33 +216,53 @@ uint32 get_core_id()
 //   return next_task;
 // }
 
+process_t *process_next_process(uint32 core_id)
+{
+  if (current_processes[core_id]->status == DEAD)
+  {
+    push_process(&terminated_process_list, current_processes[core_id]);
+  }
+  else
+  {
+    current_processes[core_id]->status = READY;
+    current_processes[core_id]->priority = current_processes[core_id]->initial_priority;
+    push_process(&process_list, current_processes[core_id]);
+  }
+
+  process_t *temp = process_list;
+  process_t *next_process = temp;
+  while (temp != NULL)
+  {
+    if (temp->priority < next_process->priority)
+    {
+      next_process = temp;
+    }
+    else
+    {
+      temp->priority = temp->priority == 0 ? 0 : temp->priority - 1;
+    }
+
+    temp = temp->next;
+  }
+
+  if (next_process == NULL)
+  {
+    current_processes[core_id]->status = RUNNING;
+    delete_process(&process_list, current_processes[core_id]);
+  }
+  else
+  {
+    delete_process(&process_list, next_process);
+  }
+
+  return next_process;
+}
+
 page_directory_t *prev_page_directory = NULL;
 
-uint32 schedule()
+void free_terminated_processes()
 {
-  ticks++;
-  if (!scheduling_activated)
-    return 0;
-  // printf("id:%d;", current_tasks_TCB[BSP_ID]->id);
-  // printf("rtasks: ");
-  // thread_control_block_t* current_task_to_print = first_high_priority_task_TCB;
-  // while (current_task_to_print != NULL)
-  // {
-  //   printf("%d, ", current_task_to_print->id);
-  //   current_task_to_print = current_task_to_print->next_task;
-  // }
-  // printf("; ");
-  // do
-  // {
-  //   __asm__ __volatile__("pause" : : : "memory");
-  // } while (lapic_read_reg(LAPIC_ICR_LOW) & (1 << 12)); // wait for delivery
-
-  // lapic_write_reg(LAPIC_ICR_HIGH, 1 << 24);
-  // lapic_write_reg(LAPIC_ICR_LOW, 0x00000022);
-
-  // clean terminated tasks
-  process_t *temp;
-
+  process_t *temp = NULL;
   while (terminated_process_list != NULL)
   {
     temp = terminated_process_list;
@@ -231,59 +271,77 @@ uint32 schedule()
     if (temp->type == USER_SPACE)
     {
       prev_page_directory = vmm_get_current_directory();
-      vmm_switch_page_directory(temp->page_directory_physical);
+      vmm_scheduler_switch_page_directory(temp->page_directory_physical);
       vmm_free_physical_from_directory();
-      vmm_switch_page_directory(prev_page_directory);
+      vmm_scheduler_switch_page_directory(prev_page_directory);
     }
-
-    // {
 
     hhdm_free_page(temp->initial_kernel_stack);
     hhdm_free_page(temp->page_directory);
-    // }
-    // else
-    // {
-    //   // TODO: implement
-    // }
     free(temp);
   }
+}
 
-  // thread_control_block_t *next_BSP_task = process_next_task(BSP_ID);
+uint32 schedule()
+{
+  ticks++;
+  if (!scheduling_activated)
+    return 0;
 
-  // if (scheduling_activated != NUM_OF_CORES)
-  // {
-  // return next_BSP_task;
-  // }
-
-  if (current_process->status == DEAD)
+  // clean terminated tasks
+  if (terminated_process_list != NULL)
   {
-    push_process(&terminated_process_list, current_process);
+    uint32 hhdm_state = hhdm_test_lock();
+    if (!hhdm_state)
+    {
+      uint32 heap_state = heap_test_lock();
+      if (!heap_state)
+      {
+        free_terminated_processes();
+        heap_release_lock();
+      }
+      hhdm_release_lock();
+    }
   }
-  else
+
+  // make sure all cores replaced their current process
+  uint32 num_of_cores = lapic_get_cores_num();
+  uint32 core_id = get_core_id();
+  for (uint32 i = 0; i < num_of_cores; i++)
   {
-    current_process->status = READY;
-    push_process(&process_list, current_process);
+    if (i == get_core_id())
+    {
+      continue;
+    }
+    acquire_spinlock(&(ipi_buffer[i].pending));
   }
 
-  process_t *next_process = pop_process_from_beginning(&process_list);
-  return next_process;
+  process_t *bsp_next_process = process_next_process(0);
+  process_t *next_process = NULL;
+  for (uint32 i = 0; i < num_of_cores; i++)
+  {
+    if (!lapic_get_ap_state(i))
+    {
+      continue;
+    }
+    if (i == core_id)
+    {
+      continue;
+    }
 
-  // for(uint8 i = BSP_ID + 1; i < NUM_OF_CORES; i++)
-  // {
-  //   thread_control_block_t* next_AP_task = process_next_task(i);
-  //   ipi_buffer[i].data = (void*)next_AP_task;
-  //   ipi_buffer[i].type = IPI_SWITCH_TASK;
-  //   ipi_buffer[i].done = 0;
+    next_process = process_next_process(i);
+    if (next_process == NULL)
+    {
+      continue;
+    }
 
-  //   lapic_write_reg(LAPIC_ICR_HIGH, i << 24);
-  //   lapic_write_reg(LAPIC_ICR_LOW, 0xFF);
-  //   do
-  //   {
-  //     asm volatile("pause" : : : "memory");
-  //   } while(!(ipi_buffer[i].done));
-  // }
+    ipi_buffer[i].type = IPI_SWITCH_PROCESS;
+    ipi_buffer[i].data = next_process;
+    lapic_send_ipi(i);
+  }
 
-  // return next_BSP_task;
+  // printf("id: %d\n", bsp_next_process->id);
+  return bsp_next_process;
 }
 
 // void yield(thread_control_block_t *task, uint8 core_id)
@@ -322,7 +380,6 @@ uint32 create_process(char *process_name)
   process_t *process = malloc(sizeof(process_t));
   memset(process, 0x00, sizeof(process_t));
   thread_t *main_thread = 0;
-  uint8 *memory = 0;
   uint8 buf[100];
 
   address_space = vmm_create_address_space();
@@ -358,7 +415,8 @@ uint32 create_process(char *process_name)
   process->id = ++id_counter;
   process->page_directory_physical = vmm_virtual_to_physical(address_space);
   process->page_directory = address_space;
-  process->priority = 1;
+  process->initial_priority = 10; // user tasks have the lowest priority
+  process->priority = process->initial_priority;
   process->status = READY;
   process->initial_kernel_stack = hhdm_alloc_page();
   memset(process->initial_kernel_stack, 0x00, 4096);
@@ -403,7 +461,8 @@ uint32 create_task(void *function, uint8 priority, uint32 argc, ...)
   process->id = ++id_counter;
   process->page_directory_physical = vmm_virtual_to_physical(address_space);
   process->page_directory = address_space;
-  process->priority = 1;
+  process->initial_priority = priority;
+  process->priority = process->initial_priority;
   process->status = READY;
   process->initial_kernel_stack = hhdm_alloc_page();
   memset(process->initial_kernel_stack, 0x00, 4096);
@@ -431,7 +490,7 @@ uint32 create_task(void *function, uint8 priority, uint32 argc, ...)
 
 void terminate_process()
 {
-  current_process->status = DEAD;
+  current_processes[get_core_id()]->status = DEAD;
   while (1)
     ;
 }

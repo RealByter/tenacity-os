@@ -33,6 +33,6 @@ extern void fb_write_char(char character);
 void fb_delete_char();
 void fb_cursor_back();
 void fb_cursor_forward();
-void fb_map_to_virtual(page_directory_t* directory);
+void fb_map_to_virtual();
 
 #endif 

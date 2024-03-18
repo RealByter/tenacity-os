@@ -6,9 +6,11 @@
 [extern get_core_id]
 [extern fb_write_char]
 [extern schedule]
-[extern current_process]
+[extern current_processes]
 [extern vmm_switch_page_directory]
-[extern tss]
+[extern tss_list]
+[extern ipi_handler]
+[extern ipi_buffer]
 
 ; Common ISR code
 isr_common_stub:
@@ -37,7 +39,6 @@ irq_common_stub:
     ; cmp eax, 0
     ; je skip
     
-skip:
     mov ebx, [LAPIC_BASE_ADDRESS]
     mov [ebx+0xB0], dword 0
     popad
@@ -325,44 +326,58 @@ isr31:
     push dword 31
     jmp isr_common_stub
 
-; IRQ handlers
-irq0:
-	; error code and vector number
-    push dword 0
-    push dword 32
-
-    ; save the context
-    pushad
-
-    ; call the schedule function
-    push esp
+perform_context_switch:
+    push eax
     cld
-    call schedule
-    pop ebx
-
-    ; later here is where you get the core id
+    call get_core_id
+    mov ebp, eax
+    pop eax
 
     ; save the previous task
     ; get the correct current process
-    mov edi, [current_process]
+    jmp issues
+    issues:
+    ; mov edi, eax
+    ; mov eax, 4
+    ; mul ebp
+    ; add eax, current_processes
+    ; xchg eax, edi
+    mov edi, [current_processes]
+    mov edi, [edi + ebp * 4]
+    ; pop eax
     mov [edi], esp ; save the kernel stack
 
     mov esi, eax ; transfer the next process to esi
-    mov [current_process], esi ; put the next process in the current process
+    mov edx, [current_processes]
+    push eax
+    mov eax, 4
+    push edx
+    mul ebp
+    pop edx
+    add edx, eax
+    pop eax
+    mov [edx], esi
+    ; mov [edx + ebp * 4], esi ; put the next process in the current process
 
     mov eax, [esi + 8] ; get the page_directory
     ; switch the page directory
+    push ebp
     push eax
     cld
     call vmm_switch_page_directory
     pop eax
+    pop ebp
 
     ; switching to the next task
     mov esp, [esi] 
     mov ecx, [esp + 40] ; getting the eip 
-
+jmp unlocking
+    unlocking:
     ; set the esp0 in the tss to be the top of the kernel stack
-    mov ebx, tss
+    mov eax, 104 ; sizeof(tss_entry_t)
+    mul ebp
+    mov ebx, [tss_list]
+    add ebx, eax
     mov edx, [esi + 12]
     add edx, 4096
     mov [ebx + 4], edx
@@ -388,6 +403,18 @@ irq0:
     mov gs, ax
 
     continue_context_switch:
+    
+    mov eax, 12
+    mul ebp
+    mov ebx, [ipi_buffer]
+    add ebx, eax
+    jmp ebxvalue
+    ebxvalue:
+    mov [ebx + 8], dword 0
+
+    jmp finish_handling
+
+finish_handling:
     ; send EOI
     mov ebx, [LAPIC_BASE_ADDRESS]
     mov [ebx + 0xB0], dword 0
@@ -395,6 +422,24 @@ irq0:
     popad
     add esp, 8
     iretd
+
+; IRQ handlers
+irq0:
+	; error code and vector number
+    push dword 0
+    push dword 32
+
+    ; save the context
+    pushad
+
+    ; call the schedule function
+    push esp
+    cld
+    call schedule
+    pop ebx
+    cmp eax, 0
+    jne perform_context_switch
+    jmp finish_handling
 
 irq1:
 	
@@ -492,10 +537,21 @@ syscall_handler: ; 0x80
   jmp irq_common_stub
 
 ipi1:
-
-	push dword 222
+  ; error code and vector number
+  push dword 222
 	push dword 254
-	jmp irq_common_stub
+
+  ; save the context
+  pushad
+
+  ; call the schedule function
+  push esp
+  cld
+  call ipi_handler
+  pop ebx
+  cmp eax, 0
+  jne perform_context_switch
+  jmp finish_handling
 
 spurious_vector:
 	
