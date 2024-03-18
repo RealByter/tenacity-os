@@ -1,5 +1,8 @@
 #include "elf.h"
 #include "user_interface.h"
+#include "vfs.h"
+#include "heap.h"
+
 #define ELF_RELOC_ERR -1
 #define SHN_ABS 0xfff1
 
@@ -68,37 +71,62 @@ uint8 elf_check_supported(Elf32_Ehdr *hdr)
   return 1;
 }
 
-void *elf_load_exec(Elf32_Ehdr *hdr)
+void *elf_load_exec(Elf32_Ehdr *hdr, sint32 fd)
 {
   uint8 *data = (uint8 *)hdr;
 
   for (int i = 0; i < hdr->e_phnum; i++)
   {
-    Elf32_Phdr *phdr = &data[hdr->e_phoff + i * hdr->e_phentsize];
+    heap_acquire_lock();
+    Elf32_Phdr *phdr = malloc(hdr->e_phentsize);
+    heap_release_lock();
+    vfs_seek_file(fd, hdr->e_phoff + i * hdr->e_phentsize, FS_SEEK_SET);
+    vfs_read_file(fd, phdr, hdr->e_phentsize);
     if (phdr->p_type == 1)
     {
       physical_addr block = pmm_alloc_block();
-      vmm_map_page_with_flags(block, phdr->p_vaddr, PDE_PRESENT | PDE_WRITABLE, PTE_PRESENT | PTE_WRITABLE);
+      vmm_map_page(block, phdr->p_vaddr);
       memcpy(phdr->p_vaddr, data + phdr->p_offset, phdr->p_filesz);
       memset(phdr->p_vaddr + phdr->p_filesz, 0x00, phdr->p_memsz - phdr->p_filesz);
     }
+    heap_acquire_lock();
+    free(phdr);
+    heap_release_lock();
   }
 
   for (int i = 0; i < hdr->e_shnum; i++)
   {
-    Elf32_Shdr *shdr = &data[hdr->e_shoff + i * hdr->e_shentsize];
+    heap_acquire_lock();
+    Elf32_Shdr *shdr = malloc(hdr->e_shentsize);
+    heap_release_lock();
+    vfs_seek_file(fd, hdr->e_shoff + i * hdr->e_shentsize, FS_SEEK_SET);
+    vfs_read_file(fd, shdr, hdr->e_shentsize);
     if(shdr->sh_addr == 0)
     {
+      heap_acquire_lock();
+      free(shdr);
+      heap_release_lock();
       continue;
     }
     if (shdr->sh_type == SHT_PROGBITS)
     {
-      memcpy(shdr->sh_addr, data + shdr->sh_offset, shdr->sh_size);
+      heap_acquire_lock();
+      uint32 data = malloc(shdr->sh_size);
+      heap_release_lock();
+      vfs_seek_file(fd, shdr->sh_offset, FS_SEEK_SET);
+      vfs_read_file(fd, data, shdr->sh_size);
+      memcpy(shdr->sh_addr, data, shdr->sh_size);
+      heap_acquire_lock();
+      free(data);
+      heap_release_lock();
     }
     else if (shdr->sh_type == SHT_NOBITS)
     {
       memset(shdr->sh_addr, 0, shdr->sh_size);
     }
+    heap_acquire_lock();
+    free(shdr);
+    heap_release_lock();
   }
 
   return hdr->e_entry;

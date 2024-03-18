@@ -380,7 +380,7 @@ uint32 create_process(char *process_name)
   process_t *process = malloc(sizeof(process_t));
   memset(process, 0x00, sizeof(process_t));
   thread_t *main_thread = 0;
-  uint8 buf[13000];
+  uint8 buf[100];
 
   address_space = vmm_create_address_space();
   if (!address_space)
@@ -401,7 +401,7 @@ uint32 create_process(char *process_name)
   }
 
   /* read 512 bytes into buffer */
-  vfs_read_file(fd, buf, 11000);
+  vfs_read_file(fd, buf, 100);
   if (!elf_check_supported(buf))
   {
     vfs_close_file(fd);
@@ -409,7 +409,7 @@ uint32 create_process(char *process_name)
   }
   prev_page_directory = vmm_get_current_directory();
   vmm_switch_page_directory(vmm_virtual_to_physical(address_space));
-  void *entry_point = elf_load_exec(buf);
+  void *entry_point = elf_load_exec(buf, fd);
 
   /* create PCB */
   process->id = ++id_counter;
