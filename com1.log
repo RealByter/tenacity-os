@@ -1,6 +1,18 @@
-lock: 0x80016044
-ipi_buffer: 0x8003802A
-tss_list: 0x80038053
+lock: 0x8001A044
+ipi_buffer: 0x8003C02A
+tss_list: 0x8003C053
 Filesystem is EXT2!
-Enter your command: size: 4400178
-Enter your command: 
+Enter your command: proc, fdsa, sdfds, fdfs, check
+Enter your command: Welcome to our file system!
+Here are your possible commands:
+touch <file_path> - creates a file
+mkdir <folder_path> - creates a folder
+write <file_path> <data> - writes to a file
+print <file_path> - print the file
+rm <path> - deletes a file or a folder
+cp <source_file_path> <destination_file_path> - copies the file
+cd <folder_path> - change directory
+ls - print current directory
+load - load a program from the disk into the file system
+help - print this menu
+Enter your command: 

@@ -17,6 +17,7 @@ void print_menu()
   printf("cp <source_file_path> <destination_file_path> - copies the file\n");
   printf("cd <folder_path> - change directory\n");
   printf("ls - print current directory\n");
+  printf("load - load a program from the disk into the file system\n");
   printf("help - print this menu\n");
 }
 
@@ -175,10 +176,10 @@ void process_command(char *command)
     }
 
     vfs_close_file(fd);
-    // asm volatile("mov $4, %%eax\n\t"
-    //              "push %0\n\t"
-    //              "int $128\n\t" : : "r"(fd) : "%eax");
-    // asm volatile("add $4, %%esp" : : : "%esp");
+    asm volatile("mov $4, %%eax\n\t"
+                 "push %0\n\t"
+                 "int $128\n\t" : : "r"(fd) : "%eax");
+    asm volatile("add $4, %%esp" : : : "%esp");
   }
   else if (!strcmp(command, "print"))
   {
@@ -448,32 +449,32 @@ void process_command(char *command)
   }
   else if (!strcmp(command, "load"))
   {
-    char* arg2 = get_next_part(arg1);
-    if(!strlen(arg2))
+    char *arg2 = get_next_part(arg1);
+    if (!strlen(arg2))
     {
       printf("Second argument cannot be empty\n");
       return;
     }
 
     sint32 size = hexadecimal_to_int(arg2);
-    if(size == ERROR_NEGATIVE_VALUE)
+    if (size == ERROR_NEGATIVE_VALUE)
     {
       printf("Size must be positive\n");
       return;
-    } 
-    else if(size == ERROR_INVALID_CHARACTER)
+    }
+    else if (size == ERROR_INVALID_CHARACTER)
     {
       printf("Invalid number\n");
       return;
     }
-    else if(size == ERROR_OVERFLOW)
+    else if (size == ERROR_OVERFLOW)
     {
       printf("Size too large\n");
       return;
     }
-    printf("size: %d\n", size);
 
-    // uint8 program = malloc()
+    uint8 program = malloc(size);
+    ide_read(0xA00000, size, program);
 
     sint32 fd = 0;
     asm volatile("mov $1, %%eax\n\t"
@@ -509,6 +510,33 @@ void process_command(char *command)
       printf("File not found\n");
       return;
     }
+
+    sint32 result = 0;
+    vfs_write_file(fd, program, size);
+    // asm volatile("mov $3, %%eax\n\t"
+    //              "push %0\n\t"
+    //              "push %1\n\t"
+    //              "push %2\n\t"
+    //              "int $128\n\t" : : "r"(size), "r"(program), "r"(fd) : "%eax");
+    // asm volatile("add $12, %%esp" : : : "%esp");
+    asm volatile("mov %%eax, %0" : "=r"(result));
+    switch (result)
+    {
+    case FS_INVALID_FD:
+      printf("Invalid file descriptor. Not user's fault\n");
+      return;
+    case FS_INVALID_MODE:
+      printf("Opened file in wrong mode\n");
+      return;
+    case FS_INVALID_OPERATION:
+      printf("Can't write to a folder\n");
+      return;
+    }
+
+    asm volatile("mov $4, %%eax\n\t"
+                 "push %0\n\t"
+                 "int $128\n\t" : : "r"(fd) : "%eax");
+    asm volatile("add $4, %%esp" : : : "%esp");
   }
   else if (!strcmp(command, "help"))
   {
