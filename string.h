@@ -26,4 +26,10 @@ char *strtok(char *str, const char *delim);
 uint8 strcont(const char* src, const char* chars);
 char *remove_quotes(char *str);
 
+#define INT_MAX 2147483647
+#define ERROR_NEGATIVE_VALUE -1
+#define ERROR_INVALID_CHARACTER -2
+#define ERROR_OVERFLOW -3
+sint32 hexadecimal_to_int(const char* str);
+
 #endif

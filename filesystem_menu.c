@@ -446,6 +446,70 @@ void process_command(char *command)
   {
     print_current_directory();
   }
+  else if (!strcmp(command, "load"))
+  {
+    char* arg2 = get_next_part(arg1);
+    if(!strlen(arg2))
+    {
+      printf("Second argument cannot be empty\n");
+      return;
+    }
+
+    sint32 size = hexadecimal_to_int(arg2);
+    if(size == ERROR_NEGATIVE_VALUE)
+    {
+      printf("Size must be positive\n");
+      return;
+    } 
+    else if(size == ERROR_INVALID_CHARACTER)
+    {
+      printf("Invalid number\n");
+      return;
+    }
+    else if(size == ERROR_OVERFLOW)
+    {
+      printf("Size too large\n");
+      return;
+    }
+    printf("size: %d\n", size);
+
+    // uint8 program = malloc()
+
+    sint32 fd = 0;
+    asm volatile("mov $1, %%eax\n\t"
+                 "push %0\n\t"
+                 "push %1\n\t"
+                 "int $128\n\t" : : "r"("w"), "r"(arg1) : "%eax");
+    asm volatile("add $8, %%esp" : : : "%esp");
+    asm volatile("mov %%eax, %0" : "=r"(fd) : : "%eax");
+    switch (fd)
+    {
+    case FS_INVALID_PARAMETER:
+      printf("Can't open a file with an empty name\n");
+      return;
+    case FS_NON_EXISTENT_PATH:
+      printf("Device doesn't exist\n");
+      return;
+    case FS_RAN_OUT_OF_SPACE:
+      printf("Can't open more files\n");
+      return;
+    case GENERAL_ERROR:
+      printf("An unknown error ocurred\n");
+      return;
+    case INVALID_NAME:
+      printf("File name cannot contain /, ', or \"\n");
+      return;
+    case ALREADY_EXISTS:
+      printf("A file or folder with this name already exists in the specified directory\n");
+      return;
+    case PATH_DOESNT_EXIST:
+      printf("Path to file doesn't exist\n");
+      return;
+    case INODE_NOT_FOUND:
+      printf("File not found\n");
+      return;
+    }
+  }
   else if (!strcmp(command, "help"))
   {
     print_menu();
