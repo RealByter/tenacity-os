@@ -1,5 +1,8 @@
 #include "elf.h"
 #include "user_interface.h"
+#include "vfs.h"
+#include "heap.h"
+
 #define ELF_RELOC_ERR -1
 #define SHN_ABS 0xfff1
 
@@ -68,36 +71,49 @@ uint8 elf_check_supported(Elf32_Ehdr *hdr)
   return 1;
 }
 
-void *elf_load_exec(Elf32_Ehdr *hdr)
+void *elf_load_exec(Elf32_Ehdr *hdr, sint32 fd)
 {
   uint8 *data = (uint8 *)hdr;
 
   for (int i = 0; i < hdr->e_phnum; i++)
   {
-    Elf32_Phdr *phdr = &data[hdr->e_phoff + i * hdr->e_phentsize];
+    Elf32_Phdr *phdr = malloc(hdr->e_phentsize);
+    vfs_seek_file(fd, hdr->e_phoff + i * hdr->e_phentsize, FS_SEEK_SET);
+    vfs_read_file(fd, phdr, hdr->e_phentsize);
+    printf("phdr%d: %x %x %x\n", i, phdr->p_type, phdr->p_vaddr, phdr->p_filesz);
     if (phdr->p_type == 1)
     {
       physical_addr block = pmm_alloc_block();
       vmm_map_page_with_flags(block, phdr->p_vaddr, PDE_PRESENT | PDE_WRITABLE, PTE_PRESENT | PTE_WRITABLE);
       memcpy(phdr->p_vaddr, data + phdr->p_offset, phdr->p_filesz);
     }
+    free(phdr);
   }
 
   for (int i = 0; i < hdr->e_shnum; i++)
   {
-    Elf32_Shdr *shdr = &data[hdr->e_shoff + i * hdr->e_shentsize];
+    Elf32_Shdr *shdr = malloc(hdr->e_shentsize);
+    vfs_seek_file(fd, hdr->e_shoff + i * hdr->e_shentsize, FS_SEEK_SET);
+    vfs_read_file(fd, shdr, hdr->e_shentsize);
+    printf("shdr%d: %x %x %x\n", i, shdr->sh_addr, shdr->sh_offset, shdr->sh_size);
     if(shdr->sh_addr == 0)
     {
+      free(shdr);
       continue;
     }
     if (shdr->sh_type == SHT_PROGBITS)
     {
-      memcpy(shdr->sh_addr, data + shdr->sh_offset, shdr->sh_size);
+      uint32 data = malloc(shdr->sh_size);
+      vfs_seek_file(fd, shdr->sh_offset, FS_SEEK_SET);
+      vfs_read_file(fd, data, shdr->sh_size);
+      memcpy(shdr->sh_addr, data, shdr->sh_size);
+      free(data);
     }
     else if (shdr->sh_type == SHT_NOBITS)
     {
       memset(shdr->sh_addr, 0, shdr->sh_size);
     }
+    free(shdr);
   }
 
   return hdr->e_entry;

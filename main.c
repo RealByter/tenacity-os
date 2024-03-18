@@ -91,26 +91,26 @@ int main(multiboot_info_t *mbd, uint32 magic)
   fb_map_to_virtual(vmm_get_current_directory());
   init_keyboard();
 
-  // uint8 proc[11000];
-  // ide_read(0, 11000, proc);
+  // uint8 proc[13000];
+  // ide_read(0, 13000, proc);
   ext2_init();
   // sint32 fd = vfs_open_file("proc", "w");
-  // vfs_write_file(fd, proc, 11000);
+  // vfs_write_file(fd, proc, 13000);
   // vfs_close_file(fd);
 
   install_tss(5, 0x10, 0);
   init_system_api();
 
   initialize_multiprocessing();
-  create_task(main1, 1, 0);
+  // create_task(main1, 1, 0);
   create_process("proc");
-  create_task(main2, 1, 0);
+  // create_task(main2, 1, 0);
 
   activate_timer();
   while(1)
   {
     for(uint32 i = 0; i < 10000; i++);
-    printf("main0");
+    // printf("main0");
   }
   
   run_filesystem_menu();
