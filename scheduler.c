@@ -391,17 +391,17 @@ uint32 create_process(char *process_name)
 
   /* open file */
   fd = vfs_open_file(process_name, "r");
-  if (fd == FS_INVALID)
+  if (fd < 0)
   {
-    return 0;
-  }
-  if (fd == FS_DIRECTORY)
-  {
-    return 0;
+    return fd;
   }
 
   /* read 512 bytes into buffer */
-  vfs_read_file(fd, buf, 100);
+  sint32 result = vfs_read_file(fd, buf, 100);
+  if(result < 0)
+  {
+    return result;
+  }
   if (!elf_check_supported(buf))
   {
     vfs_close_file(fd);
