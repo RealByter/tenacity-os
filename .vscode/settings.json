@@ -17,5 +17,6 @@
       "limits": "c",
       "new": "c",
       "paging.h": "c"
+      "filesystem_menu.h": "c"
     },
 }

@@ -72,9 +72,9 @@ uint32 strsplit(char *str, char delim)
     }
     else if (str[i] == '\'' || str[i] == '"')
     {
-      if(!shouldSplit)
+      if (!shouldSplit)
       {
-        if(str[i] == quotes)
+        if (str[i] == quotes)
         {
           shouldSplit = 1;
         }
@@ -370,15 +370,15 @@ char *strtok(char *str, const char *delim)
   return NULL;
 }
 
-uint8 strcont(const char* src, const char* chars)
+uint8 strcont(const char *src, const char *chars)
 {
   uint32 i = 0;
   uint32 j = 0;
-  while(src[i])
+  while (src[i])
   {
-    while(chars[j])
+    while (chars[j])
     {
-      if(src[i] == chars[j])
+      if (src[i] == chars[j])
       {
         return 1;
       }
@@ -416,4 +416,111 @@ char *remove_quotes(char *str)
   }
 
   return str;
+}
+
+char to_upper(char c)
+{
+  if (c >= 'a' && c <= 'z')
+  {
+    // Convert lowercase letter to uppercase
+    return c - ('a' - 'A');
+  }
+  else
+  {
+    // Return character unchanged if it's not a lowercase letter
+    return c;
+  }
+}
+
+sint32 string_to_int(const char *str) {
+    if (str == NULL || *str == '\0') {
+        return ERROR_INVALID_CHARACTER;
+    }
+
+    unsigned int num = 0;
+    int i = 0;
+
+    // Check for negative sign
+    if (str[i] == '-') {
+        return ERROR_NEGATIVE_VALUE;
+    }
+
+    // Iterate over characters
+    while (str[i] != '\0') {
+        // Check if it's a digit
+        if (str[i] < '0' || str[i] > '9') {
+            return ERROR_INVALID_CHARACTER;
+        }
+
+        // Convert character to digit
+        unsigned int digit = str[i] - '0';
+
+        // Check for overflow
+        if (num > (INT_MAX - digit) / 10) {
+            return ERROR_OVERFLOW;
+        }
+
+        // Multiply num by 10 and add digit
+        num = num * 10 + digit;
+
+        i++;
+    }
+
+    return num; // Return the positive value
+}
+
+sint32 hexadecimal_to_int(const char *str)
+{
+  if (str == NULL || *str == '\0')
+  {
+    return ERROR_INVALID_CHARACTER;
+  }
+
+  unsigned int num = 0;
+  int i = 0;
+
+  // Check for negative sign
+  if (str[i] == '-')
+  {
+    return ERROR_NEGATIVE_VALUE;
+  }
+
+  // Check if the string starts with "0x" for hexadecimal
+  if (str[i] == '0' && (str[i + 1] == 'x' || str[i + 1] == 'X'))
+  {
+    i += 2; // Skip "0x" prefix
+  }
+
+  // Iterate over characters
+  while (str[i] != '\0')
+  {
+    char c = to_upper(str[i]);
+
+    int digit = 0;
+    if(c >= '0' && c <= '9')
+    {
+      digit = c - '0';
+    }
+    else if(c >= 'A' && c <= 'F')
+    {
+      digit = c - 'A' + 10;
+    }
+    else
+    {
+      return ERROR_INVALID_CHARACTER;
+    }
+
+    // Check for overflow
+    if (num > (INT_MAX - digit) / 16)
+    {
+      return ERROR_OVERFLOW;
+    }
+
+    // Multiply num by 10 and add digit
+    num = num * 16 + digit;
+
+    i++;
+  }
+
+  return num;
 }

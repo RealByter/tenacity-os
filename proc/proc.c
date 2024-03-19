@@ -155,6 +155,7 @@ void init_heap()
   heap_start = &_PROG_END_;
   for(uint8* i = heap_start; i < heap_start + HEAP_SIZE; i += 4096)
   {
+    printf("i: %x\n", 1, i);
     *i = 0;
   }
   // size_used = 0;

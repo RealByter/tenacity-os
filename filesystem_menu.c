@@ -4,6 +4,7 @@
 #include "vfs.h"
 #include "types.h"
 #include "string.h"
+#include "scheduler.h"
 
 void print_menu()
 {
@@ -17,6 +18,8 @@ void print_menu()
   printf("cp <source_file_path> <destination_file_path> - copies the file\n");
   printf("cd <folder_path> - change directory\n");
   printf("ls - print current directory\n");
+  printf("load - load a program from the disk into the file system\n");
+  printf("run - run a program\n");
   printf("help - print this menu\n");
 }
 
@@ -175,10 +178,10 @@ void process_command(char *command)
     }
 
     vfs_close_file(fd);
-    // asm volatile("mov $4, %%eax\n\t"
-    //              "push %0\n\t"
-    //              "int $128\n\t" : : "r"(fd) : "%eax");
-    // asm volatile("add $4, %%esp" : : : "%esp");
+    asm volatile("mov $4, %%eax\n\t"
+                 "push %0\n\t"
+                 "int $128\n\t" : : "r"(fd) : "%eax");
+    asm volatile("add $4, %%esp" : : : "%esp");
   }
   else if (!strcmp(command, "print"))
   {
@@ -445,6 +448,125 @@ void process_command(char *command)
   else if (!strcmp(command, "ls"))
   {
     print_current_directory();
+  }
+  else if (!strcmp(command, "load"))
+  {
+    char *arg2 = get_next_part(arg1);
+    if (!strlen(arg2))
+    {
+      printf("Second argument cannot be empty\n");
+      return;
+    }
+
+    sint32 size = string_to_int(arg2);
+    if (size == ERROR_NEGATIVE_VALUE)
+    {
+      printf("Size must be positive\n");
+      return;
+    }
+    else if (size == ERROR_INVALID_CHARACTER)
+    {
+      printf("Invalid number\n");
+      return;
+    }
+    else if (size == ERROR_OVERFLOW)
+    {
+      printf("Size too large\n");
+      return;
+    }
+
+    uint8 program = malloc(size);
+    ide_read(0xA00000, size, program);
+
+    sint32 fd = 0;
+    asm volatile("mov $1, %%eax\n\t"
+                 "push %0\n\t"
+                 "push %1\n\t"
+                 "int $128\n\t" : : "r"("w"), "r"(arg1) : "%eax");
+    asm volatile("add $8, %%esp" : : : "%esp");
+    asm volatile("mov %%eax, %0" : "=r"(fd) : : "%eax");
+    switch (fd)
+    {
+    case FS_INVALID_PARAMETER:
+      printf("Can't open a file with an empty name\n");
+      return;
+    case FS_NON_EXISTENT_PATH:
+      printf("Device doesn't exist\n");
+      return;
+    case FS_RAN_OUT_OF_SPACE:
+      printf("Can't open more files\n");
+      return;
+    case GENERAL_ERROR:
+      printf("An unknown error ocurred\n");
+      return;
+    case INVALID_NAME:
+      printf("File name cannot contain /, ', or \"\n");
+      return;
+    case ALREADY_EXISTS:
+      printf("A file or folder with this name already exists in the specified directory\n");
+      return;
+    case PATH_DOESNT_EXIST:
+      printf("Path to file doesn't exist\n");
+      return;
+    case INODE_NOT_FOUND:
+      printf("File not found\n");
+      return;
+    }
+
+    sint32 result = 0;
+    result = vfs_write_file(fd, program, size);
+    // asm volatile("mov $3, %%eax\n\t"
+    //              "push %0\n\t"
+    //              "push %1\n\t"
+    //              "push %2\n\t"
+    //              "int $128\n\t" : : "r"(size), "r"(program), "r"(fd) : "%eax");
+    // asm volatile("add $12, %%esp" : : : "%esp");
+    // asm volatile("mov %%eax, %0" : "=r"(result));
+    switch (result)
+    {
+    case FS_INVALID_FD:
+      printf("Invalid file descriptor. Not user's fault\n");
+      return;
+    case FS_INVALID_MODE:
+      printf("Opened file in wrong mode\n");
+      return;
+    case FS_INVALID_OPERATION:
+      printf("Can't write to a folder\n");
+      return;
+    }
+
+    asm volatile("mov $4, %%eax\n\t"
+                 "push %0\n\t"
+                 "int $128\n\t" : : "r"(fd) : "%eax");
+    asm volatile("add $4, %%esp" : : : "%esp");
+  }
+  else if (!strcmp(command, "run"))
+  {
+    sint32 result = create_process(arg1);
+    switch (result)
+    {
+    case FS_INVALID_PARAMETER:
+      printf("Can't open a file with an empty name\n");
+      return;
+    case FS_NON_EXISTENT_PATH:
+      printf("Device doesn't exist\n");
+      return;
+    case FS_RAN_OUT_OF_SPACE:
+      printf("Can't open more files\n");
+      return;
+    case GENERAL_ERROR:
+      printf("An unknown error ocurred\n");
+      return;
+    case INVALID_NAME:
+      printf("File name cannot contain /, ', or \"\n");
+      return;
+    case PATH_DOESNT_EXIST:
+      printf("Path to file doesn't exist\n");
+      return;
+    case INODE_NOT_FOUND:
+      printf("File not found\n");
+    }
+    execute_process(result);
   }
   else if (!strcmp(command, "help"))
   {

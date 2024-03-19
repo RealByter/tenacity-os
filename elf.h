@@ -138,7 +138,7 @@ typedef struct
 
 uint8 elf_check_file(Elf32_Ehdr *hdr);
 uint8 elf_check_supported(Elf32_Ehdr *hdr);
-void *elf_load_exec(Elf32_Ehdr *hdr);
+void *elf_load_exec(Elf32_Ehdr *hdr, sint32 fd);
 void *elf_load_rel(Elf32_Ehdr *hdr);
 Elf32_Shdr *elf_sheader(Elf32_Ehdr *hdr);
 Elf32_Shdr *elf_section(Elf32_Ehdr *hdr, sint32 i);
