@@ -48,11 +48,11 @@ ret_to_user:
   mov ebp, esp
 
   push 0x23
-  mov eax, [ebp + 12]
-  push eax
-  push 0x200
-  push 0x1b
   mov eax, [ebp + 16]
+  push eax
+  push 0x202
+  push 0x1b
+  mov eax, [ebp + 20]
   push eax
 
   iretd

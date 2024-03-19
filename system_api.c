@@ -17,18 +17,19 @@ uint32 service_dispatcher(registers_t *r)
   if (i < MAX_SYSTEM_CALLS && syscalls[i] != 0)
   {
     void *syscall = syscalls[i];
-    // if (current_processes[get_core_id()]->type == KERNEL_SPACE)
-    // {
+    // printf("reached here\n");
+    if (current_processes == NULL || current_processes[get_core_id()] == NULL|| current_processes[get_core_id()]->type == KERNEL_SPACE)
+    {
       asm volatile("push %0\n\t"
                    "call %1\n\t"
                    "add $4, %%esp\n\t" : : "r"((uint32)r + sizeof(registers_t) - 8), "r"(syscall) : "%esp"); // -8 because in kernel space, the user_esp and user_ss dont get pushed
-    // }
-    // else // meaning USER_SPACE
-    // {
-    //   asm volatile("push %0\n\t"
-    //                "call %1\n\t"
-    //                "add $4, %%esp\n\t" : : "r"(r->user_esp), "r"(syscall) : "%esp");
-    // }
+    }
+    else // meaning USER_SPACE
+    {
+      asm volatile("push %0\n\t"
+                   "call %1\n\t"
+                   "add $4, %%esp\n\t" : : "r"(r->user_esp), "r"(syscall) : "%esp");
+    }
     asm volatile("mov %%eax, %0" : "=r"(r->eax));
   }
 }

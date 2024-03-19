@@ -15,6 +15,7 @@
       "vmm.h": "c",
       "compare": "c",
       "limits": "c",
-      "new": "c"
+      "new": "c",
+      "filesystem_menu.h": "c"
     },
 }

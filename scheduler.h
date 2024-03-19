@@ -96,3 +96,4 @@ void wait_ticks(uint32 amount);
 uint32 create_process(char *process_name);
 uint32 create_task(void *function, uint8 priority, uint32 argc, ...);
 void terminate_process();
+void execute_process(sint32 pid);
