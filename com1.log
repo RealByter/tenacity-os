@@ -1,10 +1,76 @@
-lock: 0x8001A044
+lock: 0x8001A048
 ipi_buffer: 0x8003C02A
 tss_list: 0x8003C053
+IDE_ERROR: LBA address 0x5018 is greater than the available drive sectors
+IDE_ERROR: LBA address 0x5019 is greater than the available drive sectors
 Filesystem is EXT2!
-Enter your command: proc, fdsa, sdfds, fdfs, check
-Enter your command: err_code: 0x2 at: 0x80008604
+Enter your command: err_code: 0x2 at: 0x800087A4
 fault addr: 0x7FF000
-pte: 0x3FF85F, pde: 0x0
+pte: 0x3FF9F9, pde: 0x0
 allocating a page in page fault handler for 0x7FF000
-Enter your command: 
+eip: 0x80032F, esp: 0x800000
+err_code: 0x6 at: 0x8002FC
+fault addr: 0x802000
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFF008
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x0 at: 0x8000330B
+fault addr: 0xFFFFFFFC
+err_code: 0x

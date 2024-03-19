@@ -566,6 +566,7 @@ void process_command(char *command)
     case INODE_NOT_FOUND:
       printf("File not found\n");
     }
+    execute_process(result);
   }
   else if (!strcmp(command, "help"))
   {

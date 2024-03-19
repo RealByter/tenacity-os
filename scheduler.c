@@ -2,6 +2,7 @@
 #include "heap.h"
 #include "isr.h"
 #include "idt.h"
+#include "gdt.h"
 #include "paging.h"
 #include "lapic.h"
 #include "image.h"
@@ -11,6 +12,7 @@
 #include "hhdm.h"
 #include "gdt.h"
 #include "spinlock.h"
+#include "filesystem_menu.h"
 
 uint8 scheduling_activated = 0;
 process_t **current_processes = NULL;
@@ -488,8 +490,40 @@ uint32 create_task(void *function, uint8 priority, uint32 argc, ...)
   return process->id;
 }
 
+extern void ret_to_user(uint32 entry_point, uint32 user_stack);
+
+uint8 running_manually = 0;
+
+void execute_process(sint32 pid)
+{
+  process_t* process = process_list;
+  while(process != NULL && process->id != pid)
+  {
+    process = process->next;
+  }
+  
+  if(process == NULL)
+  {
+    return;
+  }
+
+  vmm_switch_page_directory(process->page_directory_physical);
+  tss_list[get_core_id()].esp0 = process->initial_kernel_stack;
+  registers_t* context = process->kernel_stack;
+  running_manually = 1;
+  current_processes[get_core_id()] = process;
+  printf("eip: %x, esp: %x\n", context->eip, context->user_esp);
+  ret_to_user(context->eip, context->user_esp);
+}
+
 void terminate_process()
 {
+  if(running_manually)
+  {
+    running_manually = 0;
+    // free
+    run_filesystem_menu();
+  }
   current_processes[get_core_id()]->status = DEAD;
   while (1)
     ;
