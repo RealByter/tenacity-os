@@ -432,6 +432,43 @@ char to_upper(char c)
   }
 }
 
+sint32 string_to_int(const char *str) {
+    if (str == NULL || *str == '\0') {
+        return ERROR_INVALID_CHARACTER;
+    }
+
+    unsigned int num = 0;
+    int i = 0;
+
+    // Check for negative sign
+    if (str[i] == '-') {
+        return ERROR_NEGATIVE_VALUE;
+    }
+
+    // Iterate over characters
+    while (str[i] != '\0') {
+        // Check if it's a digit
+        if (str[i] < '0' || str[i] > '9') {
+            return ERROR_INVALID_CHARACTER;
+        }
+
+        // Convert character to digit
+        unsigned int digit = str[i] - '0';
+
+        // Check for overflow
+        if (num > (INT_MAX - digit) / 10) {
+            return ERROR_OVERFLOW;
+        }
+
+        // Multiply num by 10 and add digit
+        num = num * 10 + digit;
+
+        i++;
+    }
+
+    return num; // Return the positive value
+}
+
 sint32 hexadecimal_to_int(const char *str)
 {
   if (str == NULL || *str == '\0')

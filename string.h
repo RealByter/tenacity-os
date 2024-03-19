@@ -30,6 +30,7 @@ char *remove_quotes(char *str);
 #define ERROR_NEGATIVE_VALUE -1
 #define ERROR_INVALID_CHARACTER -2
 #define ERROR_OVERFLOW -3
+sint32 string_to_int(const char *str);
 sint32 hexadecimal_to_int(const char* str);
 
 #endif

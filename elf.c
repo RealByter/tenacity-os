@@ -73,8 +73,6 @@ uint8 elf_check_supported(Elf32_Ehdr *hdr)
 
 void *elf_load_exec(Elf32_Ehdr *hdr, sint32 fd)
 {
-  uint8 *data = (uint8 *)hdr;
-
   for (int i = 0; i < hdr->e_phnum; i++)
   {
     heap_acquire_lock();
@@ -82,12 +80,21 @@ void *elf_load_exec(Elf32_Ehdr *hdr, sint32 fd)
     heap_release_lock();
     vfs_seek_file(fd, hdr->e_phoff + i * hdr->e_phentsize, FS_SEEK_SET);
     vfs_read_file(fd, phdr, hdr->e_phentsize);
+    printf("phdr%d: %x, %x, %x\n", i, phdr->p_offset, phdr->p_filesz, phdr->p_vaddr);
     if (phdr->p_type == 1)
     {
       physical_addr block = pmm_alloc_block();
       vmm_map_page(block, phdr->p_vaddr);
-      memcpy(phdr->p_vaddr, data + phdr->p_offset, phdr->p_filesz);
+      heap_acquire_lock();
+      uint8* data = malloc(phdr->p_filesz);
+      heap_release_lock();
+      vfs_seek_file(fd, phdr->p_offset, FS_SEEK_SET);
+      vfs_read_file(fd, data, phdr->p_filesz);
+      memcpy(phdr->p_vaddr, data, phdr->p_filesz);
       memset(phdr->p_vaddr + phdr->p_filesz, 0x00, phdr->p_memsz - phdr->p_filesz);
+      heap_acquire_lock();
+      free(data);
+      heap_release_lock();
     }
     heap_acquire_lock();
     free(phdr);
@@ -111,7 +118,7 @@ void *elf_load_exec(Elf32_Ehdr *hdr, sint32 fd)
     if (shdr->sh_type == SHT_PROGBITS)
     {
       heap_acquire_lock();
-      uint32 data = malloc(shdr->sh_size);
+      uint8* data = malloc(shdr->sh_size);
       heap_release_lock();
       vfs_seek_file(fd, shdr->sh_offset, FS_SEEK_SET);
       vfs_read_file(fd, data, shdr->sh_size);

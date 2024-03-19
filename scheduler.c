@@ -491,12 +491,15 @@ uint32 create_task(void *function, uint8 priority, uint32 argc, ...)
 }
 
 extern void ret_to_user(uint32 entry_point, uint32 user_stack);
+extern void change_registers(uint16 value);
 
 uint8 running_manually = 0;
 
 void execute_process(sint32 pid)
 {
   process_t* process = process_list;
+  uint32 entry_point = 0;
+  uint32 user_stack = 0;
   while(process != NULL && process->id != pid)
   {
     process = process->next;
@@ -507,13 +510,24 @@ void execute_process(sint32 pid)
     return;
   }
 
+  prev_page_directory = vmm_get_current_directory();
   vmm_switch_page_directory(process->page_directory_physical);
-  tss_list[get_core_id()].esp0 = process->initial_kernel_stack;
+  tss_list[get_core_id()].esp0 = process->kernel_stack + sizeof(registers_t);
   registers_t* context = process->kernel_stack;
   running_manually = 1;
+  if(current_processes == NULL)
+  {
+    heap_acquire_lock();
+    current_processes = malloc(sizeof(process_t*) * lapic_get_cores_num());
+    heap_release_lock();
+  }
   current_processes[get_core_id()] = process;
+  delete_process(&process_list, process);
   printf("eip: %x, esp: %x\n", context->eip, context->user_esp);
-  ret_to_user(context->eip, context->user_esp);
+  entry_point = context->eip;
+  user_stack = context->user_esp;
+  change_registers(0x23);
+  ret_to_user(entry_point, user_stack); 
 }
 
 void terminate_process()
@@ -522,6 +536,8 @@ void terminate_process()
   {
     running_manually = 0;
     // free
+
+    vmm_switch_page_directory(prev_page_directory);
     run_filesystem_menu();
   }
   current_processes[get_core_id()]->status = DEAD;

@@ -175,12 +175,12 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // lapic_initialize_cores(num_of_cores);
   install_tss();
 
-  uint8 proc[13000];
-  ide_read(0xA00000, 13000, proc);
+  // uint8 proc[13000];
+  // ide_read(0xA00000, 13000, proc);
   ext2_init();
-  sint32 fd = vfs_open_file("proc", "w");
-  vfs_write_file(fd, proc, 13000);
-  vfs_close_file(fd);
+  // sint32 fd = vfs_open_file("proc", "w");
+  // vfs_write_file(fd, proc, 13000);
+  // vfs_close_file(fd);
 
   // uint32 main3_id = create_task(main3, 100, 0);
   // uint32 main2_id = create_task(main2, 10, 0);
