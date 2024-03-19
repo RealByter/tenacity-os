@@ -5,7 +5,9 @@ PageTable* current_page_table;
 
 PageTable* initialize_page_table(void) {
     // Allocate memory for the page table
+    heap_acquire_lock();
     PageTable* new_page_table = (PageTable*)malloc(sizeof(PageTable));
+    heap_release_lock();
 
     // Initialize page table entries (you may want to customize this based on your needs)
     for (int i = 0; i < 1024; ++i) {
