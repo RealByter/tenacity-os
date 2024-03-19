@@ -6,7 +6,7 @@
 [extern get_core_id]
 [extern fb_write_char]
 [extern schedule]
-[extern current_processes]
+[extern current_threads]
 [extern vmm_switch_page_directory]
 [extern tss_list]
 [extern ipi_handler]
@@ -349,15 +349,16 @@ irq0:
   pop eax
 
   ; save the previous task
-  mov edi, [current_processes]
+  mov edi, [current_threads]
   mov edi, [edi + ebp * 4]
   mov [edi], esp ; save the kernel stack
 
   mov esi, eax ; transfer the next process to esi
-  mov edx, [current_processes]
+  mov edx, [current_threads]
   mov [edx + ebp * 4], esi
 
   mov eax, [esi + 8] ; get the page_directory
+  mov eax, [eax]
   ; switch the page directory
   push ebp
   push esi

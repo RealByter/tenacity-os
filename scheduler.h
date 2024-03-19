@@ -8,8 +8,6 @@
 
 #define BSP_ID 0
 
-#define MAX_THREADS 10
-#define MAX_PROCESSES 10
 #define PROCESS_INVALID_ID -1
 
 typedef enum
@@ -43,57 +41,38 @@ typedef struct process_t process_t;
 
 typedef struct thread_t
 {
-  // registers_t *frame;
-  process_t *parent;
-  void *initial_stack;
-  void *kernel_stack;
-  // void *stack_limit;
-  uint32 priority;
-  uint32 state;
-  // uint32 image_base;
-  // uint32 image_size;
-} thread_t;
-
-typedef struct process_t
-{
   void *kernel_stack;
   void *user_stack; // only used for user processes
-  physical_addr page_directory_physical;
+  process_t* parent;
 
   void *initial_kernel_stack;
   void *initial_user_stack; // only used for user processes
 
-  process_space_t type;
   uint32 initial_priority;
   uint32 priority;
   status_t status;
-  uint32 id;
-  struct process_t *next;
-  page_directory_t* page_directory;
-  // uint32 thread_count;
-  // thread_t threads[MAX_THREADS];
-} process_t;
+  uint32 pid;
+  struct thread_t *next;
+  struct thread_t *next_thread;
+} __attribute__((packed)) thread_t;
 
-typedef struct thread_control_block_t
+typedef struct process_t
 {
-  uint32 kernel_top_stack;
-  uint32 virtual_address_space;
-  status_t status;
-  uint32 stack_start;
-  struct thread_control_block_t *next_task;
-  PageTable *page_table;
-  uint32 priority;
-  uint32 id;
-} __attribute__((packed)) thread_control_block_t;
+  physical_addr page_directory_physical;
+  process_space_t type;
+  uint32 ppid;
+  page_directory_t* page_directory;
+  thread_t* threads;
+} __attribute__((packed)) process_t;
 
-extern process_t** current_processes;
+extern thread_t** current_threads;
 
-void initialize_multiprocessing();
+void initialize_multithreading();
 void create_kernel_task(uint8 priority, void (*start_function)(void), uint32 argc, ...);
 process_t* schedule();
 extern uint32 get_core_id();
 void wait_ticks(uint32 amount);
-void cleanup_terminated_processes();
+void cleanup_terminated_threads();
 uint32 create_process(char *process_name);
 uint32 create_task(void *function, uint8 priority, uint32 argc, ...);
 void terminate_process();
