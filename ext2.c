@@ -182,7 +182,9 @@ void ext2_firstInit()
 uint32 getInodeData(inode_t inode)
 {
   uint32 size = inode.size;
+  heap_acquire_lock();
   uint32 data = malloc(size);
+  heap_release_lock();
   if (data == NULL)
   {
     return NULL;
@@ -974,7 +976,9 @@ sint8 Open(char *file_path, PFILE file, const char *mode)
     return inode_num;
   }
 
+  heap_acquire_lock();
   ext2_fd_data_t *data = (ext2_fd_data_t *)malloc(sizeof(ext2_fd_data_t));
+  heap_release_lock();
   data->offset = 0;
 
   data->inode_num = inode_num;
@@ -1026,7 +1030,9 @@ sint32 Write(void *file_data, uint8 *buffer, uint32 count)
     size_to_allocate = data->offset + count;
   }
 
+  heap_acquire_lock();
   uint32 new_content = malloc(size_to_allocate);
+  heap_release_lock();
   uint32 old_content = getInodeData(data->inode);
 
   if (data->offset)
@@ -1068,7 +1074,9 @@ sint32 Seek(void *file_data, uint32 offset, uint8 whence)
   // fill in the empty void
   if (data->offset >= data->inode.size)
   {
+    heap_acquire_lock();
     uint32 new_content = malloc(offset);
+    heap_release_lock();
     uint32 old_content = getInodeData(data->inode);
 
     memcpy(new_content, old_content, data->inode.size);

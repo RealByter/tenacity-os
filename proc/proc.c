@@ -153,7 +153,7 @@ void *malloc(uint32 size)
 void init_heap()
 {
   heap_start = &_PROG_END_;
-  for(uint8* i = heap_start; i < heap_start + HEAP_SIZE; i++)
+  for(uint8* i = heap_start; i < heap_start + HEAP_SIZE; i += 4096)
   {
     *i = 0;
   }
@@ -175,7 +175,9 @@ void main()
 {
   // char *hello_world = "Hello, World! %d\n";
   // printf("end of program: %x\n", 1, &_PROG_END_);
+  printf("initiating\n", 0);
   init_heap();
+  printf("done initiating\n", 0);
   // char* str = "hello world\n";
   char *str = malloc(15);
   str[0] = 'H';

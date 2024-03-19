@@ -43,9 +43,6 @@ void init_hhdm(uint32 size, virtual_addr bitmap)
     set_bit(hhdm_bitmap, i);
     hhdm_used_pages++;
   }
-  printf("lock addr: %x\n", &hhdm_lock);
-  asm volatile("jmp printaddr");
-  asm volatile("printaddr:");
 }
 
 void hhdm_deinit_region(virtual_addr base, uint32 size)
@@ -89,7 +86,7 @@ void *hhdm_assign_page(physical_addr block)
   {
     return 0;
   }
-
+  
   set_bit(hhdm_bitmap, frame);
   hhdm_used_pages++;
 
@@ -118,7 +115,6 @@ void *hhdm_unassign_page(virtual_addr addr)
   uint32 frame = (addr - (uint32)hhdm_start) / PAGE_SIZE;
   unset_bit(hhdm_bitmap, frame);
   hhdm_used_pages--;
-
   return block;
 }
 

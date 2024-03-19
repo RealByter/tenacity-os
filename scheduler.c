@@ -66,6 +66,12 @@ void initialize_multiprocessing()
   main_process->priority = main_process->initial_priority;
   main_process->type = KERNEL_SPACE;
   main_process->status = RUNNING;
+  if (get_core_id() != 0)
+  {
+    uint32 esp = 0;
+    asm volatile("mov %%esp, %0" : "=r"(esp) : : "%esp");
+    main_process->initial_kernel_stack = (esp / 4096) * 4096;
+  }
 
   if (current_processes == NULL)
   {
@@ -277,7 +283,10 @@ void cleanup_terminated_processes()
         vmm_scheduler_switch_page_directory(prev_page_directory);
       }
 
-      hhdm_free_page(temp->initial_kernel_stack);
+      if (temp->initial_kernel_stack != NULL)
+      {
+        hhdm_free_page(temp->initial_kernel_stack);
+      }
       hhdm_free_page(temp->page_directory);
       free(temp);
     }
@@ -450,6 +459,7 @@ uint32 create_task(void *function, uint8 priority, uint32 argc, ...)
 
 void terminate_process()
 {
+  // while(1);
   current_processes[get_core_id()]->status = DEAD;
   while (1)
     ;
