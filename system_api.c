@@ -17,7 +17,8 @@ uint32 service_dispatcher(registers_t *r)
   if (i < MAX_SYSTEM_CALLS && syscalls[i] != 0)
   {
     void *syscall = syscalls[i];
-    if (current_processes == NULL || current_processes[get_core_id()]->type == KERNEL_SPACE)
+    // printf("reached here\n");
+    if (current_processes == NULL || current_processes[get_core_id()] == NULL|| current_processes[get_core_id()]->type == KERNEL_SPACE)
     {
       asm volatile("push %0\n\t"
                    "call %1\n\t"

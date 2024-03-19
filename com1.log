@@ -1,266 +1,4026 @@
-lock: 0x8001A048
+lock: 0x8001A04C
 ipi_buffer: 0x8003C02A
 tss_list: 0x8003C053
-Error! Filesystem is NOT EXT2!
-Initializing EXT2 Filesystem
-Filesystem is EXT2!
-Enter your command: IDE_ERROR: LBA address 0x5018 is greater than the available drive sectors
-IDE_ERROR: LBA address 0x5019 is greater than the available drive sectors
-Enter your command: ELFôƒÀÆ9!@|-g -fno-builtin -fno-stack-protector -fasynchronous-unwind-tables -fstack-clash-protectionbug_info
-Enter your command: phdr0: 0x1000, 0x5C0, 0x800000
+Filesystem is EXT2!
+Enter your command: phdr0: 0x1000, 0x5C0, 0x800000
 phdr1: 0x2000, 0xC, 0x801000
 phdr2: 0x0, 0x0, 0x0
-err_code: 0x2 at: 0x80008834
+err_code: 0x2 at: 0x800088D4
 fault addr: 0x7FF000
-pte: 0x3FFA13, pde: 0x0
+pte: 0x3FFABD, pde: 0x0
 allocating a page in page fault handler for 0x7FF000
-eip: 0x80034A, esp: 0x800000
 initiating
 i: 0x801018
 i: 0x802018
 err_code: 0x6 at: 0x800312
 fault addr: 0x802018
-pte: 0x2A73, pde: 0x108067
+pte: 0x2ABD, pde: 0x108067
 allocating a page in page fault handler for 0x802018
 i: 0x803018
 err_code: 0x6 at: 0x800312
 fault addr: 0x803018
-pte: 0x3A73, pde: 0x108067
+pte: 0x3ABD, pde: 0x108067
 allocating a page in page fault handler for 0x803018
 i: 0x804018
 err_code: 0x6 at: 0x800312
 fault addr: 0x804018
-pte: 0x4A13, pde: 0x108067
+pte: 0x4ABD, pde: 0x108067
 allocating a page in page fault handler for 0x804018
 i: 0x805018
 err_code: 0x6 at: 0x800312
 fault addr: 0x805018
-pte: 0x5A13, pde: 0x108067
+pte: 0x5ABD, pde: 0x108067
 allocating a page in page fault handler for 0x805018
 i: 0x806018
 err_code: 0x6 at: 0x800312
 fault addr: 0x806018
-pte: 0x6A13, pde: 0x108067
+pte: 0x6ABD, pde: 0x108067
 allocating a page in page fault handler for 0x806018
 i: 0x807018
 err_code: 0x6 at: 0x800312
 fault addr: 0x807018
-pte: 0x7A13, pde: 0x108067
+pte: 0x7ABD, pde: 0x108067
 allocating a page in page fault handler for 0x807018
 i: 0x808018
 err_code: 0x6 at: 0x800312
 fault addr: 0x808018
-pte: 0x8A13, pde: 0x108067
+pte: 0x8ABD, pde: 0x108067
 allocating a page in page fault handler for 0x808018
 i: 0x809018
 err_code: 0x6 at: 0x800312
 fault addr: 0x809018
-pte: 0x9A13, pde: 0x108067
+pte: 0x9ABD, pde: 0x108067
 allocating a page in page fault handler for 0x809018
 i: 0x80A018
 err_code: 0x6 at: 0x800312
 fault addr: 0x80A018
-pte: 0xAA13, pde: 0x108067
+pte: 0xAABD, pde: 0x108067
 allocating a page in page fault handler for 0x80A018
 i: 0x80B018
 err_code: 0x6 at: 0x800312
 fault addr: 0x80B018
-pte: 0xBA13, pde: 0x108067
+pte: 0xBABD, pde: 0x108067
 allocating a page in page fault handler for 0x80B018
 i: 0x80C018
 err_code: 0x6 at: 0x800312
 fault addr: 0x80C018
-pte: 0xCA13, pde: 0x108067
+pte: 0xCABD, pde: 0x108067
 allocating a page in page fault handler for 0x80C018
 i: 0x80D018
 err_code: 0x6 at: 0x800312
 fault addr: 0x80D018
-pte: 0xDA13, pde: 0x108067
+pte: 0xDABD, pde: 0x108067
 allocating a page in page fault handler for 0x80D018
 i: 0x80E018
 err_code: 0x6 at: 0x800312
 fault addr: 0x80E018
-pte: 0xEA13, pde: 0x108067
+pte: 0xEABD, pde: 0x108067
 allocating a page in page fault handler for 0x80E018
 i: 0x80F018
 err_code: 0x6 at: 0x800312
 fault addr: 0x80F018
-pte: 0xFA13, pde: 0x108067
+pte: 0xFABD, pde: 0x108067
 allocating a page in page fault handler for 0x80F018
 i: 0x810018
 err_code: 0x6 at: 0x800312
 fault addr: 0x810018
-pte: 0x10A13, pde: 0x108067
+pte: 0x10ABD, pde: 0x108067
 allocating a page in page fault handler for 0x810018
 i: 0x811018
 err_code: 0x6 at: 0x800312
 fault addr: 0x811018
-pte: 0x11A13, pde: 0x108067
+pte: 0x11ABD, pde: 0x108067
 allocating a page in page fault handler for 0x811018
 i: 0x812018
 err_code: 0x6 at: 0x800312
 fault addr: 0x812018
-pte: 0x12A13, pde: 0x108067
+pte: 0x12ABD, pde: 0x108067
 allocating a page in page fault handler for 0x812018
 i: 0x813018
 err_code: 0x6 at: 0x800312
 fault addr: 0x813018
-pte: 0x13A13, pde: 0x108067
+pte: 0x13ABD, pde: 0x108067
 allocating a page in page fault handler for 0x813018
 i: 0x814018
 err_code: 0x6 at: 0x800312
 fault addr: 0x814018
-pte: 0x14A13, pde: 0x108067
+pte: 0x14ABD, pde: 0x108067
 allocating a page in page fault handler for 0x814018
 i: 0x815018
 err_code: 0x6 at: 0x800312
 fault addr: 0x815018
-pte: 0x15A13, pde: 0x108067
+pte: 0x15ABD, pde: 0x108067
 allocating a page in page fault handler for 0x815018
 i: 0x816018
 err_code: 0x6 at: 0x800312
 fault addr: 0x816018
-pte: 0x16A13, pde: 0x108067
+pte: 0x16ABD, pde: 0x108067
 allocating a page in page fault handler for 0x816018
 i: 0x817018
 err_code: 0x6 at: 0x800312
 fault addr: 0x817018
-pte: 0x17A13, pde: 0x108067
+pte: 0x17ABD, pde: 0x108067
 allocating a page in page fault handler for 0x817018
 i: 0x818018
 err_code: 0x6 at: 0x800312
 fault addr: 0x818018
-pte: 0x18A13, pde: 0x108067
+pte: 0x18ABD, pde: 0x108067
 allocating a page in page fault handler for 0x818018
 i: 0x819018
 err_code: 0x6 at: 0x800312
 fault addr: 0x819018
-pte: 0x19A13, pde: 0x108067
+pte: 0x19ABD, pde: 0x108067
 allocating a page in page fault handler for 0x819018
 i: 0x81A018
 err_code: 0x6 at: 0x800312
 fault addr: 0x81A018
-pte: 0x1AA13, pde: 0x108067
+pte: 0x1AABD, pde: 0x108067
 allocating a page in page fault handler for 0x81A018
 i: 0x81B018
 err_code: 0x6 at: 0x800312
 fault addr: 0x81B018
-pte: 0x1BA13, pde: 0x108067
+pte: 0x1BABD, pde: 0x108067
 allocating a page in page fault handler for 0x81B018
 i: 0x81C018
 err_code: 0x6 at: 0x800312
 fault addr: 0x81C018
-pte: 0x1CA13, pde: 0x108067
+pte: 0x1CABD, pde: 0x108067
 allocating a page in page fault handler for 0x81C018
 i: 0x81D018
 err_code: 0x6 at: 0x800312
 fault addr: 0x81D018
-pte: 0x1DA13, pde: 0x108067
+pte: 0x1DABD, pde: 0x108067
 allocating a page in page fault handler for 0x81D018
 i: 0x81E018
 err_code: 0x6 at: 0x800312
 fault addr: 0x81E018
-pte: 0x1EA13, pde: 0x108067
+pte: 0x1EABD, pde: 0x108067
 allocating a page in page fault handler for 0x81E018
 i: 0x81F018
 err_code: 0x6 at: 0x800312
 fault addr: 0x81F018
-pte: 0x1FA13, pde: 0x108067
+pte: 0x1FABD, pde: 0x108067
 allocating a page in page fault handler for 0x81F018
 i: 0x820018
 err_code: 0x6 at: 0x800312
 fault addr: 0x820018
-pte: 0x20A13, pde: 0x108067
+pte: 0x20ABD, pde: 0x108067
 allocating a page in page fault handler for 0x820018
 i: 0x821018
 err_code: 0x6 at: 0x800312
 fault addr: 0x821018
-pte: 0x21A13, pde: 0x108067
+pte: 0x21ABD, pde: 0x108067
 allocating a page in page fault handler for 0x821018
 i: 0x822018
 err_code: 0x6 at: 0x800312
 fault addr: 0x822018
-pte: 0x22A13, pde: 0x108067
+pte: 0x22ABD, pde: 0x108067
 allocating a page in page fault handler for 0x822018
 i: 0x823018
 err_code: 0x6 at: 0x800312
 fault addr: 0x823018
-pte: 0x23A13, pde: 0x108067
+pte: 0x23ABD, pde: 0x108067
 allocating a page in page fault handler for 0x823018
 i: 0x824018
 err_code: 0x6 at: 0x800312
 fault addr: 0x824018
-pte: 0x24A13, pde: 0x108067
+pte: 0x24ABD, pde: 0x108067
 allocating a page in page fault handler for 0x824018
 i: 0x825018
 err_code: 0x6 at: 0x800312
 fault addr: 0x825018
-pte: 0x25A13, pde: 0x108067
+pte: 0x25ABD, pde: 0x108067
 allocating a page in page fault handler for 0x825018
 i: 0x826018
 err_code: 0x6 at: 0x800312
 fault addr: 0x826018
-pte: 0x26A13, pde: 0x108067
+pte: 0x26ABD, pde: 0x108067
 allocating a page in page fault handler for 0x826018
 i: 0x827018
 err_code: 0x6 at: 0x800312
 fault addr: 0x827018
-pte: 0x27A13, pde: 0x108067
+pte: 0x27ABD, pde: 0x108067
 allocating a page in page fault handler for 0x827018
 i: 0x828018
 err_code: 0x6 at: 0x800312
 fault addr: 0x828018
-pte: 0x28A13, pde: 0x108067
+pte: 0x28ABD, pde: 0x108067
 allocating a page in page fault handler for 0x828018
 i: 0x829018
 err_code: 0x6 at: 0x800312
 fault addr: 0x829018
-pte: 0x29A13, pde: 0x108067
+pte: 0x29ABD, pde: 0x108067
 allocating a page in page fault handler for 0x829018
 i: 0x82A018
 err_code: 0x6 at: 0x800312
 fault addr: 0x82A018
-pte: 0x2AA13, pde: 0x108067
+pte: 0x2AABD, pde: 0x108067
 allocating a page in page fault handler for 0x82A018
 i: 0x82B018
 err_code: 0x6 at: 0x800312
 fault addr: 0x82B018
-pte: 0x2BA13, pde: 0x108067
+pte: 0x2BABD, pde: 0x108067
 allocating a page in page fault handler for 0x82B018
 i: 0x82C018
 err_code: 0x6 at: 0x800312
 fault addr: 0x82C018
-pte: 0x2CA13, pde: 0x108067
+pte: 0x2CABD, pde: 0x108067
 allocating a page in page fault handler for 0x82C018
 i: 0x82D018
 err_code: 0x6 at: 0x800312
 fault addr: 0x82D018
-pte: 0x2DA13, pde: 0x108067
+pte: 0x2DABD, pde: 0x108067
 allocating a page in page fault handler for 0x82D018
 i: 0x82E018
 err_code: 0x6 at: 0x800312
 fault addr: 0x82E018
-pte: 0x2EA13, pde: 0x108067
+pte: 0x2EABD, pde: 0x108067
 allocating a page in page fault handler for 0x82E018
 i: 0x82F018
 err_code: 0x6 at: 0x800312
 fault addr: 0x82F018
-pte: 0x2FA13, pde: 0x108067
+pte: 0x2FABD, pde: 0x108067
 allocating a page in page fault handler for 0x82F018
 i: 0x830018
 err_code: 0x6 at: 0x800312
 fault addr: 0x830018
-pte: 0x30A13, pde: 0x108067
+pte: 0x30ABD, pde: 0x108067
 allocating a page in page fault handler for 0x830018
 i: 0x831018
 err_code: 0x6 at: 0x800312
 fault addr: 0x831018
-pte: 0x31A13, pde: 0x108067
+pte: 0x31ABD, pde: 0x108067
 allocating a page in page fault handler for 0x831018
 i: 0x832018
 err_code: 0x6 at: 0x800312
 fault addr: 0x832018
-pte: 0x32A13, pde: 0x108067
+pte: 0x32ABD, pde: 0x108067
+allocating a page in page fault handler for 0x832018
+done initiating
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Enter your command: proc
+Enter your command: phdr0: 0x1000, 0x5C0, 0x800000
+phdr1: 0x2000, 0xC, 0x801000
+phdr2: 0x0, 0x0, 0x0
+err_code: 0x2 at: 0x800088D4
+fault addr: 0x7FF000
+pte: 0x3FFABD, pde: 0x0
+allocating a page in page fault handler for 0x7FF000
+initiating
+i: 0x801018
+i: 0x802018
+err_code: 0x6 at: 0x800312
+fault addr: 0x802018
+pte: 0x2ABD, pde: 0x108067
+allocating a page in page fault handler for 0x802018
+i: 0x803018
+err_code: 0x6 at: 0x800312
+fault addr: 0x803018
+pte: 0x3ABD, pde: 0x108067
+allocating a page in page fault handler for 0x803018
+i: 0x804018
+err_code: 0x6 at: 0x800312
+fault addr: 0x804018
+pte: 0x4ABD, pde: 0x108067
+allocating a page in page fault handler for 0x804018
+i: 0x805018
+err_code: 0x6 at: 0x800312
+fault addr: 0x805018
+pte: 0x5ABD, pde: 0x108067
+allocating a page in page fault handler for 0x805018
+i: 0x806018
+err_code: 0x6 at: 0x800312
+fault addr: 0x806018
+pte: 0x6ABD, pde: 0x108067
+allocating a page in page fault handler for 0x806018
+i: 0x807018
+err_code: 0x6 at: 0x800312
+fault addr: 0x807018
+pte: 0x7ABD, pde: 0x108067
+allocating a page in page fault handler for 0x807018
+i: 0x808018
+err_code: 0x6 at: 0x800312
+fault addr: 0x808018
+pte: 0x8ABD, pde: 0x108067
+allocating a page in page fault handler for 0x808018
+i: 0x809018
+err_code: 0x6 at: 0x800312
+fault addr: 0x809018
+pte: 0x9ABD, pde: 0x108067
+allocating a page in page fault handler for 0x809018
+i: 0x80A018
+err_code: 0x6 at: 0x800312
+fault addr: 0x80A018
+pte: 0xAABD, pde: 0x108067
+allocating a page in page fault handler for 0x80A018
+i: 0x80B018
+err_code: 0x6 at: 0x800312
+fault addr: 0x80B018
+pte: 0xBABD, pde: 0x108067
+allocating a page in page fault handler for 0x80B018
+i: 0x80C018
+err_code: 0x6 at: 0x800312
+fault addr: 0x80C018
+pte: 0xCABD, pde: 0x108067
+allocating a page in page fault handler for 0x80C018
+i: 0x80D018
+err_code: 0x6 at: 0x800312
+fault addr: 0x80D018
+pte: 0xDABD, pde: 0x108067
+allocating a page in page fault handler for 0x80D018
+i: 0x80E018
+err_code: 0x6 at: 0x800312
+fault addr: 0x80E018
+pte: 0xEABD, pde: 0x108067
+allocating a page in page fault handler for 0x80E018
+i: 0x80F018
+err_code: 0x6 at: 0x800312
+fault addr: 0x80F018
+pte: 0xFABD, pde: 0x108067
+allocating a page in page fault handler for 0x80F018
+i: 0x810018
+err_code: 0x6 at: 0x800312
+fault addr: 0x810018
+pte: 0x10ABD, pde: 0x108067
+allocating a page in page fault handler for 0x810018
+i: 0x811018
+err_code: 0x6 at: 0x800312
+fault addr: 0x811018
+pte: 0x11ABD, pde: 0x108067
+allocating a page in page fault handler for 0x811018
+i: 0x812018
+err_code: 0x6 at: 0x800312
+fault addr: 0x812018
+pte: 0x12ABD, pde: 0x108067
+allocating a page in page fault handler for 0x812018
+i: 0x813018
+err_code: 0x6 at: 0x800312
+fault addr: 0x813018
+pte: 0x13ABD, pde: 0x108067
+allocating a page in page fault handler for 0x813018
+i: 0x814018
+err_code: 0x6 at: 0x800312
+fault addr: 0x814018
+pte: 0x14ABD, pde: 0x108067
+allocating a page in page fault handler for 0x814018
+i: 0x815018
+err_code: 0x6 at: 0x800312
+fault addr: 0x815018
+pte: 0x15ABD, pde: 0x108067
+allocating a page in page fault handler for 0x815018
+i: 0x816018
+err_code: 0x6 at: 0x800312
+fault addr: 0x816018
+pte: 0x16ABD, pde: 0x108067
+allocating a page in page fault handler for 0x816018
+i: 0x817018
+err_code: 0x6 at: 0x800312
+fault addr: 0x817018
+pte: 0x17ABD, pde: 0x108067
+allocating a page in page fault handler for 0x817018
+i: 0x818018
+err_code: 0x6 at: 0x800312
+fault addr: 0x818018
+pte: 0x18ABD, pde: 0x108067
+allocating a page in page fault handler for 0x818018
+i: 0x819018
+err_code: 0x6 at: 0x800312
+fault addr: 0x819018
+pte: 0x19ABD, pde: 0x108067
+allocating a page in page fault handler for 0x819018
+i: 0x81A018
+err_code: 0x6 at: 0x800312
+fault addr: 0x81A018
+pte: 0x1AABD, pde: 0x108067
+allocating a page in page fault handler for 0x81A018
+i: 0x81B018
+err_code: 0x6 at: 0x800312
+fault addr: 0x81B018
+pte: 0x1BABD, pde: 0x108067
+allocating a page in page fault handler for 0x81B018
+i: 0x81C018
+err_code: 0x6 at: 0x800312
+fault addr: 0x81C018
+pte: 0x1CABD, pde: 0x108067
+allocating a page in page fault handler for 0x81C018
+i: 0x81D018
+err_code: 0x6 at: 0x800312
+fault addr: 0x81D018
+pte: 0x1DABD, pde: 0x108067
+allocating a page in page fault handler for 0x81D018
+i: 0x81E018
+err_code: 0x6 at: 0x800312
+fault addr: 0x81E018
+pte: 0x1EABD, pde: 0x108067
+allocating a page in page fault handler for 0x81E018
+i: 0x81F018
+err_code: 0x6 at: 0x800312
+fault addr: 0x81F018
+pte: 0x1FABD, pde: 0x108067
+allocating a page in page fault handler for 0x81F018
+i: 0x820018
+err_code: 0x6 at: 0x800312
+fault addr: 0x820018
+pte: 0x20ABD, pde: 0x108067
+allocating a page in page fault handler for 0x820018
+i: 0x821018
+err_code: 0x6 at: 0x800312
+fault addr: 0x821018
+pte: 0x21ABD, pde: 0x108067
+allocating a page in page fault handler for 0x821018
+i: 0x822018
+err_code: 0x6 at: 0x800312
+fault addr: 0x822018
+pte: 0x22ABD, pde: 0x108067
+allocating a page in page fault handler for 0x822018
+i: 0x823018
+err_code: 0x6 at: 0x800312
+fault addr: 0x823018
+pte: 0x23ABD, pde: 0x108067
+allocating a page in page fault handler for 0x823018
+i: 0x824018
+err_code: 0x6 at: 0x800312
+fault addr: 0x824018
+pte: 0x24ABD, pde: 0x108067
+allocating a page in page fault handler for 0x824018
+i: 0x825018
+err_code: 0x6 at: 0x800312
+fault addr: 0x825018
+pte: 0x25ABD, pde: 0x108067
+allocating a page in page fault handler for 0x825018
+i: 0x826018
+err_code: 0x6 at: 0x800312
+fault addr: 0x826018
+pte: 0x26ABD, pde: 0x108067
+allocating a page in page fault handler for 0x826018
+i: 0x827018
+err_code: 0x6 at: 0x800312
+fault addr: 0x827018
+pte: 0x27ABD, pde: 0x108067
+allocating a page in page fault handler for 0x827018
+i: 0x828018
+err_code: 0x6 at: 0x800312
+fault addr: 0x828018
+pte: 0x28ABD, pde: 0x108067
+allocating a page in page fault handler for 0x828018
+i: 0x829018
+err_code: 0x6 at: 0x800312
+fault addr: 0x829018
+pte: 0x29ABD, pde: 0x108067
+allocating a page in page fault handler for 0x829018
+i: 0x82A018
+err_code: 0x6 at: 0x800312
+fault addr: 0x82A018
+pte: 0x2AABD, pde: 0x108067
+allocating a page in page fault handler for 0x82A018
+i: 0x82B018
+err_code: 0x6 at: 0x800312
+fault addr: 0x82B018
+pte: 0x2BABD, pde: 0x108067
+allocating a page in page fault handler for 0x82B018
+i: 0x82C018
+err_code: 0x6 at: 0x800312
+fault addr: 0x82C018
+pte: 0x2CABD, pde: 0x108067
+allocating a page in page fault handler for 0x82C018
+i: 0x82D018
+err_code: 0x6 at: 0x800312
+fault addr: 0x82D018
+pte: 0x2DABD, pde: 0x108067
+allocating a page in page fault handler for 0x82D018
+i: 0x82E018
+err_code: 0x6 at: 0x800312
+fault addr: 0x82E018
+pte: 0x2EABD, pde: 0x108067
+allocating a page in page fault handler for 0x82E018
+i: 0x82F018
+err_code: 0x6 at: 0x800312
+fault addr: 0x82F018
+pte: 0x2FABD, pde: 0x108067
+allocating a page in page fault handler for 0x82F018
+i: 0x830018
+err_code: 0x6 at: 0x800312
+fault addr: 0x830018
+pte: 0x30ABD, pde: 0x108067
+allocating a page in page fault handler for 0x830018
+i: 0x831018
+err_code: 0x6 at: 0x800312
+fault addr: 0x831018
+pte: 0x31ABD, pde: 0x108067
+allocating a page in page fault handler for 0x831018
+i: 0x832018
+err_code: 0x6 at: 0x800312
+fault addr: 0x832018
+pte: 0x32ABD, pde: 0x108067
+allocating a page in page fault handler for 0x832018
+done initiating
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Enter your command: phdr0: 0x1000, 0x5C0, 0x800000
+phdr1: 0x2000, 0xC, 0x801000
+phdr2: 0x0, 0x0, 0x0
+err_code: 0x2 at: 0x800088D4
+fault addr: 0x7FF000
+pte: 0x3FFABD, pde: 0x0
+allocating a page in page fault handler for 0x7FF000
+initiating
+i: 0x801018
+i: 0x802018
+err_code: 0x6 at: 0x800312
+fault addr: 0x802018
+pte: 0x2ABD, pde: 0x108067
+allocating a page in page fault handler for 0x802018
+i: 0x803018
+err_code: 0x6 at: 0x800312
+fault addr: 0x803018
+pte: 0x3ABD, pde: 0x108067
+allocating a page in page fault handler for 0x803018
+i: 0x804018
+err_code: 0x6 at: 0x800312
+fault addr: 0x804018
+pte: 0x4ABD, pde: 0x108067
+allocating a page in page fault handler for 0x804018
+i: 0x805018
+err_code: 0x6 at: 0x800312
+fault addr: 0x805018
+pte: 0x5ABD, pde: 0x108067
+allocating a page in page fault handler for 0x805018
+i: 0x806018
+err_code: 0x6 at: 0x800312
+fault addr: 0x806018
+pte: 0x6ABD, pde: 0x108067
+allocating a page in page fault handler for 0x806018
+i: 0x807018
+err_code: 0x6 at: 0x800312
+fault addr: 0x807018
+pte: 0x7ABD, pde: 0x108067
+allocating a page in page fault handler for 0x807018
+i: 0x808018
+err_code: 0x6 at: 0x800312
+fault addr: 0x808018
+pte: 0x8ABD, pde: 0x108067
+allocating a page in page fault handler for 0x808018
+i: 0x809018
+err_code: 0x6 at: 0x800312
+fault addr: 0x809018
+pte: 0x9ABD, pde: 0x108067
+allocating a page in page fault handler for 0x809018
+i: 0x80A018
+err_code: 0x6 at: 0x800312
+fault addr: 0x80A018
+pte: 0xAABD, pde: 0x108067
+allocating a page in page fault handler for 0x80A018
+i: 0x80B018
+err_code: 0x6 at: 0x800312
+fault addr: 0x80B018
+pte: 0xBABD, pde: 0x108067
+allocating a page in page fault handler for 0x80B018
+i: 0x80C018
+err_code: 0x6 at: 0x800312
+fault addr: 0x80C018
+pte: 0xCABD, pde: 0x108067
+allocating a page in page fault handler for 0x80C018
+i: 0x80D018
+err_code: 0x6 at: 0x800312
+fault addr: 0x80D018
+pte: 0xDABD, pde: 0x108067
+allocating a page in page fault handler for 0x80D018
+i: 0x80E018
+err_code: 0x6 at: 0x800312
+fault addr: 0x80E018
+pte: 0xEABD, pde: 0x108067
+allocating a page in page fault handler for 0x80E018
+i: 0x80F018
+err_code: 0x6 at: 0x800312
+fault addr: 0x80F018
+pte: 0xFABD, pde: 0x108067
+allocating a page in page fault handler for 0x80F018
+i: 0x810018
+err_code: 0x6 at: 0x800312
+fault addr: 0x810018
+pte: 0x10ABD, pde: 0x108067
+allocating a page in page fault handler for 0x810018
+i: 0x811018
+err_code: 0x6 at: 0x800312
+fault addr: 0x811018
+pte: 0x11ABD, pde: 0x108067
+allocating a page in page fault handler for 0x811018
+i: 0x812018
+err_code: 0x6 at: 0x800312
+fault addr: 0x812018
+pte: 0x12ABD, pde: 0x108067
+allocating a page in page fault handler for 0x812018
+i: 0x813018
+err_code: 0x6 at: 0x800312
+fault addr: 0x813018
+pte: 0x13ABD, pde: 0x108067
+allocating a page in page fault handler for 0x813018
+i: 0x814018
+err_code: 0x6 at: 0x800312
+fault addr: 0x814018
+pte: 0x14ABD, pde: 0x108067
+allocating a page in page fault handler for 0x814018
+i: 0x815018
+err_code: 0x6 at: 0x800312
+fault addr: 0x815018
+pte: 0x15ABD, pde: 0x108067
+allocating a page in page fault handler for 0x815018
+i: 0x816018
+err_code: 0x6 at: 0x800312
+fault addr: 0x816018
+pte: 0x16ABD, pde: 0x108067
+allocating a page in page fault handler for 0x816018
+i: 0x817018
+err_code: 0x6 at: 0x800312
+fault addr: 0x817018
+pte: 0x17ABD, pde: 0x108067
+allocating a page in page fault handler for 0x817018
+i: 0x818018
+err_code: 0x6 at: 0x800312
+fault addr: 0x818018
+pte: 0x18ABD, pde: 0x108067
+allocating a page in page fault handler for 0x818018
+i: 0x819018
+err_code: 0x6 at: 0x800312
+fault addr: 0x819018
+pte: 0x19ABD, pde: 0x108067
+allocating a page in page fault handler for 0x819018
+i: 0x81A018
+err_code: 0x6 at: 0x800312
+fault addr: 0x81A018
+pte: 0x1AABD, pde: 0x108067
+allocating a page in page fault handler for 0x81A018
+i: 0x81B018
+err_code: 0x6 at: 0x800312
+fault addr: 0x81B018
+pte: 0x1BABD, pde: 0x108067
+allocating a page in page fault handler for 0x81B018
+i: 0x81C018
+err_code: 0x6 at: 0x800312
+fault addr: 0x81C018
+pte: 0x1CABD, pde: 0x108067
+allocating a page in page fault handler for 0x81C018
+i: 0x81D018
+err_code: 0x6 at: 0x800312
+fault addr: 0x81D018
+pte: 0x1DABD, pde: 0x108067
+allocating a page in page fault handler for 0x81D018
+i: 0x81E018
+err_code: 0x6 at: 0x800312
+fault addr: 0x81E018
+pte: 0x1EABD, pde: 0x108067
+allocating a page in page fault handler for 0x81E018
+i: 0x81F018
+err_code: 0x6 at: 0x800312
+fault addr: 0x81F018
+pte: 0x1FABD, pde: 0x108067
+allocating a page in page fault handler for 0x81F018
+i: 0x820018
+err_code: 0x6 at: 0x800312
+fault addr: 0x820018
+pte: 0x20ABD, pde: 0x108067
+allocating a page in page fault handler for 0x820018
+i: 0x821018
+err_code: 0x6 at: 0x800312
+fault addr: 0x821018
+pte: 0x21ABD, pde: 0x108067
+allocating a page in page fault handler for 0x821018
+i: 0x822018
+err_code: 0x6 at: 0x800312
+fault addr: 0x822018
+pte: 0x22ABD, pde: 0x108067
+allocating a page in page fault handler for 0x822018
+i: 0x823018
+err_code: 0x6 at: 0x800312
+fault addr: 0x823018
+pte: 0x23ABD, pde: 0x108067
+allocating a page in page fault handler for 0x823018
+i: 0x824018
+err_code: 0x6 at: 0x800312
+fault addr: 0x824018
+pte: 0x24ABD, pde: 0x108067
+allocating a page in page fault handler for 0x824018
+i: 0x825018
+err_code: 0x6 at: 0x800312
+fault addr: 0x825018
+pte: 0x25ABD, pde: 0x108067
+allocating a page in page fault handler for 0x825018
+i: 0x826018
+err_code: 0x6 at: 0x800312
+fault addr: 0x826018
+pte: 0x26ABD, pde: 0x108067
+allocating a page in page fault handler for 0x826018
+i: 0x827018
+err_code: 0x6 at: 0x800312
+fault addr: 0x827018
+pte: 0x27ABD, pde: 0x108067
+allocating a page in page fault handler for 0x827018
+i: 0x828018
+err_code: 0x6 at: 0x800312
+fault addr: 0x828018
+pte: 0x28ABD, pde: 0x108067
+allocating a page in page fault handler for 0x828018
+i: 0x829018
+err_code: 0x6 at: 0x800312
+fault addr: 0x829018
+pte: 0x29ABD, pde: 0x108067
+allocating a page in page fault handler for 0x829018
+i: 0x82A018
+err_code: 0x6 at: 0x800312
+fault addr: 0x82A018
+pte: 0x2AABD, pde: 0x108067
+allocating a page in page fault handler for 0x82A018
+i: 0x82B018
+err_code: 0x6 at: 0x800312
+fault addr: 0x82B018
+pte: 0x2BABD, pde: 0x108067
+allocating a page in page fault handler for 0x82B018
+i: 0x82C018
+err_code: 0x6 at: 0x800312
+fault addr: 0x82C018
+pte: 0x2CABD, pde: 0x108067
+allocating a page in page fault handler for 0x82C018
+i: 0x82D018
+err_code: 0x6 at: 0x800312
+fault addr: 0x82D018
+pte: 0x2DABD, pde: 0x108067
+allocating a page in page fault handler for 0x82D018
+i: 0x82E018
+err_code: 0x6 at: 0x800312
+fault addr: 0x82E018
+pte: 0x2EABD, pde: 0x108067
+allocating a page in page fault handler for 0x82E018
+i: 0x82F018
+err_code: 0x6 at: 0x800312
+fault addr: 0x82F018
+pte: 0x2FABD, pde: 0x108067
+allocating a page in page fault handler for 0x82F018
+i: 0x830018
+err_code: 0x6 at: 0x800312
+fault addr: 0x830018
+pte: 0x30ABD, pde: 0x108067
+allocating a page in page fault handler for 0x830018
+i: 0x831018
+err_code: 0x6 at: 0x800312
+fault addr: 0x831018
+pte: 0x31ABD, pde: 0x108067
+allocating a page in page fault handler for 0x831018
+i: 0x832018
+err_code: 0x6 at: 0x800312
+fault addr: 0x832018
+pte: 0x32ABD, pde: 0x108067
+allocating a page in page fault handler for 0x832018
+done initiating
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Hello, World!
+Enter your command: phdr0: 0x1000, 0x5C0, 0x800000
+phdr1: 0x2000, 0xC, 0x801000
+phdr2: 0x0, 0x0, 0x0
+err_code: 0x2 at: 0x800088D4
+fault addr: 0x7FF000
+pte: 0x3FFABD, pde: 0x0
+allocating a page in page fault handler for 0x7FF000
+initiating
+i: 0x801018
+i: 0x802018
+err_code: 0x6 at: 0x800312
+fault addr: 0x802018
+pte: 0x2ABD, pde: 0x108067
+allocating a page in page fault handler for 0x802018
+i: 0x803018
+err_code: 0x6 at: 0x800312
+fault addr: 0x803018
+pte: 0x3ABD, pde: 0x108067
+allocating a page in page fault handler for 0x803018
+i: 0x804018
+err_code: 0x6 at: 0x800312
+fault addr: 0x804018
+pte: 0x4ABD, pde: 0x108067
+allocating a page in page fault handler for 0x804018
+i: 0x805018
+err_code: 0x6 at: 0x800312
+fault addr: 0x805018
+pte: 0x5ABD, pde: 0x108067
+allocating a page in page fault handler for 0x805018
+i: 0x806018
+err_code: 0x6 at: 0x800312
+fault addr: 0x806018
+pte: 0x6ABD, pde: 0x108067
+allocating a page in page fault handler for 0x806018
+i: 0x807018
+err_code: 0x6 at: 0x800312
+fault addr: 0x807018
+pte: 0x7ABD, pde: 0x108067
+allocating a page in page fault handler for 0x807018
+i: 0x808018
+err_code: 0x6 at: 0x800312
+fault addr: 0x808018
+pte: 0x8ABD, pde: 0x108067
+allocating a page in page fault handler for 0x808018
+i: 0x809018
+err_code: 0x6 at: 0x800312
+fault addr: 0x809018
+pte: 0x9ABD, pde: 0x108067
+allocating a page in page fault handler for 0x809018
+i: 0x80A018
+err_code: 0x6 at: 0x800312
+fault addr: 0x80A018
+pte: 0xAABD, pde: 0x108067
+allocating a page in page fault handler for 0x80A018
+i: 0x80B018
+err_code: 0x6 at: 0x800312
+fault addr: 0x80B018
+pte: 0xBABD, pde: 0x108067
+allocating a page in page fault handler for 0x80B018
+i: 0x80C018
+err_code: 0x6 at: 0x800312
+fault addr: 0x80C018
+pte: 0xCABD, pde: 0x108067
+allocating a page in page fault handler for 0x80C018
+i: 0x80D018
+err_code: 0x6 at: 0x800312
+fault addr: 0x80D018
+pte: 0xDABD, pde: 0x108067
+allocating a page in page fault handler for 0x80D018
+i: 0x80E018
+err_code: 0x6 at: 0x800312
+fault addr: 0x80E018
+pte: 0xEABD, pde: 0x108067
+allocating a page in page fault handler for 0x80E018
+i: 0x80F018
+err_code: 0x6 at: 0x800312
+fault addr: 0x80F018
+pte: 0xFABD, pde: 0x108067
+allocating a page in page fault handler for 0x80F018
+i: 0x810018
+err_code: 0x6 at: 0x800312
+fault addr: 0x810018
+pte: 0x10ABD, pde: 0x108067
+allocating a page in page fault handler for 0x810018
+i: 0x811018
+err_code: 0x6 at: 0x800312
+fault addr: 0x811018
+pte: 0x11ABD, pde: 0x108067
+allocating a page in page fault handler for 0x811018
+i: 0x812018
+err_code: 0x6 at: 0x800312
+fault addr: 0x812018
+pte: 0x12ABD, pde: 0x108067
+allocating a page in page fault handler for 0x812018
+i: 0x813018
+err_code: 0x6 at: 0x800312
+fault addr: 0x813018
+pte: 0x13ABD, pde: 0x108067
+allocating a page in page fault handler for 0x813018
+i: 0x814018
+err_code: 0x6 at: 0x800312
+fault addr: 0x814018
+pte: 0x14ABD, pde: 0x108067
+allocating a page in page fault handler for 0x814018
+i: 0x815018
+err_code: 0x6 at: 0x800312
+fault addr: 0x815018
+pte: 0x15ABD, pde: 0x108067
+allocating a page in page fault handler for 0x815018
+i: 0x816018
+err_code: 0x6 at: 0x800312
+fault addr: 0x816018
+pte: 0x16ABD, pde: 0x108067
+allocating a page in page fault handler for 0x816018
+i: 0x817018
+err_code: 0x6 at: 0x800312
+fault addr: 0x817018
+pte: 0x17ABD, pde: 0x108067
+allocating a page in page fault handler for 0x817018
+i: 0x818018
+err_code: 0x6 at: 0x800312
+fault addr: 0x818018
+pte: 0x18ABD, pde: 0x108067
+allocating a page in page fault handler for 0x818018
+i: 0x819018
+err_code: 0x6 at: 0x800312
+fault addr: 0x819018
+pte: 0x19ABD, pde: 0x108067
+allocating a page in page fault handler for 0x819018
+i: 0x81A018
+err_code: 0x6 at: 0x800312
+fault addr: 0x81A018
+pte: 0x1AABD, pde: 0x108067
+allocating a page in page fault handler for 0x81A018
+i: 0x81B018
+err_code: 0x6 at: 0x800312
+fault addr: 0x81B018
+pte: 0x1BABD, pde: 0x108067
+allocating a page in page fault handler for 0x81B018
+i: 0x81C018
+err_code: 0x6 at: 0x800312
+fault addr: 0x81C018
+pte: 0x1CABD, pde: 0x108067
+allocating a page in page fault handler for 0x81C018
+i: 0x81D018
+err_code: 0x6 at: 0x800312
+fault addr: 0x81D018
+pte: 0x1DABD, pde: 0x108067
+allocating a page in page fault handler for 0x81D018
+i: 0x81E018
+err_code: 0x6 at: 0x800312
+fault addr: 0x81E018
+pte: 0x1EABD, pde: 0x108067
+allocating a page in page fault handler for 0x81E018
+i: 0x81F018
+err_code: 0x6 at: 0x800312
+fault addr: 0x81F018
+pte: 0x1FABD, pde: 0x108067
+allocating a page in page fault handler for 0x81F018
+i: 0x820018
+err_code: 0x6 at: 0x800312
+fault addr: 0x820018
+pte: 0x20ABD, pde: 0x108067
+allocating a page in page fault handler for 0x820018
+i: 0x821018
+err_code: 0x6 at: 0x800312
+fault addr: 0x821018
+pte: 0x21ABD, pde: 0x108067
+allocating a page in page fault handler for 0x821018
+i: 0x822018
+err_code: 0x6 at: 0x800312
+fault addr: 0x822018
+pte: 0x22ABD, pde: 0x108067
+allocating a page in page fault handler for 0x822018
+i: 0x823018
+err_code: 0x6 at: 0x800312
+fault addr: 0x823018
+pte: 0x23ABD, pde: 0x108067
+allocating a page in page fault handler for 0x823018
+i: 0x824018
+err_code: 0x6 at: 0x800312
+fault addr: 0x824018
+pte: 0x24ABD, pde: 0x108067
+allocating a page in page fault handler for 0x824018
+i: 0x825018
+err_code: 0x6 at: 0x800312
+fault addr: 0x825018
+pte: 0x25ABD, pde: 0x108067
+allocating a page in page fault handler for 0x825018
+i: 0x826018
+err_code: 0x6 at: 0x800312
+fault addr: 0x826018
+pte: 0x26ABD, pde: 0x108067
+allocating a page in page fault handler for 0x826018
+i: 0x827018
+err_code: 0x6 at: 0x800312
+fault addr: 0x827018
+pte: 0x27ABD, pde: 0x108067
+allocating a page in page fault handler for 0x827018
+i: 0x828018
+err_code: 0x6 at: 0x800312
+fault addr: 0x828018
+pte: 0x28ABD, pde: 0x108067
+allocating a page in page fault handler for 0x828018
+i: 0x829018
+err_code: 0x6 at: 0x800312
+fault addr: 0x829018
+pte: 0x29ABD, pde: 0x108067
+allocating a page in page fault handler for 0x829018
+i: 0x82A018
+err_code: 0x6 at: 0x800312
+fault addr: 0x82A018
+pte: 0x2AABD, pde: 0x108067
+allocating a page in page fault handler for 0x82A018
+i: 0x82B018
+err_code: 0x6 at: 0x800312
+fault addr: 0x82B018
+pte: 0x2BABD, pde: 0x108067
+allocating a page in page fault handler for 0x82B018
+i: 0x82C018
+err_code: 0x6 at: 0x800312
+fault addr: 0x82C018
+pte: 0x2CABD, pde: 0x108067
+allocating a page in page fault handler for 0x82C018
+i: 0x82D018
+err_code: 0x6 at: 0x800312
+fault addr: 0x82D018
+pte: 0x2DABD, pde: 0x108067
+allocating a page in page fault handler for 0x82D018
+i: 0x82E018
+err_code: 0x6 at: 0x800312
+fault addr: 0x82E018
+pte: 0x2EABD, pde: 0x108067
+allocating a page in page fault handler for 0x82E018
+i: 0x82F018
+err_code: 0x6 at: 0x800312
+fault addr: 0x82F018
+pte: 0x2FABD, pde: 0x108067
+allocating a page in page fault handler for 0x82F018
+i: 0x830018
+err_code: 0x6 at: 0x800312
+fault addr: 0x830018
+pte: 0x30ABD, pde: 0x108067
+allocating a page in page fault handler for 0x830018
+i: 0x831018
+err_code: 0x6 at: 0x800312
+fault addr: 0x831018
+pte: 0x31ABD, pde: 0x108067
+allocating a page in page fault handler for 0x831018
+i: 0x832018
+err_code: 0x6 at: 0x800312
+fault addr: 0x832018
+pte: 0x32ABD, pde: 0x108067
 allocating a page in page fault handler for 0x832018
 done initiating
 Hello, World!

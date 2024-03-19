@@ -97,9 +97,7 @@ uint8 vmm_switch_page_directory(physical_addr directory)
 void vmm_flush_tlb_entry(virtual_addr addr)
 {
   asm volatile(
-      "cli\n\t"
       "invlpg %[addr]\n\t"
-      "sti\n\t"
       :
       : [addr] "m"(addr));
 }
