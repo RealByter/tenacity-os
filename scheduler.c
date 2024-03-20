@@ -87,7 +87,7 @@ void initialize_multithreading()
     current_threads = malloc(sizeof(process_t *) * lapic_get_cores_num());
     heap_release_lock();
   }
-  current_threads[get_core_id()] = main_process;
+  current_threads[get_core_id()] = main_thread;
 
   if (idle_thread == NULL)
   {
@@ -124,6 +124,7 @@ void initialize_multithreading()
   {
     scheduling_activated++;
   }
+  
 }
 
 thread_t *pop_thread_from_beginning(thread_t **head)
