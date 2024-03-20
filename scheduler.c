@@ -334,7 +334,7 @@ void cleanup_terminated_threads()
         }
 
         temp->parent->thread_count--;
-        prev->next = current->next;
+        prev->next_thread = current->next_thread;
         free(temp);
       }
     }
