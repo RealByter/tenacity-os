@@ -63,6 +63,7 @@ typedef struct process_t
   uint32 ppid;
   page_directory_t* page_directory;
   thread_t* threads;
+  uint32 thread_count;
 } __attribute__((packed)) process_t;
 
 extern thread_t** current_threads;
@@ -77,3 +78,4 @@ uint32 create_process(char *process_name);
 uint32 create_task(void *function, uint8 priority, uint32 argc, ...);
 void terminate_process();
 void execute_process(sint32 pid);
+void create_thread(void* entry_point);

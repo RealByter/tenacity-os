@@ -73,6 +73,7 @@ void initialize_multithreading()
   main_thread->status = RUNNING;
   main_thread->parent = main_process;
   main_process->threads = main_thread;
+  main_process->thread_count = 1;
 
   if (get_core_id() != 0)
   {
@@ -332,6 +333,7 @@ void cleanup_terminated_threads()
           current = current->next;
         }
 
+        temp->parent->thread_count--;
         prev->next = current->next;
         free(temp);
       }
@@ -436,6 +438,7 @@ uint32 create_process(char *process_name)
   process->type = USER_SPACE;
   thread->parent = process;
   process->threads = thread;
+  process->thread_count = 1;
 
   registers_t *context = (uint32 *)((uint32)thread->kernel_stack - sizeof(registers_t));
   context->eip = entry_point;
@@ -490,6 +493,7 @@ uint32 create_task(void *function, uint8 priority, uint32 argc, ...)
   process->type = KERNEL_SPACE;
   thread->parent = process;
   process->threads = thread;
+  process->thread_count = 1;
 
   uint32 *stack = (uint32 *)(thread->kernel_stack);
   for (uint32 i = 0; i < argc; i++)
@@ -583,4 +587,44 @@ void terminate_process()
   current_threads[get_core_id()]->status = DEAD;
   while (1)
     ;
+}
+
+void create_thread(void* entry_point)
+{
+  heap_acquire_lock();
+  thread_t* thread = malloc(sizeof(thread_t));
+  heap_release_lock();
+  memset(thread, 0x00, sizeof(thread_t));
+
+  physical_addr prev_page_directory = vmm_get_current_directory();
+  vmm_switch_page_directory(current_threads[get_core_id()]->parent->page_directory_physical);
+
+  thread->pid = ++id_counter;
+  thread->initial_priority = 10;
+  thread->priority = thread->initial_priority;
+  thread->status = READY;
+  hhdm_acquire_lock();
+  thread->initial_kernel_stack = hhdm_alloc_page();
+  hhdm_release_lock();
+  memset(thread->initial_kernel_stack, 0x00, 4096);
+  thread->kernel_stack = thread-> initial_kernel_stack + 4096;
+  thread->initial_user_stack = 0x800000 - 0x1000 * ++current_threads[get_core_id()]->parent->thread_count;
+  memset(thread->initial_user_stack, 0x00, 4096);
+  thread->user_stack = thread->initial_kernel_stack + 4096;
+  thread->parent = current_threads[get_core_id()]->parent;
+
+  registers_t* context = (uint32*)((uint32)thread->kernel_stack - sizeof(registers_t));
+  context->eip = entry_point;
+  context->esp = thread->kernel_stack;
+  context->user_esp = thread->user_stack;
+  context->user_ss = 0x23;
+  context->cs = 0x1b;
+  context->eflags = 0x202;
+  thread->kernel_stack = context;
+
+  vmm_switch_page_directory(prev_page_directory);
+  acquire_spinlock(&threads_list_lock);
+  push_thread(&threads_list, thread);
+  release_spinlock(&threads_list_lock);
+  return thread->pid;
 }

@@ -5,7 +5,7 @@
 #include "scheduler.h"
 #include "ipc.h"
 
-#define MAX_SYSTEM_CALLS 13
+#define MAX_SYSTEM_CALLS 14
 
 void *syscalls[MAX_SYSTEM_CALLS];
 
@@ -140,6 +140,12 @@ void msgdel(void* params)
   ipc_msgdel(id);
 }
 
+void clone(void* params)
+{
+  void* entry_point = *(void**)params;
+  create_thread(entry_point);
+}
+
 uint8 set_syscall(uint32 i, void *func)
 {
   if (i < MAX_SYSTEM_CALLS)
@@ -168,5 +174,6 @@ void init_system_api()
   set_syscall(10, msgsnd);
   set_syscall(11, msgrcv);
   set_syscall(12, msgdel);
+  set_syscall(13, clone);
   register_interrupt_handler(0x80, service_dispatcher);
 }
