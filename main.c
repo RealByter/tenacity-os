@@ -231,7 +231,7 @@ int main(multiboot_info_t *mbd, uint32 magic)
   while (1)
   {
     // printf("main0:%d", get_core_id());
-    printf("main0\n");
+    // printf("main0\n");
   }
 
   return 0;
