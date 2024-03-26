@@ -36,3 +36,8 @@ void *malloc(uint32 size);
 void init_heap();
 
 void suicide();
+
+sint32 msgget(char* key);
+sint32 msgsnd(sint32 id, uint8* data, sint32 size, uint32 type);
+sint32 msgrcv(sint32 id, uint8* buffer, sint32 size, uint32 type);
+void msgdel(sint32 id);

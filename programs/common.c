@@ -144,3 +144,66 @@ void suicide()
       :
       : "%eax");
 }
+
+sint32 msgget(char* key)
+{
+  sint32 id = 0;
+  asm volatile(
+          "push %1\n\t"
+          "mov $9, %%eax\n\t"
+          "int $0x80\n\t"
+          "mov %%eax, %0\n\t"
+          "add $4, %%esp\n\t"
+          : "=r"(id)
+          : "r"(key)
+          : "%eax", "esp");
+  return id;
+}
+
+sint32 msgsnd(sint32 id, uint8* data, sint32 size, uint32 type)
+{
+  sint32 size_sent = 0;
+  asm volatile(
+          "push %1\n\t"
+          "push %2\n\t"
+          "push %3\n\t"
+          "push %4\n\t"
+          "mov $10, %%eax\n\t"
+          "int $0x80\n\t"
+          "mov %%eax, %0\n\t"
+          "add $16, %%esp\n\t"
+          : "=r"(size)
+          : "r"(type), "r"(size_sent), "r"(data), "r"(id)
+          : "%eax", "%esp");
+  return size_sent;
+}
+
+sint32 msgrcv(sint32 id, uint8* buffer, sint32 size, uint32 type)
+{
+  sint32 size_read = 0;
+   asm volatile(
+          "push %1\n\t"
+          "push %2\n\t"
+          "push %3\n\t"
+          "push %4\n\t"
+          "mov $11, %%eax\n\t"
+          "int $0x80\n\t"
+          "mov %%eax, %0\n\t"
+          "add $16, %%esp\n\t"
+          : "=r"(size)
+          : "r"(type), "r"(size_read), "r"(buffer), "r"(id)
+          : "%eax", "%esp");
+  return size_read;
+}
+
+void msgdel(sint32 id)
+{
+  asm volatile(
+          "push %0\n\t"
+          "mov $12, %%eax\n\t"
+          "int $0x80\n\t"
+          "add $4, %%esp\n\t"
+          : "=r"(id)
+          :
+          : "%eax", "%esp");
+}
