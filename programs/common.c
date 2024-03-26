@@ -12,20 +12,7 @@ void printf(char *str, uint32 argc, ...)
 
   call_system_api(0, 2, str, argc);
 
-  // asm volatile(
-  //     "push %0\n\t"
-  //     "push %1\n\t"
-  //     "mov $0, %%eax\n\t"
-  //     "int $0x80\n\t"
-  //     "add $8, %%esp\n\t"
-  //     :
-  //     : "r"(argc), "r"(str)
-  //     : "%eax", "%esp");
   asm volatile("add %0, %%esp" : : "r"(argc) : "%esp");
-  // for (uint32 i = 0; i < argc; i++)
-  // {
-  //   asm volatile("pop %%ebx" : : : "%ebx");
-  // }
 }
 
 extern unsigned int _PROG_END_;
@@ -143,7 +130,7 @@ sint32 call_system_api(uint32 idx, uint32 argc, ...)
 {
   sint32 result = 0;
   sint32* argv = (sint32*)&argc + 1;
-  for(uint32 i = 0; i < argc; i++)
+  for(sint32 i = argc - 1; i >= 0; i--)
   {
     asm volatile("push %0" : : "r"(argv[i]));
   }
@@ -156,6 +143,7 @@ sint32 call_system_api(uint32 idx, uint32 argc, ...)
         : "r"(idx), "r"(argc * sizeof(sint32))
         : "%eax", "%esp"
   );
+  return result;
 }
 
 void suicide()
@@ -171,161 +159,176 @@ void suicide()
 
 sint32 msgget(char* key)
 {
-  sint32 id = 0;
-  asm volatile(
-          "push %1\n\t"
-          "mov $9, %%eax\n\t"
-          "int $0x80\n\t"
-          "mov %%eax, %0\n\t"
-          "add $4, %%esp\n\t"
-          : "=r"(id)
-          : "r"(key)
-          : "%eax", "esp");
-  return id;
+  // sint32 id = 0;
+  // asm volatile(
+  //         "push %1\n\t"
+  //         "mov $9, %%eax\n\t"
+  //         "int $0x80\n\t"
+  //         "mov %%eax, %0\n\t"
+  //         "add $4, %%esp\n\t"
+  //         : "=r"(id)
+  //         : "r"(key)
+  //         : "%eax", "esp");
+  // return id;
+  return call_system_api(9, 1, key);
 }
 
 sint32 msgsnd(sint32 id, uint8* data, sint32 size, uint32 type)
 {
-  sint32 size_sent = 0;
-  asm volatile(
-          "push %1\n\t"
-          "push %2\n\t"
-          "push %3\n\t"
-          "push %4\n\t"
-          "mov $10, %%eax\n\t"
-          "int $0x80\n\t"
-          "mov %%eax, %0\n\t"
-          "add $16, %%esp\n\t"
-          : "=r"(size)
-          : "r"(type), "r"(size_sent), "r"(data), "r"(id)
-          : "%eax", "%esp");
-  return size_sent;
+  // sint32 size_sent = 0;
+  // asm volatile(
+  //         "push %1\n\t"
+  //         "push %2\n\t"
+  //         "push %3\n\t"
+  //         "push %4\n\t"
+  //         "mov $10, %%eax\n\t"
+  //         "int $0x80\n\t"
+  //         "mov %%eax, %0\n\t"
+  //         "add $16, %%esp\n\t"
+  //         : "=r"(size)
+  //         : "r"(type), "r"(size_sent), "r"(data), "r"(id)
+  //         : "%eax", "%esp");
+  // return size_sent;
+  return call_system_api(10, 4, id, data, size, type);
 }
 
 sint32 msgrcv(sint32 id, uint8* buffer, sint32 size, uint32 type)
 {
-  sint32 size_read = 0;
-   asm volatile(
-          "push %1\n\t"
-          "push %2\n\t"
-          "push %3\n\t"
-          "push %4\n\t"
-          "mov $11, %%eax\n\t"
-          "int $0x80\n\t"
-          "mov %%eax, %0\n\t"
-          "add $16, %%esp\n\t"
-          : "=r"(size)
-          : "r"(type), "r"(size_read), "r"(buffer), "r"(id)
-          : "%eax", "%esp");
-  return size_read;
+  // sint32 size_read = 0;
+  //  asm volatile(
+  //         "push %1\n\t"
+  //         "push %2\n\t"
+  //         "push %3\n\t"
+  //         "push %4\n\t"
+  //         "mov $11, %%eax\n\t"
+  //         "int $0x80\n\t"
+  //         "mov %%eax, %0\n\t"
+  //         "add $16, %%esp\n\t"
+  //         : "=r"(size)
+  //         : "r"(type), "r"(size_read), "r"(buffer), "r"(id)
+  //         : "%eax", "%esp");
+  // return size_read;
+  return call_system_api(11, 4, id, buffer, size, type);
 }
 
 void msgdel(sint32 id)
 {
-  asm volatile(
-          "push %0\n\t"
-          "mov $12, %%eax\n\t"
-          "int $0x80\n\t"
-          "add $4, %%esp\n\t"
-          : "=r"(id)
-          :
-          : "%eax", "%esp");
+  // asm volatile(
+  //         "push %0\n\t"
+  //         "mov $12, %%eax\n\t"
+  //         "int $0x80\n\t"
+  //         "add $4, %%esp\n\t"
+  //         : "=r"(id)
+  //         :
+  //         : "%eax", "%esp");
+  call_system_api(12, 1, id);
 }
 
 sint32 open(char* path, const char* mode)
 {
-  sint32 result = 0;
-  asm volatile(
-        "push %1\n\t"
-        "push %2\n\t"
-        "mov $1, %%eax\n\t"
-        "int $0x80\n\t"
-        "mov %%eax, %0\n\t"
-        "add $8, %%esp\n\t"
-        : "=r"(result)
-        : "r"(path), "r"(mode)
-        : "%eax", "%esp"
-  );
-  return result;
+  // sint32 result = 0;
+  // asm volatile(
+  //       "push %1\n\t"
+  //       "push %2\n\t"
+  //       "mov $1, %%eax\n\t"
+  //       "int $0x80\n\t"
+  //       "mov %%eax, %0\n\t"
+  //       "add $8, %%esp\n\t"
+  //       : "=r"(result)
+  //       : "r"(path), "r"(mode)
+  //       : "%eax", "%esp"
+  // );
+  // return result;
+  return call_system_api(1, 2, path, mode);
 }
 
 sint32 read(sint32 fd, uint8* buffer, uint32 count)
 {
-  sint32 result = 0;
-  asm volatile(
-          "push %1\n\t"
-          "push %2\n\t"
-          "push %3\n\t"
-          "mov $2, %%eax\n\t"
-          "int $0x80\n\t"
-          "mov %%eax, %0\n\t"
-          "add $12, %%esp\n\t"
-          : "=r"(result)
-          : "r"(fd), "r"(buffer), "r"(count)
-          : "%eax", "%esp"
-  );
-  return result;
+  // sint32 result = 0;
+  // asm volatile(
+  //         "push %1\n\t"
+  //         "push %2\n\t"
+  //         "push %3\n\t"
+  //         "mov $2, %%eax\n\t"
+  //         "int $0x80\n\t"
+  //         "mov %%eax, %0\n\t"
+  //         "add $12, %%esp\n\t"
+  //         : "=r"(result)
+  //         : "r"(fd), "r"(buffer), "r"(count)
+  //         : "%eax", "%esp"
+  // );
+  // return result;
+  return call_system_api(2, 3, fd, buffer, count);
 }
 
 sint32 write(sint32 fd, uint8* buffer, uint32 count)
 {
-  sint32 result = 0;
-  asm volatile(
-          "push %1\n\t"
-          "push %2\n\t"
-          "push %3\n\t"
-          "mov $3, %%eax\n\t"
-          "int $0x80\n\t"
-          "mov %%eax, %0\n\t"
-          "add $12, %%esp\n\t"
-          : "=r"(result)
-          : "r"(fd), "r"(buffer), "r"(count)
-          : "%eax", "%esp"
-  );
-  return result;
+  // sint32 result = 0;
+  // asm volatile(
+  //         "push %1\n\t"
+  //         "push %2\n\t"
+  //         "push %3\n\t"
+  //         "mov $3, %%eax\n\t"
+  //         "int $0x80\n\t"
+  //         "mov %%eax, %0\n\t"
+  //         "add $12, %%esp\n\t"
+  //         : "=r"(result)
+  //         : "r"(fd), "r"(buffer), "r"(count)
+  //         : "%eax", "%esp"
+  // );
+  // return result;
+  return call_system_api(3, fd, buffer, count);
 }
 
 sint8 close(sint32 fd)
 {
-  sint32 result = 0;
-  asm volatile(
-          "push %1\n\t"
-          "mov $4, %%eax\n\t"
-          "int $0x80\n\t"
-          "mov %%eax, %0\n\t"
-          "add $4, %%esp\n\t"
-          : "=r"(result)
-          : "r"(fd)
-          : "%eax", "%esp"
-  );
-  return result;
+  // sint32 result = 0;
+  // asm volatile(
+  //         "push %1\n\t"
+  //         "mov $4, %%eax\n\t"
+  //         "int $0x80\n\t"
+  //         "mov %%eax, %0\n\t"
+  //         "add $4, %%esp\n\t"
+  //         : "=r"(result)
+  //         : "r"(fd)
+  //         : "%eax", "%esp"
+  // );
+  // return result;
+  return call_system_api(4, 1, fd);
 }
 
 sint32 lseek(sint32 fd, uint32 offset, uint32 whence)
 {
-  sint32 result = 0;
-  asm volatile(
-          "push %1\n\t"
-          "push %2\n\t"
-          "push %3\n\t"
-          "mov $5, %%eax\n\t"
-          "int $0x80\n\t"
-          "mov %%eax, %0\n\t"
-          "add $12, %%esp\n\t"
-          : "=r"(result)
-          : "r"(fd), "r"(offset), "r"(whence)
-          : "%eax", "%esp"
-  );
-  return result;
+  // sint32 result = 0;
+  // asm volatile(
+  //         "push %1\n\t"
+  //         "push %2\n\t"
+  //         "push %3\n\t"
+  //         "mov $5, %%eax\n\t"
+  //         "int $0x80\n\t"
+  //         "mov %%eax, %0\n\t"
+  //         "add $12, %%esp\n\t"
+  //         : "=r"(result)
+  //         : "r"(fd), "r"(offset), "r"(whence)
+  //         : "%eax", "%esp"
+  // );
+  // return result;
+  return call_system_api(5, 3, fd, offset, whence);
 }
 
 sint8 mkdir(char* path)
 {
-  sint32 result = 0;
+  // sint32 result = 0;
   // asm volatile(
   //         "push %1\n\t"
   //         "mov $6, %%eax\n\t"
   //         "int $0x80\n\t"
   //         "mov %%eax, %0"
   // );
+  return call_system_api(6, 1, path);
+}
+
+sint8 unlink(char* path)
+{
+  return call_system_api(7, 1, path);
 }

@@ -92,16 +92,14 @@ sint8 unlink(void *params)
 
 void print(void *params)
 {
-  // char *str = *(char **)params;
+  char *str = *(char **)params;
   // printf("str: %s\n", str);
-  // params += sizeof(char*);
-  // uint32 argc = *(uint32*)params;
-  // printf("argc: %d\n", argc);
+  params += sizeof(char*);
   uint32 argc = *(uint32*)params;
-  printf("argc: %d\n", argc);
-  params += sizeof(uint32);
-  char* str = *(char**)params;
-  printf("str: %s\n", str);
+  // printf("argc: %d\n", argc);
+  // uint32 argc = *(uint32*)params;
+  // params += sizeof(uint32);
+  // char* str = *(char**)params;
   for(uint32 i = 0; i < argc; i++)
   {
     params += sizeof(uint32);
