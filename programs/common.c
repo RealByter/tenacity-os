@@ -1,5 +1,7 @@
 #include "common.h"
 
+sint32 call_system_api(uint32 idx, uint32 argc, ...);
+
 void printf(char *str, uint32 argc, ...)
 {
   void **argv = (void **)&argc + 1;
@@ -8,20 +10,22 @@ void printf(char *str, uint32 argc, ...)
     asm volatile("push %0" : : "r"(argv[i]));
   }
 
-  asm volatile(
-      "push %0\n\t"
-      "push %1\n\t"
-      "mov $0, %%eax\n\t"
-      "int $0x80\n\t"
-      "add $8, %%esp\n\t"
-      :
-      : "r"(argc), "r"(str)
-      : "%eax", "%esp");
+  call_system_api(0, 2, str, argc);
 
-  for (uint32 i = 0; i < argc; i++)
-  {
-    asm volatile("pop %%ebx" : : : "%ebx");
-  }
+  // asm volatile(
+  //     "push %0\n\t"
+  //     "push %1\n\t"
+  //     "mov $0, %%eax\n\t"
+  //     "int $0x80\n\t"
+  //     "add $8, %%esp\n\t"
+  //     :
+  //     : "r"(argc), "r"(str)
+  //     : "%eax", "%esp");
+  asm volatile("add %0, %%esp" : : "r"(argc) : "%esp");
+  // for (uint32 i = 0; i < argc; i++)
+  // {
+  //   asm volatile("pop %%ebx" : : : "%ebx");
+  // }
 }
 
 extern unsigned int _PROG_END_;
@@ -135,14 +139,34 @@ void init_heap()
   // head_block = NULL;
 }
 
+sint32 call_system_api(uint32 idx, uint32 argc, ...)
+{
+  sint32 result = 0;
+  sint32* argv = (sint32*)&argc + 1;
+  for(uint32 i = 0; i < argc; i++)
+  {
+    asm volatile("push %0" : : "r"(argv[i]));
+  }
+  asm volatile(
+        "mov %1, %%eax\n\t"
+        "int $0x80\n\t"
+        "mov %%eax, %0\n\t"
+        "add %2, %%esp\n\t"
+        : "=r"(result)
+        : "r"(idx), "r"(argc * sizeof(sint32))
+        : "%eax", "%esp"
+  );
+}
+
 void suicide()
 {
-  asm volatile(
-      "mov $8, %%eax\n\t"
-      "int $0x80\n\t"
-      :
-      :
-      : "%eax");
+  call_system_api(8, 0);
+  // asm volatile(
+  //     "mov $8, %%eax\n\t"
+  //     "int $0x80\n\t"
+  //     :
+  //     :
+  //     : "%eax");
 }
 
 sint32 msgget(char* key)
@@ -206,4 +230,102 @@ void msgdel(sint32 id)
           : "=r"(id)
           :
           : "%eax", "%esp");
+}
+
+sint32 open(char* path, const char* mode)
+{
+  sint32 result = 0;
+  asm volatile(
+        "push %1\n\t"
+        "push %2\n\t"
+        "mov $1, %%eax\n\t"
+        "int $0x80\n\t"
+        "mov %%eax, %0\n\t"
+        "add $8, %%esp\n\t"
+        : "=r"(result)
+        : "r"(path), "r"(mode)
+        : "%eax", "%esp"
+  );
+  return result;
+}
+
+sint32 read(sint32 fd, uint8* buffer, uint32 count)
+{
+  sint32 result = 0;
+  asm volatile(
+          "push %1\n\t"
+          "push %2\n\t"
+          "push %3\n\t"
+          "mov $2, %%eax\n\t"
+          "int $0x80\n\t"
+          "mov %%eax, %0\n\t"
+          "add $12, %%esp\n\t"
+          : "=r"(result)
+          : "r"(fd), "r"(buffer), "r"(count)
+          : "%eax", "%esp"
+  );
+  return result;
+}
+
+sint32 write(sint32 fd, uint8* buffer, uint32 count)
+{
+  sint32 result = 0;
+  asm volatile(
+          "push %1\n\t"
+          "push %2\n\t"
+          "push %3\n\t"
+          "mov $3, %%eax\n\t"
+          "int $0x80\n\t"
+          "mov %%eax, %0\n\t"
+          "add $12, %%esp\n\t"
+          : "=r"(result)
+          : "r"(fd), "r"(buffer), "r"(count)
+          : "%eax", "%esp"
+  );
+  return result;
+}
+
+sint8 close(sint32 fd)
+{
+  sint32 result = 0;
+  asm volatile(
+          "push %1\n\t"
+          "mov $4, %%eax\n\t"
+          "int $0x80\n\t"
+          "mov %%eax, %0\n\t"
+          "add $4, %%esp\n\t"
+          : "=r"(result)
+          : "r"(fd)
+          : "%eax", "%esp"
+  );
+  return result;
+}
+
+sint32 lseek(sint32 fd, uint32 offset, uint32 whence)
+{
+  sint32 result = 0;
+  asm volatile(
+          "push %1\n\t"
+          "push %2\n\t"
+          "push %3\n\t"
+          "mov $5, %%eax\n\t"
+          "int $0x80\n\t"
+          "mov %%eax, %0\n\t"
+          "add $12, %%esp\n\t"
+          : "=r"(result)
+          : "r"(fd), "r"(offset), "r"(whence)
+          : "%eax", "%esp"
+  );
+  return result;
+}
+
+sint8 mkdir(char* path)
+{
+  sint32 result = 0;
+  // asm volatile(
+  //         "push %1\n\t"
+  //         "mov $6, %%eax\n\t"
+  //         "int $0x80\n\t"
+  //         "mov %%eax, %0"
+  // );
 }

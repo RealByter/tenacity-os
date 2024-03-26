@@ -74,7 +74,7 @@ sint32 lseek(void *params)
   params += sizeof(sint32);
   uint32 offset = *(uint32 *)offset;
   params += sizeof(uint32);
-  uint8 whence = *(uint8 *)params;
+  uint32 whence = *(uint32 *)params;
   return vfs_seek_file(fd, offset, whence);
 }
 
@@ -92,9 +92,16 @@ sint8 unlink(void *params)
 
 void print(void *params)
 {
-  char *str = *(char **)params;
-  params += sizeof(char*);
+  // char *str = *(char **)params;
+  // printf("str: %s\n", str);
+  // params += sizeof(char*);
+  // uint32 argc = *(uint32*)params;
+  // printf("argc: %d\n", argc);
   uint32 argc = *(uint32*)params;
+  printf("argc: %d\n", argc);
+  params += sizeof(uint32);
+  char* str = *(char**)params;
+  printf("str: %s\n", str);
   for(uint32 i = 0; i < argc; i++)
   {
     params += sizeof(uint32);

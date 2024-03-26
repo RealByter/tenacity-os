@@ -41,3 +41,11 @@ sint32 msgget(char* key);
 sint32 msgsnd(sint32 id, uint8* data, sint32 size, uint32 type);
 sint32 msgrcv(sint32 id, uint8* buffer, sint32 size, uint32 type);
 void msgdel(sint32 id);
+
+sint32 open(char* path, const char* mode);
+sint32 read(sint32 fd, uint8* buffer, uint32 count);
+sint32 write(sint32 fd, uint8* buffer, uint32 count);
+sint8 close(sint32 fd);
+sint32 lseek(sint32 fd, uint32 offset, uint32 whence);
+sint8 mkdir(char* path);
+sint8 unlink(char* path);
