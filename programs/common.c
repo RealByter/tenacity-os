@@ -1,12 +1,4 @@
-#define NULL (void *)0
-#define HEAP_SIZE 0x32000
-
-typedef unsigned int uint32;
-typedef int sint32;
-typedef unsigned short uint16;
-typedef short sint16;
-typedef unsigned char uint8;
-typedef char sint8;
+#include "common.h"
 
 void printf(char *str, uint32 argc, ...)
 {
@@ -31,24 +23,6 @@ void printf(char *str, uint32 argc, ...)
     asm volatile("pop %%ebx" : : : "%ebx");
   }
 }
-
-#define USED 1
-#define FREE 0
-
-typedef struct heap_block_metadata_t
-{
-  uint32 size;
-  uint8 used;
-} __attribute__((packed)) heap_block_metadata_t;
-
-// a singly linked list heap block
-typedef struct heap_block_t
-{
-  heap_block_metadata_t metadata;
-  struct heap_block_t *prev;
-  struct heap_block_t *next;
-  void *data; // data pointer
-} __attribute__((packed)) heap_block_t;
 
 extern unsigned int _PROG_END_;
 void *heap_start = NULL;
@@ -169,40 +143,4 @@ void suicide()
       :
       :
       : "%eax");
-}
-
-void print_world()
-{
-  for(int i = 0; i < 500; i++)
-  {
-    printf("World\n", 0);
-  }
-  suicide();
-}
-
-void main()
-{
-  // char *hello_world = "Hello, World! %d\n";
-  // printf("end of program: %x\n", 1, &_PROG_END_);
-  // printf("initiating\n", 0);
-  init_heap();
-  asm volatile("push %0\n\t"
-                "mov $13, %%eax\n\t"
-                "int $0x80\n\t"
-                "add $4, %%esp" : : "r"(print_world) : "%eax", "%esp");
-  // printf("done initiating\n", 0);
-  // char* str = "hello world\n";
-  char *str = malloc(7);
-  str[0] = 'H';
-  str[1] = 'e';
-  str[2] = 'l';
-  str[3] = 'l';
-  str[4] = 'o';
-  str[5] = '\n';
-  str[6] = 0;
-  for (int i = 0; i < 1000; i++)
-  {
-    printf(str, 0);
-  }
-  suicide();
 }
