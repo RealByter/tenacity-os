@@ -20,6 +20,7 @@ void print_menu()
   printf("ls - print current directory\n");
   printf("load - load a program from the disk into the file system\n");
   printf("run - run a program\n");
+  printf("exit - stop interacting with the menu\n");
   printf("help - print this menu\n");
 }
 
@@ -586,6 +587,10 @@ void run_filesystem_menu()
     printf("Enter your command: ");
     memset(input, 0, BUFFER_LEN);
     scanf("%s", input);
+    if(!strcmp(input, "exit"))
+    {
+      break;
+    }
     process_command(input);
   }
 }

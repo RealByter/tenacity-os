@@ -11,6 +11,7 @@ typedef unsigned char uint8;
 typedef char sint8;
 
 void printf(char *str, uint32 argc, ...);
+void scanf(char* str, void* buf);
 
 #define USED 1
 #define FREE 0
@@ -36,6 +37,7 @@ void *malloc(uint32 size);
 void init_heap();
 
 void suicide();
+void clone(void* entry_point);
 
 sint32 msgget(char* key);
 sint32 msgsnd(sint32 id, uint8* data, sint32 size, uint32 type);

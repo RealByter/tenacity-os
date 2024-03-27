@@ -206,9 +206,18 @@ sint32 ipc_msgrcv(sint32 id, uint8 *buffer, sint32 size, uint32 type)
   msg_t *msg = NULL;
   if (type == 0) // Get the first message no matter the type
   {
-    while (msg == NULL && msg->sender_pid != current_threads[get_core_id()]->pid)
+    while (msg == NULL)
     {
-      msg = msgqs[id].queue;
+      msg_t *current = msgqs[id].queue;
+      while (current != NULL)
+      {
+        if(current->sender_pid != current_threads[get_core_id()]->pid)
+        {
+          msg = current;
+          break;
+        }
+        current = current->next;
+      }
     }
   }
 
@@ -253,7 +262,6 @@ sint32 ipc_msgrcv(sint32 id, uint8 *buffer, sint32 size, uint32 type)
   acquire_spinlock(&(msgqs[id].lock));
   ipc_remove_message(&(msgqs[id].queue), msg);
   release_spinlock(&(msgqs[id].lock));
-
   return bytes_read;
 }
 

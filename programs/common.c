@@ -10,9 +10,15 @@ void printf(char *str, uint32 argc, ...)
     asm volatile("push %0" : : "r"(argv[i]));
   }
 
-  call_system_api(0, 2, str, argc);
-
-  asm volatile("add %0, %%esp" : : "r"(argc) : "%esp");
+  asm volatile(
+      "push %0\n\t"
+      "push %1\n\t"
+      "mov $0, %%eax\n\t"
+      "int $0x80\n\t"
+      "add %2, %%esp\n\t"
+      :
+      : "r"(argc), "r"(str), "r"((argc + 2) * sizeof(void*))
+      : "%eax", "%esp");
 }
 
 extern unsigned int _PROG_END_;
@@ -331,4 +337,14 @@ sint8 mkdir(char* path)
 sint8 unlink(char* path)
 {
   return call_system_api(7, 1, path);
+}
+
+void scanf(char* str, void* buf)
+{
+  call_system_api(14, 2, str, buf);
+}
+
+void clone(void* entry_point)
+{
+  call_system_api(13, 1, entry_point);
 }
