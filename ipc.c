@@ -171,7 +171,7 @@ sint32 ipc_read_message(msg_t *msg, uint8 *buffer, sint32 size)
   else
   {
     memcpy(buffer, msg->data, msg->size);
-    memset(buffer + msg->size, 0x00, msg->size - size);
+    memset(buffer + msg->size, 0x00, size - msg->size);
     return msg->size;
   }
 }

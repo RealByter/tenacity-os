@@ -104,6 +104,7 @@ void print(void *params)
     uint32 arg = *(uint32*)params;
     asm volatile("push %0" : : "r"(arg));
   }
+  printf("%d;%d: ", get_core_id(),current_threads[get_core_id()]->pid);
   printf(str);
 }
 
