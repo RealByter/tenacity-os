@@ -3,11 +3,13 @@
 #include "heap.h"
 #include "spinlock.h"
 #include "scheduler.h"
+#include "user_interface.h"
 
 #define MAX_MSGQS 10
 msgq_t msgqs[MAX_MSGQS];
 uint8 msgqs_lock = 0;
 uint32 msgq_id = 0;
+uint8 ipc_debug_mode = 0;
 
 sint32 ipc_get_free_msgq()
 {
@@ -73,7 +75,12 @@ sint32 ipc_msgget(char key[MSGQ_KEY_LENGTH])
     }
   }
   release_spinlock(&msgqs_lock);
-
+  if (ipc_debug_mode)
+  {
+    printf_acquire_lock();
+    printf("Got queue with key: %s\n", key);
+    printf_release_lock();
+  }
   return msgq_id;
 }
 
@@ -131,6 +138,13 @@ sint32 ipc_msgsnd(sint32 id, uint8 *data, sint32 size, uint32 type)
     current->next = msg;
   }
   release_spinlock(&(msgqs[id].lock));
+
+  if (ipc_debug_mode)
+  {
+    printf_acquire_lock();
+    printf("Sent message: %s. to queue with key: %s\n", data, msgqs[id].key);
+    printf_release_lock();
+  }
 
   return size;
 }
@@ -211,7 +225,7 @@ sint32 ipc_msgrcv(sint32 id, uint8 *buffer, sint32 size, uint32 type)
       msg_t *current = msgqs[id].queue;
       while (current != NULL)
       {
-        if(current->sender_pid != current_threads[get_core_id()]->pid)
+        if (current->sender_pid != current_threads[get_core_id()]->pid)
         {
           msg = current;
           break;
@@ -259,6 +273,12 @@ sint32 ipc_msgrcv(sint32 id, uint8 *buffer, sint32 size, uint32 type)
 
   // Acquiring the message
   sint32 bytes_read = ipc_read_message(msg, buffer, size);
+  if (ipc_debug_mode)
+  {
+    printf_acquire_lock();
+    printf("Received message: %s. from queue with key: %s\n", buffer, msgqs[id].key);
+    printf_release_lock();
+  }
   acquire_spinlock(&(msgqs[id].lock));
   ipc_remove_message(&(msgqs[id].queue), msg);
   release_spinlock(&(msgqs[id].lock));
@@ -293,6 +313,13 @@ void ipc_msgdel(sint32 id)
     }
   }
 
+  if (ipc_debug_mode)
+  {
+    printf_acquire_lock();
+    printf("Released queue with key: %s\n", msgqs[id].key);
+    printf_release_lock();
+  }
+
   if (still_used)
   {
     release_spinlock(&msgqs_lock);
@@ -308,4 +335,9 @@ void ipc_msgdel(sint32 id)
     ipc_remove_message(&(msgqs[id].queue), msgqs[id].queue);
   }
   release_spinlock(&(msgqs[id].lock));
+}
+
+void ipc_toggle_debug(uint8 enable)
+{
+  ipc_debug_mode = enable;
 }

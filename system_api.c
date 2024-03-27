@@ -8,6 +8,7 @@
 #define MAX_SYSTEM_CALLS 15
 
 void *syscalls[MAX_SYSTEM_CALLS];
+uint8 sysapi_debug_mode = 0;
 
 uint32 service_dispatcher(registers_t *r)
 {
@@ -18,7 +19,7 @@ uint32 service_dispatcher(registers_t *r)
   {
     void *syscall = syscalls[i];
     // printf("reached here\n");
-    if (current_threads == NULL || current_threads[get_core_id()] == NULL|| current_threads[get_core_id()]->parent->type == KERNEL_SPACE)
+    if (current_threads == NULL || current_threads[get_core_id()] == NULL || current_threads[get_core_id()]->parent->type == KERNEL_SPACE)
     {
       asm volatile("push %0\n\t"
                    "cld\n\t"
@@ -95,17 +96,22 @@ sint8 unlink(void *params)
 void print(void *params)
 {
   char *str = *(char **)params;
-  params += sizeof(char*);
-  uint32 argc = *(uint32*)params;
-  
-  for(uint32 i = 0; i < argc; i++)
+  params += sizeof(char *);
+  uint32 argc = *(uint32 *)params;
+
+  for (uint32 i = 0; i < argc; i++)
   {
     params += sizeof(uint32);
-    uint32 arg = *(uint32*)params;
+    uint32 arg = *(uint32 *)params;
     asm volatile("push %0" : : "r"(arg));
   }
-  printf("%d;%d: ", get_core_id(),current_threads[get_core_id()]->pid);
+  printf_acquire_lock();
+  if (sysapi_debug_mode)
+  {
+    printf("%d;%d: ", get_core_id(), current_threads[get_core_id()]->pid);
+  }
   printf(str);
+  printf_release_lock();
 }
 
 sint32 msgget(void *params)
@@ -126,7 +132,7 @@ sint32 msgsnd(void *params)
   return ipc_msgsnd(id, data, size, type);
 }
 
-sint32 msgrcv(void* params)
+sint32 msgrcv(void *params)
 {
   sint32 id = *(sint32 *)params;
   params += sizeof(uint32);
@@ -138,23 +144,23 @@ sint32 msgrcv(void* params)
   return ipc_msgrcv(id, data, size, type);
 }
 
-void msgdel(void* params)
+void msgdel(void *params)
 {
-  sint32 id = *(sint32*)params;
+  sint32 id = *(sint32 *)params;
   ipc_msgdel(id);
 }
 
-void clone(void* params)
+void clone(void *params)
 {
-  void* entry_point = *(void**)params;
+  void *entry_point = *(void **)params;
   create_thread(entry_point);
 }
 
-void scan(void* params)
+void scan(void *params)
 {
-  char* str = *(char**)params;
-  params += sizeof(char*);
-  char* buf = *(char**)params;
+  char *str = *(char **)params;
+  params += sizeof(char *);
+  char *buf = *(char **)params;
   scanf(str, buf);
 }
 
@@ -170,7 +176,6 @@ uint8 set_syscall(uint32 i, void *func)
     return 1;
   }
 }
-
 
 void init_system_api()
 {
@@ -190,4 +195,9 @@ void init_system_api()
   set_syscall(13, clone);
   set_syscall(14, scan);
   register_interrupt_handler(0x80, service_dispatcher);
+}
+
+void sysapi_toggle_debug(uint8 enable)
+{
+  sysapi_debug_mode = enable;
 }
