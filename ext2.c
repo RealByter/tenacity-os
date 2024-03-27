@@ -250,6 +250,8 @@ uint8 write_inode_data(inode_t *inode, uint32 inode_num, uint32 size, uint32 dat
     if (inode->single_indirect_block_pointer == 0)
     {
       inode->single_indirect_block_pointer = allocate_block();
+      char empty[BLOCK_SIZE] = {0};
+      ide_write(inode->single_indirect_block_pointer * BLOCK_SIZE, BLOCK_SIZE, empty);
     }
 
     uint32 block_data[BLOCK_SIZE];

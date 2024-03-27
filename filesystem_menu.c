@@ -476,7 +476,7 @@ void process_command(char *command)
       return;
     }
 
-    uint8 program = malloc(size);
+    uint8* program = malloc(size);
     ide_read(0xA00000, size, program);
 
     sint32 fd = 0;
@@ -514,8 +514,7 @@ void process_command(char *command)
       return;
     }
 
-    sint32 result = 0;
-    result = vfs_write_file(fd, program, size);
+    // result = vfs_write_file(fd, program, size);
     // asm volatile("mov $3, %%eax\n\t"
     //              "push %0\n\t"
     //              "push %1\n\t"
@@ -523,6 +522,14 @@ void process_command(char *command)
     //              "int $128\n\t" : : "r"(size), "r"(program), "r"(fd) : "%eax");
     // asm volatile("add $12, %%esp" : : : "%esp");
     // asm volatile("mov %%eax, %0" : "=r"(result));
+    sint32 result = 0;
+    asm volatile("mov $3, %%eax\n\t"
+                 "push %0\n\t"
+                 "push %1\n\t"
+                 "push %2\n\t"
+                 "int $128\n\t" : : "r"(size), "r"(program), "r"(fd) : "%eax");
+    asm volatile("add $12, %%esp" : : : "%esp");
+    asm volatile("mov %%eax, %0" : "=r"(result));
     switch (result)
     {
     case FS_INVALID_FD:
