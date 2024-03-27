@@ -198,8 +198,8 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // welcome_screen();
 
   init_system_api();
-  // lapic_activate_timer();
-  // lapic_initialize_cores(num_of_cores);
+  lapic_activate_timer();
+  lapic_initialize_cores(num_of_cores);
   install_tss();
 
   // uint8 proc[13000];
@@ -211,14 +211,15 @@ int main(multiboot_info_t *mbd, uint32 magic)
 
   // uint32 main4_id = create_task(main4, 10, 0);
   // uint32 main3_id = create_task(main3, 10, 0);
-  // // printf("pid: %d\n", main3_id);
+  // printf("pid: %d\n", main3_id);
   // uint32 main2_id = create_task(main2, 10, 0);
   // uint32 cleanup_id = create_task(cleanup_terminated_threads, 100, 0);
   // uint32 main1_id = create_task(main1, 10, 0);
-  // uint32 process_id = create_process("proc");
+  run_filesystem_menu();
+  // uint32 process_id = create_process("echo_chamber");
   // uint32 process_id = 0;
   // printf("1id: %d, 2id: %d, cleaupid: %d, pid: %d\n", main1_id, main2_id, cleanup_id, main4_id);
-  // initialize_multithreading();
+  initialize_multithreading();
 
   // while (!aprunning)
   // {
@@ -226,7 +227,6 @@ int main(multiboot_info_t *mbd, uint32 magic)
   //   // printf("main0:%d", get_core_id());
   // }
   // printf("global: %x\n", *global_variable);
-  run_filesystem_menu();
   while (1)
   {
     // printf("main0:%d", get_core_id());

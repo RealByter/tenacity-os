@@ -11,7 +11,7 @@ SECTIONS {
         *(.rodata)
     }
 
-    . = 0x801000; 
+    . = 0x802000; 
     .data : {
         *(.data)
     }

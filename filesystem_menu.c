@@ -5,6 +5,8 @@
 #include "types.h"
 #include "string.h"
 #include "scheduler.h"
+#include "ipc.h"
+#include "system_api.h"
 
 void print_menu()
 {
@@ -18,8 +20,11 @@ void print_menu()
   printf("cp <source_file_path> <destination_file_path> - copies the file\n");
   printf("cd <folder_path> - change directory\n");
   printf("ls - print current directory\n");
-  printf("load - load a program from the disk into the file system\n");
-  printf("run - run a program\n");
+  printf("load <file_path> <size> - load a program from the disk into the file system\n");
+  printf("run <file_path> - run a program\n");
+  printf("create <file_path> - create a process\n");
+  printf("setmode <mode> - set the debug mode\n");
+  printf("exit - stop interacting with the menu\n");
   printf("help - print this menu\n");
 }
 
@@ -481,7 +486,7 @@ void process_command(char *command)
       return;
     }
 
-    uint8 program = malloc(size);
+    uint8 *program = malloc(size);
     ide_read(0xA00000, size, program);
 
     sint32 fd = 0;
@@ -519,8 +524,7 @@ void process_command(char *command)
       return;
     }
 
-    sint32 result = 0;
-    result = vfs_write_file(fd, program, size);
+    // result = vfs_write_file(fd, program, size);
     // asm volatile("mov $3, %%eax\n\t"
     //              "push %0\n\t"
     //              "push %1\n\t"
@@ -528,6 +532,14 @@ void process_command(char *command)
     //              "int $128\n\t" : : "r"(size), "r"(program), "r"(fd) : "%eax");
     // asm volatile("add $12, %%esp" : : : "%esp");
     // asm volatile("mov %%eax, %0" : "=r"(result));
+    sint32 result = 0;
+    asm volatile("mov $3, %%eax\n\t"
+                 "push %0\n\t"
+                 "push %1\n\t"
+                 "push %2\n\t"
+                 "int $128\n\t" : : "r"(size), "r"(program), "r"(fd) : "%eax");
+    asm volatile("add $12, %%esp" : : : "%esp");
+    asm volatile("mov %%eax, %0" : "=r"(result));
     switch (result)
     {
     case FS_INVALID_FD:
@@ -574,6 +586,40 @@ void process_command(char *command)
     }
     execute_process(result);
   }
+  else if (!strcmp(command, "create"))
+  {
+    sint32 id = create_process(arg1);
+    printf("Created a process with pid: %d\n", id);
+  }
+  else if(!strcmp(command, "setmode"))
+  {
+    sint32 mode = string_to_int(arg1);
+    if(mode < 0 || mode > 3)
+    {
+      printf("Mode must be a number between 0 and 3\n");
+      return;
+    }
+
+    switch(mode)
+    {
+      case 0:
+        ipc_toggle_debug(0);
+        sysapi_toggle_debug(0);
+        return;
+      case 1:
+        ipc_toggle_debug(1);
+        sysapi_toggle_debug(0);
+        return;
+      case 2:
+        ipc_toggle_debug(0);
+        sysapi_toggle_debug(1);
+        return;
+      case 3:
+        ipc_toggle_debug(1);
+        sysapi_toggle_debug(1);
+        return;
+    }
+  }
   else if (!strcmp(command, "help"))
   {
     print_menu();
@@ -592,6 +638,10 @@ void run_filesystem_menu()
     printf("Enter your command: ");
     memset(input, 0, BUFFER_LEN);
     scanf("%s", input);
+    if (!strcmp(input, "exit"))
+    {
+      break;
+    }
     process_command(input);
   }
 }

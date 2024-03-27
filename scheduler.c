@@ -363,7 +363,7 @@ process_t *schedule()
   uint32 core_id = get_core_id();
   if (core_id == 0)
     ticks++;
-  if (core_id == 0 && !scheduling_activated)
+  if (!scheduling_activated)
     return 0;
 
   acquire_spinlock(&threads_list_lock);

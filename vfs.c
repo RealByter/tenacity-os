@@ -141,7 +141,7 @@ sint32 vfs_write_file(sint32 fd, uint8 *buffer, uint32 count)
   return result;
 }
 
-sint32 vfs_seek_file(sint32 fd, uint32 offset, uint8 whence)
+sint32 vfs_seek_file(sint32 fd, uint32 offset, uint32 whence)
 {
   if (fd < 0 || fd >= MAX_OPENED_FILES)
   {
