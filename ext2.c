@@ -790,6 +790,10 @@ sint8 Open(char *file_path, PFILE file, const char *mode)
   {
     return GENERAL_ERROR;
   }
+  if(data->inode.mode == FOLDER_MODE)
+  {
+    return INCORRECT_TYPE;
+  }
 
   data->flags = file->flags >> FS_MODE;
   if (data->flags == FS_MODE_APPEND)
