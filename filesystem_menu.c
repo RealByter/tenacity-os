@@ -153,6 +153,9 @@ void process_command(char *command)
     case PATH_DOESNT_EXIST:
       printf("Path to file doesn't exist\n");
       return;
+    case INCORRECT_TYPE:
+      printf("Can't open folder for write\n");
+      return;
     }
 
     // sint32 result = vfs_write_file(fd, arg2, strlen(arg2));
@@ -221,6 +224,9 @@ void process_command(char *command)
     case INODE_NOT_FOUND:
       printf("File not found\n");
       return;
+    case INCORRECT_TYPE:
+      printf("Can't open a folder for read\n");
+      return;
     }
 
     do
@@ -244,7 +250,7 @@ void process_command(char *command)
           printf("Opened file in wrong mode\n");
           break;
         case FS_INVALID_OPERATION:
-          printf("Can't write to a folder\n");
+          printf("Can't print a folder\n");
           break;
         }
         vfs_close_file(fd);
