@@ -35,17 +35,35 @@ char *get_next_part(char *str)
 
 void process_command(char *command)
 {
-  strsplit(command, ' ');
-  char *arg1 = get_next_part(command);
-
-  if (strcmp(command, "ls") && strcmp(command, "help") && !strlen(arg1))
+  if (command == NULL || strlen(command) == 0)
   {
-    printf("First argument cannot be empty\n");
+    return;
+  }
+  uint8 non_empty = 0;
+  for (uint32 i = 0; i < strlen(command); i++)
+  {
+    if (command[i] != ' ')
+    {
+      non_empty = 1;
+      break;
+    }
+  }
+  if (!non_empty)
+  {
     return;
   }
 
+  strsplit(command, ' ');
+  char *arg1 = get_next_part(command);
+
   if (!strcmp(command, "touch"))
   {
+    if (!strlen(arg1))
+    {
+      printf("First argument cannot be empty\n");
+      return;
+    }
+
     // sint32 fd = vfs_open_file(arg1, "r");
     sint32 fd = 0;
     asm volatile("mov $1, %%eax\n\t"
@@ -87,6 +105,12 @@ void process_command(char *command)
   }
   else if (!strcmp(command, "mkdir"))
   {
+    if (!strlen(arg1))
+    {
+      printf("First argument cannot be empty\n");
+      return;
+    }
+
     // sint32 result = vfs_mkdir(arg1);
     sint32 result = 0;
     asm volatile("mov $6, %%eax\n\t"
@@ -119,6 +143,12 @@ void process_command(char *command)
   }
   else if (!strcmp(command, "write"))
   {
+    if (!strlen(arg1))
+    {
+      printf("First argument cannot be empty\n");
+      return;
+    }
+
     char *arg2 = get_next_part(arg1);
     if (!strlen(arg2))
     {
@@ -193,6 +223,12 @@ void process_command(char *command)
   }
   else if (!strcmp(command, "print"))
   {
+    if (!strlen(arg1))
+    {
+      printf("First argument cannot be empty\n");
+      return;
+    }
+
     uint8 buffer[1024];
     sint32 bytes_read = 0;
     // sint32 fd = vfs_open_file(arg1, "r");
@@ -274,6 +310,12 @@ void process_command(char *command)
   }
   else if (!strcmp(command, "rm"))
   {
+    if (!strlen(arg1))
+    {
+      printf("First argument cannot be empty\n");
+      return;
+    }
+
     // sint8 error = vfs_unlink(arg1);
     sint8 error = 0;
     asm volatile("mov $7, %%eax\n\t"
@@ -293,6 +335,12 @@ void process_command(char *command)
   }
   else if (!strcmp(command, "cp"))
   {
+    if (!strlen(arg1))
+    {
+      printf("First argument cannot be empty\n");
+      return;
+    }
+
     char *arg2 = get_next_part(arg1);
     if (!strlen(arg2))
     {
@@ -450,6 +498,12 @@ void process_command(char *command)
   }
   else if (!strcmp(command, "cd"))
   {
+    if (!strlen(arg1))
+    {
+      printf("First argument cannot be empty\n");
+      return;
+    }
+
     sint32 error_code = change_directory(remove_quotes(arg1));
     if (error_code == INCORRECT_TYPE)
     {
@@ -462,6 +516,12 @@ void process_command(char *command)
   }
   else if (!strcmp(command, "load"))
   {
+    if (!strlen(arg1))
+    {
+      printf("First argument cannot be empty\n");
+      return;
+    }
+
     char *arg2 = get_next_part(arg1);
     if (!strlen(arg2))
     {
@@ -560,6 +620,12 @@ void process_command(char *command)
   }
   else if (!strcmp(command, "run"))
   {
+    if (!strlen(arg1))
+    {
+      printf("First argument cannot be empty\n");
+      return;
+    }
+
     sint32 result = create_process(arg1);
     switch (result)
     {
@@ -588,36 +654,48 @@ void process_command(char *command)
   }
   else if (!strcmp(command, "create"))
   {
+    if (!strlen(arg1))
+    {
+      printf("First argument cannot be empty\n");
+      return;
+    }
+
     sint32 id = create_process(arg1);
     printf("Created a process with pid: %d\n", id);
   }
-  else if(!strcmp(command, "setmode"))
+  else if (!strcmp(command, "setmode"))
   {
+    if (!strlen(arg1))
+    {
+      printf("First argument cannot be empty\n");
+      return;
+    }
+
     sint32 mode = string_to_int(arg1);
-    if(mode < 0 || mode > 3)
+    if (mode < 0 || mode > 3)
     {
       printf("Mode must be a number between 0 and 3\n");
       return;
     }
 
-    switch(mode)
+    switch (mode)
     {
-      case 0:
-        ipc_toggle_debug(0);
-        sysapi_toggle_debug(0);
-        return;
-      case 1:
-        ipc_toggle_debug(1);
-        sysapi_toggle_debug(0);
-        return;
-      case 2:
-        ipc_toggle_debug(0);
-        sysapi_toggle_debug(1);
-        return;
-      case 3:
-        ipc_toggle_debug(1);
-        sysapi_toggle_debug(1);
-        return;
+    case 0:
+      ipc_toggle_debug(0);
+      sysapi_toggle_debug(0);
+      return;
+    case 1:
+      ipc_toggle_debug(1);
+      sysapi_toggle_debug(0);
+      return;
+    case 2:
+      ipc_toggle_debug(0);
+      sysapi_toggle_debug(1);
+      return;
+    case 3:
+      ipc_toggle_debug(1);
+      sysapi_toggle_debug(1);
+      return;
     }
   }
   else if (!strcmp(command, "help"))
