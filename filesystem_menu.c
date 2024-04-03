@@ -24,7 +24,7 @@ void print_menu()
   printf("run <file_path> - run a program\n");
   printf("create <file_path> - create a process\n");
   printf("setmode <mode> - set the debug mode\n");
-  printf("exit - stop interacting with the menu\n");
+  printf("activate - activate the programs\n");
   printf("help - print this menu\n");
 }
 
@@ -716,7 +716,7 @@ void run_filesystem_menu()
     printf("Enter your command: ");
     memset(input, 0, BUFFER_LEN);
     scanf("%s", input);
-    if (!strcmp(input, "exit"))
+    if (!strcmp(input, "activate"))
     {
       break;
     }

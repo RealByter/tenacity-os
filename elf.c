@@ -80,7 +80,6 @@ void *elf_load_exec(Elf32_Ehdr *hdr, sint32 fd)
     heap_release_lock();
     vfs_seek_file(fd, hdr->e_phoff + i * hdr->e_phentsize, FS_SEEK_SET);
     vfs_read_file(fd, phdr, hdr->e_phentsize);
-    printf("phdr%d: %x, %x, %x\n", i, phdr->p_offset, phdr->p_filesz, phdr->p_vaddr);
     if (phdr->p_type == 1)
     {
       physical_addr block = pmm_alloc_block();

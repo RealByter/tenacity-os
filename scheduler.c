@@ -609,7 +609,6 @@ void create_thread(void* entry_point)
   memset(thread->initial_kernel_stack, 0x00, 4096);
   thread->kernel_stack = thread-> initial_kernel_stack + 4096;
   thread->initial_user_stack = 0x800000 - 0x1000 * ++current_threads[get_core_id()]->parent->thread_count;
-  printf("initial user stack: %x\n", thread->initial_user_stack);
   memset(thread->initial_user_stack, 0x00, 4096);
   thread->user_stack = thread->initial_user_stack + 4096;
   thread->parent = current_threads[get_core_id()]->parent;
@@ -623,9 +622,6 @@ void create_thread(void* entry_point)
   context->eflags = 0x202;
   thread->kernel_stack = context;
 
-  printf("entry point: %x\n", entry_point);
-  asm volatile("jmp created");
-  asm volatile("created:");
   vmm_switch_page_directory(prev_page_directory);
   acquire_spinlock(&threads_list_lock);
   push_thread(&threads_list, thread);

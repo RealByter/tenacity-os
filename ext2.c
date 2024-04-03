@@ -971,14 +971,14 @@ void ext2_init()
   ide_read(0, sizeof(superblock_t), &sb);
   if (sb.magic != 0xEF53)
   {
-    printf("Error! Filesystem is NOT EXT2!\n");
-    printf("Initializing EXT2 Filesystem\n");
+    // printf("Error! Filesystem is NOT EXT2!\n");
+    // printf("Initializing EXT2 Filesystem\n");
     ext2_firstInit();
     return;
   }
   else
   {
-    printf("Filesystem is EXT2!\n");
+    // printf("Filesystem is EXT2!\n");
   }
 
   ide_read(BLOCK_SIZE, sizeof(group_descriptor_t), &gd);

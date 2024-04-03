@@ -17,7 +17,7 @@ void print_line(char* str)
 void echoer()
 {
   char buf[BUFFER_LEN];
-  sint32 id = msgget("key");
+  sint32 id = msgget("secret");
   while(1)
   {
     memset(buf, 0, BUFFER_LEN);
@@ -51,7 +51,7 @@ void main()
 {
   clone(echoer);
   char buf[BUFFER_LEN];
-  sint32 id = msgget("key");
+  sint32 id = msgget("secret");
   while(1)
   {
     printf("Please enter your message: ", 0);

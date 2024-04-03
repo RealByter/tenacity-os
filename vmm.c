@@ -19,19 +19,19 @@ uint8 ap_activated = 0;
 uint32 page_fault_handler(registers_t *r)
 {
   // printf_acquire_lock();
-  printf("err_code: %x at: %x in: %d\n", r->err_code, r->eip, get_core_id());
+  // printf("err_code: %x at: %x in: %d\n", r->err_code, r->eip, get_core_id());
   virtual_addr fault_addr = 0;
   asm volatile("mov %%cr2, %0" : "=r"(fault_addr));
   uint32 pt_index = PAGE_DIRECTORY_INDEX(fault_addr);
   pde *page_directory_entry = 0xFFFFF000 + pt_index * sizeof(uint32);
   pte *page_table_entry = 0xFFC00000 + PAGE_TABLE_INDEX(fault_addr) * sizeof(uint32);
-  printf("fault addr: %x, phys: %x\n", fault_addr, vmm_virtual_to_physical(fault_addr));
+  // printf("fault addr: %x, phys: %x\n", fault_addr, vmm_virtual_to_physical(fault_addr));
   // printf("pte: %x, pde: %x\n", *page_table_entry, *page_directory_entry);
   // printf_release_lock();
 
   if (!r->err_code || r->err_code == 2 || r->err_code == 4 || r->err_code == 6) // read/write to non-present page
   {
-    printf("allocating a page in page fault handler for %x\n", fault_addr);
+    // printf("allocating a page in page fault handler for %x\n", fault_addr);
     physical_addr page_block = pmm_alloc_block();
     if (!page_block)
     {

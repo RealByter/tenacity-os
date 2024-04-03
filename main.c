@@ -160,6 +160,17 @@ void welcome_screen()
   clear_screen();
 }
 
+void print_current()
+{
+  while(1)
+  {
+    for(int i = 0; i < 10000; i++);
+    printf_acquire_lock();
+    printf("[cid:%d;pid:%d]", get_core_id(), current_threads[get_core_id()]->pid);
+    printf_release_lock();
+  }
+}
+
 uint32 *global_variable = 0;
 
 int main(multiboot_info_t *mbd, uint32 magic)
@@ -195,7 +206,7 @@ int main(multiboot_info_t *mbd, uint32 magic)
   fb_map_to_virtual(vmm_get_current_directory());
   init_keyboard(0);
   lapic_setup_ipi(num_of_cores);
-  // welcome_screen();
+  welcome_screen();
 
   init_system_api();
   lapic_activate_timer();
@@ -208,6 +219,10 @@ int main(multiboot_info_t *mbd, uint32 magic)
   // sint32 fd = vfs_open_file("proc", "w");
   // vfs_write_file(fd, proc, 13000);
   // vfs_close_file(fd);
+
+  // create_task(print_current, 0, 0);
+  // create_task(print_current, 0, 0);
+  // create_task(print_current, 0, 0);
 
   // uint32 main4_id = create_task(main4, 10, 0);
   // uint32 main3_id = create_task(main3, 10, 0);

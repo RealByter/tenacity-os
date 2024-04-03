@@ -201,11 +201,6 @@ void lapic_setup_ipi(uint32 amount_of_cores)
   heap_acquire_lock();
   ipi_buffer = malloc(sizeof(IPI_data) * amount_of_cores);
   heap_release_lock();
-  for(uint32 i = 0; i < amount_of_cores; i++)
-  {
-    printf("%d;%x\n", i, &(ipi_buffer[i].pending));
-  }
-  heap_release_lock();
   asm volatile("jmp printed");
   asm volatile("printed:");
 }

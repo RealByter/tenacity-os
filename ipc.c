@@ -78,7 +78,7 @@ sint32 ipc_msgget(char key[MSGQ_KEY_LENGTH])
   if (ipc_debug_mode)
   {
     printf_acquire_lock();
-    printf("Got queue with key: %s\n", key);
+    printf("Got queue with key: %s, in: %d\n", key, current_threads[get_core_id()]->pid);
     printf_release_lock();
   }
   return msgq_id;
@@ -142,7 +142,7 @@ sint32 ipc_msgsnd(sint32 id, uint8 *data, sint32 size, uint32 type)
   if (ipc_debug_mode)
   {
     printf_acquire_lock();
-    printf("Sent message: %s. to queue with key: %s\n", data, msgqs[id].key);
+    printf("Sent message: %s in: %d. to queue with key: %s\n", data, msg->sender_pid, msgqs[id].key);
     printf_release_lock();
   }
 
@@ -276,7 +276,7 @@ sint32 ipc_msgrcv(sint32 id, uint8 *buffer, sint32 size, uint32 type)
   if (ipc_debug_mode)
   {
     printf_acquire_lock();
-    printf("Received message: %s. from queue with key: %s\n", buffer, msgqs[id].key);
+    printf("Received message: %s from: %d, in: %d. from queue with key: %s\n", buffer, msg->sender_pid, current_threads[get_core_id()]->pid, msgqs[id].key);
     printf_release_lock();
   }
   acquire_spinlock(&(msgqs[id].lock));
