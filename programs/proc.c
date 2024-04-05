@@ -11,16 +11,9 @@ void print_world()
 
 void main()
 {
-  // char *hello_world = "Hello, World! %d\n";
-  // printf("end of program: %x\n", 1, &_PROG_END_);
-  // printf("initiating\n", 0);
   init_heap();
-  asm volatile("push %0\n\t"
-                "mov $13, %%eax\n\t"
-                "int $0x80\n\t"
-                "add $4, %%esp" : : "r"(print_world) : "%eax", "%esp");
-  // printf("done initiating\n", 0);
-  // char* str = "hello world\n";
+  clone(print_world);
+
   char *str = malloc(7);
   str[0] = 'H';
   str[1] = 'e';

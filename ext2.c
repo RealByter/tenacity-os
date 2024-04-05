@@ -349,19 +349,22 @@ uint8 append_inode_data(uint32 inode_number, uint32 new_data_size, uint32 data)
   return 0;
 }
 
-sint32 get_inode_number_by_path(const char *path)
+sint32 get_inode_number_by_path(const char *inode_path)
 {
-  if (path == NULL)
+  if (inode_path == NULL)
   {
     return active_dir_inode_number;
   }
 
   // Start from the root directory
   uint32 current_inode_number = active_dir_inode_number;
-  if (path[0] == '/')
+  if (inode_path[0] == '/')
   {
     current_inode_number = EXT2_ROOT_INODE;
   }
+
+  char* path = malloc(strlen(inode_path) + 1); // with null terminator
+  strcpy(path, inode_path);
 
   // Tokenize the path
   char *token = strtok((char *)path, "/");
@@ -373,6 +376,7 @@ sint32 get_inode_number_by_path(const char *path)
     error = get_inode(current_inode_number, &current_inode);
     if (error)
     {
+      free(path);
       return GENERAL_ERROR;
     }
 
@@ -384,10 +388,12 @@ sint32 get_inode_number_by_path(const char *path)
       char *next_token = strtok(NULL, "/");
       if (next_token != NULL) // meaning that the directory wasn't found
       {
+        free(path);
         return PATH_DOESNT_EXIST;
       }
       else
       {
+        free(path);
         return INODE_NOT_FOUND;
       }
     }
@@ -397,6 +403,7 @@ sint32 get_inode_number_by_path(const char *path)
     token = strtok(NULL, "/");
   }
 
+  free(path);
   return current_inode_number;
 }
 
